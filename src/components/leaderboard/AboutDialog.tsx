@@ -10,9 +10,9 @@ export function AboutDialog({ open, onOpenChange }: { open: boolean; onOpenChang
         </DialogHeader>
         <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
           <li>Data is collected from <span className="text-foreground">public inventories</span> on rodix.lol.</li>
-          <li><span className="text-foreground">RAP</span> means Recent Average Price — the average price a limited item recently sold for.</li>
+          <li><span className="text-foreground">RAP</span> means Recent Average Price - the average price a limited item recently sold for.</li>
           <li><span className="text-foreground">Total RAP</span> is the sum of (RAP × copies) across every limited item a user owns.</li>
-          <li>The data is <span className="text-foreground">updated manually</span>, so it may be out of date.</li>
+          <li>The data is <span className="text-foreground">updated automatically every 6 hours</span>.</li>
         </ul>
       </DialogContent>
     </Dialog>

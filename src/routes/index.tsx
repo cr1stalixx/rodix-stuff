@@ -98,25 +98,20 @@ function Index() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar updated={updated} onAbout={() => setAboutOpen(true)} />
-      <main className="mx-auto w-full max-w-[1200px] flex-1 space-y-4 p-4">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Limited RAP Leaderboard</h1>
-          <p className="text-sm text-muted-foreground">Ranking of rodix.lol users by total limited RAP</p>
-        </div>
-
+      <main className="mx-auto w-full max-w-[1130px] flex-1 space-y-4 p-4">
         {status === "error" ? (
           <div className="rounded-md border border-border bg-card">
             <ErrorState message={error ?? ""} onRetry={reload} />
           </div>
         ) : (
           <>
-            {status === "loading" ? <StatsSkeleton /> : <StatsStrip stats={stats} />}
             <Toolbar value={input} onChange={setInput} size={size}
               onSize={(n) => update({ size: n, page: 1 })} from={from} to={to} total={sorted.length} />
-            <div ref={tableRef} className="scroll-mt-16 overflow-x-auto rounded-md border border-border bg-card">
+            <Pagination page={page} total={totalPages} onPage={onPage} />
+            <div ref={tableRef} className="scroll-mt-16">
               {status === "loading" ? <TableSkeleton />
-                : ranked.length === 0 ? <EmptyState />
-                : sorted.length === 0 ? <NoResults query={q} onClear={clear} />
+                : ranked.length === 0 ? <div className="rounded-md border border-border bg-card"><EmptyState /></div>
+                : sorted.length === 0 ? <div className="rounded-md border border-border bg-card"><NoResults query={q} onClear={clear} /></div>
                 : <LeaderboardTable rows={rows} sort={sort} dir={dir} onSort={onSort} />}
             </div>
             <Pagination page={page} total={totalPages} onPage={onPage} />

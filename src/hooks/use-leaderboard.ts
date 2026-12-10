@@ -6,6 +6,7 @@ export interface LeaderboardUser {
   limiteds: number;
   copies: number;
   rap: number;
+  avatarUrl?: string | undefined;
 }
 
 export interface RankedUser extends LeaderboardUser {
@@ -32,6 +33,7 @@ function parse(data: unknown): { updated: string; users: LeaderboardUser[] } {
       limiteds: Number(u["limiteds"]) || 0,
       copies: Number(u["copies"]) || 0,
       rap: Number(u["rap"]) || 0,
+      avatarUrl: typeof u["avatarUrl"] === "string" && u["avatarUrl"] ? u["avatarUrl"] : undefined,
     }));
   return { updated: typeof d.updated === "string" ? d.updated : "", users };
 }

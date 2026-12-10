@@ -1,26 +1,32 @@
-# rodix
+# Rodix RAP Leaderboard
 
-Make a project called "rodix"
+A public, Rolimons-style RAP leaderboard for [rodix.lol](https://rodix.lol). Static frontend only — no backend, no accounts.
 
-This project was built with [Lovable](https://lovable.dev).
+## Data
 
-**Live app**: https://rodix-rhythm-maker.lovable.app
+All data comes from `public/leaderboard.json`, fetched by the browser on every page load (with a cache-busting `?t=` param):
 
-## Build with Lovable
+```json
+{
+  "updated": "2026-12-10T18:19:17.885Z",
+  "users": [{ "id": 1, "name": "Rodix", "limiteds": 46, "copies": 67, "rap": 19037 }]
+}
+```
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/cf4f9744-fd87-4c86-83f6-597078db0063).
+Users are sorted by `rap` descending in the browser; rank is computed from that order.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## Updating the data
 
-## Development
+1. Export a new file with the same shape.
+2. Replace `public/leaderboard.json` with it (set `updated` to the export time).
+3. Commit and push / republish. No code changes needed.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Development & deploy
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install
+bun run dev     # local dev server
+bun run build   # production build
 ```
+
+Deploy by publishing from Lovable (or any host that serves the build output).

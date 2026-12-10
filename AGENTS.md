@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Leaderboard data lives only in `public/leaderboard.json`, fetched client-side; never hardcode user data in components (owner overwrites the file with real exports).
+- Rank is always the global RAP-desc rank, independent of the current sort/filter (logic in `src/hooks/use-leaderboard.ts`).
+- Table view state (q, page, size, sort, dir) lives in the URL search params.

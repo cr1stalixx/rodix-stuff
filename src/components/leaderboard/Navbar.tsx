@@ -6,8 +6,7 @@ export function Navbar({ updated, onAbout }: { updated: string | null; onAbout: 
     <header className="sticky top-0 z-30 h-[52px] border-b border-border bg-nav">
       <div className="mx-auto flex h-full max-w-[1200px] items-center gap-3 px-4 sm:gap-6">
         <a href="/" className="flex shrink-0 items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-ring">
-          <span className="grid size-7 place-items-center rounded-md bg-primary text-sm font-extrabold text-primary-foreground">R</span>
-          <span className="hidden font-bold tracking-tight min-[400px]:inline">Rodix RAP</span>
+          <span className="font-bold tracking-tight">Rodix RAP</span>
         </a>
         <nav className="flex items-center gap-1 text-sm">
           <a href="/" aria-current="page" className="rounded-md px-2 py-1 font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring">Leaderboard</a>

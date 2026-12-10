@@ -66,7 +66,7 @@ export function useLeaderboard() {
   const load = useCallback(async () => {
     setState({ status: "loading" });
     try {
-      const res = await fetch(`/leaderboard.json?t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`https://raw.githubusercontent.com/cr1stalixx/rodix-stuff/main/leaderboard.json?t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
       const json: unknown = await res.json().catch(() => {
         throw new Error("The data file is not valid JSON");

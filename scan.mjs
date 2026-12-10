@@ -67,7 +67,7 @@ await Promise.all(Array.from({ length: WORKERS }, async () => {
   while (queue.length) {
     const u = queue.shift();
     const p = await fetchJson(`/api/users/${u.id}/profile`);
-    const url = p?.avatarUrl ?? p?.user?.avatarUrl;
+    const url = p?.profile?.avatarUrl ?? p?.avatarUrl ?? p?.user?.avatarUrl;
     if (typeof url === 'string' && url) { u.avatarUrl = url; found++; }
     await sleep(DELAY_MS);
   }

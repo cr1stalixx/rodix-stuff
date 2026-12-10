@@ -1,4 +1,3 @@
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function pageList(page: number, total: number): (number | "…")[] {
@@ -13,25 +12,20 @@ export function pageList(page: number, total: number): (number | "…")[] {
   return out;
 }
 
-const btn = "inline-grid h-8 min-w-8 place-items-center rounded-md border border-border bg-card px-2 text-sm tabular-nums hover:bg-row-hover disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-ring";
+const btn = "inline-grid h-9 min-w-9 place-items-center bg-[#2d3238] px-2 text-sm tabular-nums text-foreground hover:bg-[#3d4248] disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-ring";
 
 export function Pagination({ page, total, onPage }: { page: number; total: number; onPage: (p: number) => void }) {
   if (total <= 1) return null;
   return (
-    <nav aria-label="Pagination" className="flex flex-col items-center justify-between gap-3 sm:flex-row">
-      <span className="text-sm text-muted-foreground tabular-nums">Page {page} of {total}</span>
-      <div className="flex flex-wrap items-center justify-center gap-1">
-        <button type="button" className={btn} aria-label="First page" disabled={page === 1} onClick={() => onPage(1)}><ChevronsLeft className="size-4" /></button>
-        <button type="button" className={btn} aria-label="Previous page" disabled={page === 1} onClick={() => onPage(page - 1)}><ChevronLeft className="size-4" /></button>
-        {pageList(page, total).map((p, i) =>
-          p === "…" ? <span key={`e${i}`} className="px-1 text-muted-foreground">…</span> : (
-            <button key={p} type="button" aria-current={p === page ? "page" : undefined} onClick={() => onPage(p)}
-              className={cn(btn, p === page && "border-primary bg-primary font-semibold text-primary-foreground hover:bg-primary")}>{p}</button>
-          ),
-        )}
-        <button type="button" className={btn} aria-label="Next page" disabled={page === total} onClick={() => onPage(page + 1)}><ChevronRight className="size-4" /></button>
-        <button type="button" className={btn} aria-label="Last page" disabled={page === total} onClick={() => onPage(total)}><ChevronsRight className="size-4" /></button>
-      </div>
+    <nav aria-label="Pagination" className="flex flex-wrap items-center gap-1.5">
+      <button type="button" className={btn} aria-label="Previous page" disabled={page === 1} onClick={() => onPage(page - 1)}>&#9664;</button>
+      {pageList(page, total).map((p, i) =>
+        p === "…" ? <span key={`e${i}`} className="px-1.5 text-muted-foreground">...</span> : (
+          <button key={p} type="button" aria-current={p === page ? "page" : undefined} onClick={() => onPage(p)}
+            className={cn(btn, p === page && "bg-[#14181d] font-semibold")}>{p}</button>
+        ),
+      )}
+      <button type="button" className={btn} aria-label="Next page" disabled={page === total} onClick={() => onPage(page + 1)}>&#9654;</button>
     </nav>
   );
 }

@@ -6,11 +6,11 @@ import type { RankedUser, SortDir, SortKey } from "@/hooks/use-leaderboard";
 import { RankBadge } from "./RankBadge";
 
 const COLS: { key: SortKey; label: string; className: string }[] = [
-  { key: "rank", label: "Rank", className: "w-16 text-left" },
+  { key: "rank", label: "Rank", className: "w-10 sm:w-16 text-left" },
   { key: "name", label: "User", className: "text-left" },
-  { key: "limiteds", label: "Limiteds", className: "w-24 text-right" },
+  { key: "limiteds", label: "Limiteds", className: "w-16 sm:w-24 text-right" },
   { key: "copies", label: "Copies", className: "w-24 text-right max-[479px]:hidden" },
-  { key: "rap", label: "Total RAP", className: "w-32 text-right" },
+  { key: "rap", label: "Total RAP", className: "w-20 sm:w-32 text-right" },
 ];
 
 const medalBorder: Record<number, string> = {
@@ -60,8 +60,8 @@ export function LeaderboardTable({ rows, sort, dir, onSort }: Props) {
             <td className={cn(cell, "max-w-0")}>
               <div className="flex min-w-0 items-baseline gap-1.5">
                 <a href={inventoryUrl(u.id)} target="_blank" rel="noopener noreferrer"
-                  className="truncate font-medium text-link hover:underline focus-visible:outline-2 focus-visible:outline-ring">{u.name}</a>
-                <span className="shrink-0 text-xs text-muted-foreground tabular-nums">#{u.id}</span>
+                  className="break-all sm:truncate font-medium text-link hover:underline focus-visible:outline-2 focus-visible:outline-ring">{u.name}</a>
+                <span className="shrink-0 text-xs text-muted-foreground tabular-nums max-[479px]:hidden">#{u.id}</span>
               </div>
             </td>
             <td className={cn(cell, "text-right tabular-nums")}>{fmt(u.limiteds)}</td>

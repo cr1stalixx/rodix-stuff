@@ -1,0 +1,726 @@
+{
+  "updated": "2026-12-10T21:05:06.796Z",
+  "users": [
+    {
+      "id": 376,
+      "name": "0_0",
+      "limiteds": 36,
+      "copies": 51,
+      "rap": 11351
+    },
+    {
+      "id": 345,
+      "name": "you",
+      "limiteds": 16,
+      "copies": 35,
+      "rap": 10415
+    },
+    {
+      "id": 38,
+      "name": "tf2chel",
+      "limiteds": 26,
+      "copies": 49,
+      "rap": 9025
+    },
+    {
+      "id": 312,
+      "name": "crypto",
+      "limiteds": 24,
+      "copies": 32,
+      "rap": 8749
+    },
+    {
+      "id": 334,
+      "name": "die",
+      "limiteds": 16,
+      "copies": 39,
+      "rap": 8192
+    },
+    {
+      "id": 344,
+      "name": "alr",
+      "limiteds": 23,
+      "copies": 32,
+      "rap": 7467
+    },
+    {
+      "id": 14,
+      "name": "tap",
+      "limiteds": 18,
+      "copies": 32,
+      "rap": 7247
+    },
+    {
+      "id": 7,
+      "name": "MrDoomBringer",
+      "limiteds": 15,
+      "copies": 21,
+      "rap": 6587
+    },
+    {
+      "id": 356,
+      "name": "dlc",
+      "limiteds": 17,
+      "copies": 18,
+      "rap": 6272
+    },
+    {
+      "id": 279,
+      "name": "RyaCast",
+      "limiteds": 22,
+      "copies": 26,
+      "rap": 6224
+    },
+    {
+      "id": 3,
+      "name": "Kiklip_Offical",
+      "limiteds": 6,
+      "copies": 8,
+      "rap": 5722
+    },
+    {
+      "id": 1012,
+      "name": "LYOLYA",
+      "limiteds": 12,
+      "copies": 13,
+      "rap": 5612
+    },
+    {
+      "id": 13,
+      "name": "1x1",
+      "limiteds": 26,
+      "copies": 30,
+      "rap": 5525
+    },
+    {
+      "id": 21,
+      "name": "Chitra",
+      "limiteds": 21,
+      "copies": 24,
+      "rap": 4806
+    },
+    {
+      "id": 37,
+      "name": "okey",
+      "limiteds": 19,
+      "copies": 23,
+      "rap": 4585
+    },
+    {
+      "id": 82,
+      "name": "MattDusek",
+      "limiteds": 22,
+      "copies": 25,
+      "rap": 3919
+    },
+    {
+      "id": 45,
+      "name": "rio",
+      "limiteds": 11,
+      "copies": 11,
+      "rap": 3767
+    },
+    {
+      "id": 32,
+      "name": "847",
+      "limiteds": 14,
+      "copies": 14,
+      "rap": 3572
+    },
+    {
+      "id": 62,
+      "name": "xya",
+      "limiteds": 9,
+      "copies": 10,
+      "rap": 3275
+    },
+    {
+      "id": 23,
+      "name": "Azuma",
+      "limiteds": 18,
+      "copies": 18,
+      "rap": 3228
+    },
+    {
+      "id": 290,
+      "name": "scp",
+      "limiteds": 12,
+      "copies": 18,
+      "rap": 3218
+    },
+    {
+      "id": 484,
+      "name": "GGSLOL",
+      "limiteds": 14,
+      "copies": 14,
+      "rap": 2788
+    },
+    {
+      "id": 10,
+      "name": "azx",
+      "limiteds": 19,
+      "copies": 21,
+      "rap": 2723
+    },
+    {
+      "id": 15,
+      "name": "lite",
+      "limiteds": 13,
+      "copies": 25,
+      "rap": 2605
+    },
+    {
+      "id": 252,
+      "name": "park",
+      "limiteds": 14,
+      "copies": 15,
+      "rap": 2405
+    },
+    {
+      "id": 353,
+      "name": "kitan",
+      "limiteds": 12,
+      "copies": 13,
+      "rap": 2334
+    },
+    {
+      "id": 9,
+      "name": "IDC",
+      "limiteds": 3,
+      "copies": 3,
+      "rap": 2118
+    },
+    {
+      "id": 33,
+      "name": "Ban",
+      "limiteds": 15,
+      "copies": 16,
+      "rap": 1716
+    },
+    {
+      "id": 548,
+      "name": "1000",
+      "limiteds": 7,
+      "copies": 7,
+      "rap": 1578
+    },
+    {
+      "id": 12,
+      "name": "C4rrlosvr",
+      "limiteds": 9,
+      "copies": 9,
+      "rap": 1554
+    },
+    {
+      "id": 289,
+      "name": "God",
+      "limiteds": 6,
+      "copies": 6,
+      "rap": 1419
+    },
+    {
+      "id": 894,
+      "name": "the",
+      "limiteds": 4,
+      "copies": 5,
+      "rap": 1169
+    },
+    {
+      "id": 1025,
+      "name": "pip",
+      "limiteds": 7,
+      "copies": 7,
+      "rap": 1075
+    },
+    {
+      "id": 36,
+      "name": "666",
+      "limiteds": 9,
+      "copies": 9,
+      "rap": 1008
+    },
+    {
+      "id": 41,
+      "name": "cat",
+      "limiteds": 3,
+      "copies": 3,
+      "rap": 922
+    },
+    {
+      "id": 24,
+      "name": "josh",
+      "limiteds": 5,
+      "copies": 5,
+      "rap": 897
+    },
+    {
+      "id": 371,
+      "name": "llx",
+      "limiteds": 2,
+      "copies": 2,
+      "rap": 895
+    },
+    {
+      "id": 360,
+      "name": "dead",
+      "limiteds": 2,
+      "copies": 2,
+      "rap": 752
+    },
+    {
+      "id": 68,
+      "name": "dxyn",
+      "limiteds": 7,
+      "copies": 9,
+      "rap": 733
+    },
+    {
+      "id": 1080,
+      "name": "NaN",
+      "limiteds": 2,
+      "copies": 3,
+      "rap": 680
+    },
+    {
+      "id": 997,
+      "name": "Torlyu",
+      "limiteds": 5,
+      "copies": 5,
+      "rap": 669
+    },
+    {
+      "id": 313,
+      "name": "nil",
+      "limiteds": 5,
+      "copies": 7,
+      "rap": 633
+    },
+    {
+      "id": 366,
+      "name": "sakura",
+      "limiteds": 2,
+      "copies": 2,
+      "rap": 624
+    },
+    {
+      "id": 140,
+      "name": "TH3R0BL0X1AN",
+      "limiteds": 7,
+      "copies": 7,
+      "rap": 609
+    },
+    {
+      "id": 343,
+      "name": "cute",
+      "limiteds": 3,
+      "copies": 3,
+      "rap": 512
+    },
+    {
+      "id": 468,
+      "name": "1dev2",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 499
+    },
+    {
+      "id": 590,
+      "name": "grim",
+      "limiteds": 2,
+      "copies": 2,
+      "rap": 494
+    },
+    {
+      "id": 30,
+      "name": "mvp",
+      "limiteds": 8,
+      "copies": 12,
+      "rap": 480
+    },
+    {
+      "id": 72,
+      "name": "qez0j",
+      "limiteds": 3,
+      "copies": 3,
+      "rap": 465
+    },
+    {
+      "id": 17,
+      "name": "BOYS",
+      "limiteds": 4,
+      "copies": 6,
+      "rap": 390
+    },
+    {
+      "id": 354,
+      "name": "RedLeather",
+      "limiteds": 2,
+      "copies": 2,
+      "rap": 357
+    },
+    {
+      "id": 442,
+      "name": "AlsoNot_Tze",
+      "limiteds": 4,
+      "copies": 5,
+      "rap": 330
+    },
+    {
+      "id": 4,
+      "name": "Roblox",
+      "limiteds": 2,
+      "copies": 3,
+      "rap": 314
+    },
+    {
+      "id": 8,
+      "name": "Messi",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 312
+    },
+    {
+      "id": 412,
+      "name": "kill",
+      "limiteds": 3,
+      "copies": 3,
+      "rap": 300
+    },
+    {
+      "id": 39,
+      "name": "black",
+      "limiteds": 2,
+      "copies": 3,
+      "rap": 272
+    },
+    {
+      "id": 321,
+      "name": "xe2",
+      "limiteds": 2,
+      "copies": 2,
+      "rap": 271
+    },
+    {
+      "id": 420,
+      "name": "war",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 267
+    },
+    {
+      "id": 868,
+      "name": "vip",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 238
+    },
+    {
+      "id": 431,
+      "name": "nexosisgoat",
+      "limiteds": 3,
+      "copies": 3,
+      "rap": 235
+    },
+    {
+      "id": 359,
+      "name": "BAK",
+      "limiteds": 2,
+      "copies": 2,
+      "rap": 227
+    },
+    {
+      "id": 11,
+      "name": "Gfx",
+      "limiteds": 5,
+      "copies": 5,
+      "rap": 225
+    },
+    {
+      "id": 787,
+      "name": "MollyHefner",
+      "limiteds": 2,
+      "copies": 3,
+      "rap": 210
+    },
+    {
+      "id": 330,
+      "name": "one",
+      "limiteds": 3,
+      "copies": 3,
+      "rap": 208
+    },
+    {
+      "id": 375,
+      "name": "555",
+      "limiteds": 3,
+      "copies": 3,
+      "rap": 205
+    },
+    {
+      "id": 26,
+      "name": "linkmon99",
+      "limiteds": 5,
+      "copies": 6,
+      "rap": 195
+    },
+    {
+      "id": 274,
+      "name": "Juhoon",
+      "limiteds": 3,
+      "copies": 3,
+      "rap": 175
+    },
+    {
+      "id": 1134,
+      "name": "owner",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 175
+    },
+    {
+      "id": 1136,
+      "name": "headshoot",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 168
+    },
+    {
+      "id": 100,
+      "name": "GXG",
+      "limiteds": 1,
+      "copies": 3,
+      "rap": 165
+    },
+    {
+      "id": 164,
+      "name": "Shedletsky",
+      "limiteds": 2,
+      "copies": 2,
+      "rap": 163
+    },
+    {
+      "id": 34,
+      "name": "2222",
+      "limiteds": 2,
+      "copies": 5,
+      "rap": 155
+    },
+    {
+      "id": 1158,
+      "name": "Axes",
+      "limiteds": 1,
+      "copies": 2,
+      "rap": 150
+    },
+    {
+      "id": 577,
+      "name": "Necturn_0",
+      "limiteds": 2,
+      "copies": 2,
+      "rap": 130
+    },
+    {
+      "id": 76,
+      "name": "acorngirl",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 125
+    },
+    {
+      "id": 346,
+      "name": "ugh",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 125
+    },
+    {
+      "id": 46,
+      "name": "steam",
+      "limiteds": 2,
+      "copies": 4,
+      "rap": 120
+    },
+    {
+      "id": 49,
+      "name": "clockwork",
+      "limiteds": 1,
+      "copies": 2,
+      "rap": 110
+    },
+    {
+      "id": 757,
+      "name": "LOLGG",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 110
+    },
+    {
+      "id": 835,
+      "name": "Teto",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 110
+    },
+    {
+      "id": 1010,
+      "name": "1x2",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 110
+    },
+    {
+      "id": 136,
+      "name": "Ricci",
+      "limiteds": 2,
+      "copies": 2,
+      "rap": 100
+    },
+    {
+      "id": 22,
+      "name": "larp",
+      "limiteds": 1,
+      "copies": 2,
+      "rap": 90
+    },
+    {
+      "id": 16,
+      "name": "Money",
+      "limiteds": 2,
+      "copies": 2,
+      "rap": 75
+    },
+    {
+      "id": 35,
+      "name": "sxxxnei",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 75
+    },
+    {
+      "id": 80,
+      "name": "SIK",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 75
+    },
+    {
+      "id": 214,
+      "name": "sadlysaturn",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 75
+    },
+    {
+      "id": 419,
+      "name": "I3bechoctb",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 75
+    },
+    {
+      "id": 545,
+      "name": "Milosz11200",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 75
+    },
+    {
+      "id": 115,
+      "name": "189",
+      "limiteds": 2,
+      "copies": 2,
+      "rap": 70
+    },
+    {
+      "id": 28,
+      "name": "cry",
+      "limiteds": 1,
+      "copies": 2,
+      "rap": 60
+    },
+    {
+      "id": 77,
+      "name": "Red",
+      "limiteds": 2,
+      "copies": 2,
+      "rap": 60
+    },
+    {
+      "id": 18,
+      "name": "eth",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 55
+    },
+    {
+      "id": 31,
+      "name": "ChatGPT",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 55
+    },
+    {
+      "id": 148,
+      "name": "boss",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 55
+    },
+    {
+      "id": 170,
+      "name": "wow",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 55
+    },
+    {
+      "id": 184,
+      "name": "BadDecisions",
+      "limiteds": 1,
+      "copies": 2,
+      "rap": 50
+    },
+    {
+      "id": 339,
+      "name": "robux",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 50
+    },
+    {
+      "id": 64,
+      "name": "Dignity",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 45
+    },
+    {
+      "id": 355,
+      "name": "defense",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 45
+    },
+    {
+      "id": 27,
+      "name": "DarkNever777Fashion",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 30
+    },
+    {
+      "id": 29,
+      "name": "rafkaagreat",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 30
+    },
+    {
+      "id": 59,
+      "name": "Not_Green",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 15
+    }
+  ]
+}

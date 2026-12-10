@@ -1,7 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 
 const BASE = 'https://www.rodix.lol';
-const FIRST_ID = 1, LAST_ID = 1200, WORKERS = 5, DELAY_MS = 100;
+const FIRST_ID = 2, LAST_ID = 1200, WORKERS = 5, DELAY_MS = 100;
 const COOKIE = process.env.RODIX_COOKIE || '';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));

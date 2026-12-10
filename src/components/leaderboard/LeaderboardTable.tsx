@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { User } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fmt, inventoryUrl } from "@/lib/format";
@@ -8,6 +9,25 @@ interface Props {
   sort: SortKey;
   dir: SortDir;
   onSort: (k: SortKey) => void;
+}
+
+const RODIX = "https://www.rodix.lol";
+
+function Avatar({ url, name }: { url?: string | undefined; name: string }) {
+  const [failed, setFailed] = useState(false);
+  const src = url ? (url.startsWith("http") ? url : RODIX + url) : null;
+  if (!src || failed)
+    return (
+      <div className="absolute inset-0 grid place-items-center">
+        <User className="size-16 text-white/15" aria-hidden />
+      </div>
+    );
+  return (
+    <img
+      src={src} alt={name} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)}
+      className="absolute inset-0 h-full w-full object-contain p-2"
+    />
+  );
 }
 
 const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5";
@@ -34,8 +54,8 @@ export function LeaderboardTable({ rows }: Props) {
               {u.name}
             </a>
           </h2>
-          <div className="grid aspect-[5/4] place-items-center bg-gradient-to-b from-[#3d4248] to-[#2b2f35]">
-            <User className="size-16 text-white/15" aria-hidden />
+          <div className="relative aspect-[5/4] bg-gradient-to-b from-[#3d4248] to-[#2b2f35]">
+            <Avatar url={u.avatarUrl} name={u.name} />
           </div>
           <dl className="space-y-1 px-2 py-2.5">
             <Stat label="Rank" value={`#${u.rank}`} className="font-bold text-foreground" />

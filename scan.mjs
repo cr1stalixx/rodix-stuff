@@ -1,4 +1,4 @@
-import { writeFile } from 'node:fs/promises';
+import { writeFile, mkdir, readdir, unlink, access } from 'node:fs/promises';
 
 const BASE = process.env.RODIX_BASE || 'https://www.rodix.lol';
 const FIRST_ID = 2, LAST_ID = 1200, WORKERS = 5, DELAY_MS = 100;
@@ -8,8 +8,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 let pauseUntil = 0, next = FIRST_ID, done = 0, failed = 0, rateHits = 0;
 const results = [];
 
-// GET a JSON endpoint with a timeout and rate-limit (429) handling
-async function fetchJson(path) {
+// GET a path with a timeout and rate-limit (429) handling; returns the Response or null
+async function fetchRes(path) {
   for (let attempt = 0; attempt < 6; attempt++) {
     try {
       while (Date.now() < pauseUntil) await sleep(pauseUntil - Date.now());
@@ -24,13 +24,17 @@ async function fetchJson(path) {
         pauseUntil = Math.max(pauseUntil, Date.now() + wait);
         continue;
       }
-      if (!res.ok) return null;
-      return await res.json();
+      return res.ok ? res : null;
     } catch {
       await sleep(1000);
     }
   }
   return null;
+}
+
+async function fetchJson(path) {
+  const res = await fetchRes(path);
+  try { return res ? await res.json() : null; } catch { return null; }
 }
 
 async function scanUser(id) {
@@ -61,18 +65,47 @@ await Promise.all(Array.from({ length: WORKERS }, worker));
 
 const users = results.filter(r => r.rap > 0).sort((a, b) => b.rap - a.rap);
 
-// Look up each ranked user's avatar (only the ~100 users who made the list)
+// Avatars: Rodix forbids other websites from embedding its images, so each avatar
+// is downloaded into the repo (avatars/<hash>.png) and served from GitHub instead.
+const REPO = process.env.GITHUB_REPOSITORY || 'cr1stalixx/rodix-stuff';
+const BRANCH = process.env.GITHUB_REF_NAME || 'main';
+const RAW = `https://raw.githubusercontent.com/${REPO}/${BRANCH}/avatars`;
+await mkdir('avatars', { recursive: true });
+const exists = f => access(f).then(() => true, () => false);
+const used = new Set();
+const have = new Map(); // avatar path -> file name (or null if the download failed)
+
+async function getAvatar(path) {
+  const m = path.match(/\/avatar-images\/([0-9a-f]+)\//i);
+  if (!m) return null;
+  const file = `${m[1]}.png`;
+  if (!(await exists(`avatars/${file}`))) {
+    const res = await fetchRes(path);
+    if (!res) return null;
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length < 100) return null;
+    await writeFile(`avatars/${file}`, buf);
+  }
+  return file;
+}
+
 let queue = [...users], found = 0;
 await Promise.all(Array.from({ length: WORKERS }, async () => {
   while (queue.length) {
     const u = queue.shift();
     const p = await fetchJson(`/api/users/${u.id}/profile`);
-    const url = p?.profile?.avatarUrl ?? p?.avatarUrl ?? p?.user?.avatarUrl;
-    if (typeof url === 'string' && url) { u.avatarUrl = url; found++; }
+    const path = p?.profile?.avatarUrl ?? p?.avatarUrl ?? p?.user?.avatarUrl;
+    if (typeof path === 'string' && path) {
+      if (!have.has(path)) have.set(path, getAvatar(path));
+      const file = await have.get(path);
+      if (file) { u.avatarUrl = `${RAW}/${file}`; used.add(file); found++; }
+    }
     await sleep(DELAY_MS);
   }
 }));
-console.log(`Avatars found for ${found}/${users.length} users`);
+// remove avatar files nobody uses any more
+for (const f of await readdir('avatars')) if (!used.has(f)) await unlink(`avatars/${f}`);
+console.log(`Avatars saved for ${found}/${users.length} users (${used.size} unique images)`);
 
 await writeFile('leaderboard.json', JSON.stringify({ updated: new Date().toISOString(), users }, null, 2));
 console.log(`Wrote ${users.length} users`);

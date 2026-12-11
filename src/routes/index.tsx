@@ -9,7 +9,6 @@ import { PAGE_SIZES, Toolbar } from "@/components/leaderboard/Toolbar";
 import { LeaderboardTable, TableSkeleton } from "@/components/leaderboard/LeaderboardTable";
 import { Pagination } from "@/components/leaderboard/Pagination";
 import { EmptyState, ErrorState, NoResults } from "@/components/leaderboard/States";
-import { AboutDialog } from "@/components/leaderboard/AboutDialog";
 import { ArrowDown, ChartNoAxesCombined, Sparkles } from "lucide-react";
 
 const searchSchema = z.object({
@@ -41,7 +40,6 @@ function Index() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const { status, error, updated, ranked, stats, reload } = useLeaderboard();
-  const [aboutOpen, setAboutOpen] = useState(false);
   const tableRef = useRef<HTMLDivElement>(null);
 
   const q = search.q ?? "";
@@ -98,7 +96,7 @@ function Index() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Navbar updated={updated} onAbout={() => setAboutOpen(true)} />
+      <Navbar updated={updated} />
       <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 pb-10 pt-7 sm:px-6 lg:pt-10">
         <section className="leaderboard-hero relative mb-5 overflow-hidden rounded-[26px] border border-white/[0.09] px-5 py-8 sm:px-8 sm:py-10 lg:px-11 lg:py-12">
           <div className="hero-orb hero-orb-one" />
@@ -151,7 +149,6 @@ function Index() {
           {updated && <p className="shrink-0" title={fullDate(updated)}>Last data refresh: {fullDate(updated)}</p>}
         </div>
       </footer>
-      <AboutDialog open={aboutOpen} onOpenChange={setAboutOpen} />
     </div>
   );
 }

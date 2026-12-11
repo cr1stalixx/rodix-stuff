@@ -22,7 +22,7 @@ export function Toolbar({ value, onChange, size, onSize, from, to, total }: Prop
         <input
           type="search" value={value} onChange={(e) => onChange(e.target.value)}
           placeholder="Search username or ID..." aria-label="Search username or ID"
-          className="h-9 w-full rounded-md border border-border bg-card pl-8 pr-8 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-search-cancel-button]:hidden"
+          className="h-9 w-full rounded border border-[#1e2124] bg-[#3a3f44] text-[#ddd] pl-8 pr-8 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-search-cancel-button]:hidden"
         />
         {value && (
           <button type="button" aria-label="Clear search" onClick={() => onChange("")}
@@ -38,7 +38,7 @@ export function Toolbar({ value, onChange, size, onSize, from, to, total }: Prop
         <label className="flex items-center gap-2 text-sm text-muted-foreground">
           <span className="hidden sm:inline">Rows per page</span>
           <Select value={String(size)} onValueChange={(v) => onSize(Number(v))}>
-            <SelectTrigger aria-label="Rows per page" className="h-9 w-20 border-border bg-card focus-visible:ring-ring"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Rows per page" className="h-9 w-20 border-[#1e2124] bg-[#3a3f44] text-[#ddd] focus-visible:ring-ring"><SelectValue /></SelectTrigger>
             <SelectContent>
               {PAGE_SIZES.map((n) => <SelectItem key={n} value={String(n)}>{n}</SelectItem>)}
             </SelectContent>

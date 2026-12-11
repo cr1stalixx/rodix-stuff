@@ -25,18 +25,18 @@ function Avatar({ url, name }: { url?: string | undefined; name: string }) {
   return (
     <img
       src={src} alt={name} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)}
-      className="absolute inset-0 h-full w-full object-contain p-2"
+      className="absolute inset-0 mx-auto h-full w-full max-w-[150px] object-contain"
     />
   );
 }
 
-const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5";
+const GRID = "grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5";
 
 function Stat({ label, value, className }: { label: string; value: string; className: string }) {
   return (
     <div className="flex items-baseline justify-between gap-2">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className={`text-[13px] tabular-nums ${className}`}>{value}</dd>
+      <dt className="text-[80%] text-[#7a8288]">{label}</dt>
+      <dd className={`truncate tabular-nums ${className}`}>{value}</dd>
     </div>
   );
 }
@@ -45,24 +45,20 @@ export function LeaderboardTable({ rows }: Props) {
   return (
     <div className={GRID}>
       {rows.map((u) => (
-        <article key={u.id} className="overflow-hidden bg-[#2d3238] shadow-lg shadow-black/30">
-          <h2 className="truncate bg-[#262a30] px-2 py-1.5 text-[15px] font-semibold">
-            <a
-              href={inventoryUrl(u.id)} target="_blank" rel="noopener noreferrer" title={`User #${u.id}`}
-              className="hover:text-link focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              {u.name}
-            </a>
-          </h2>
-          <div className="relative aspect-[5/4] bg-gradient-to-b from-[#3d4248] to-[#2b2f35]">
-            <Avatar url={u.avatarUrl} name={u.name} />
-          </div>
-          <dl className="space-y-1 px-2 py-2.5">
-            <Stat label="Rank" value={`#${u.rank}`} className="font-bold text-foreground" />
-            <Stat label="Limiteds" value={fmt(u.limiteds)} className="text-link" />
-            <Stat label="Copies" value={fmt(u.copies)} className="text-link" />
-            <Stat label="RAP" value={fmt(u.rap)} className="font-medium text-primary" />
-          </dl>
+        <article key={u.id} className="item-cell pb-2">
+          <a href={inventoryUrl(u.id)} target="_blank" rel="noopener noreferrer" title={`User #${u.id}`}
+            className="block text-inherit no-underline hover:text-white focus-visible:outline-2 focus-visible:outline-ring">
+            <h2 className="truncate bg-[#30363c] px-2 py-1 text-[1rem] font-medium leading-tight text-[#f8f9fa]">{u.name}</h2>
+            <div className="item-img-bg relative mx-auto aspect-square w-full border-y border-[#1e2124] py-2">
+              <Avatar url={u.avatarUrl} name={u.name} />
+            </div>
+            <dl className="px-2 pt-1">
+              <Stat label="Rank" value={`#${u.rank}`} className="font-bold text-[#f8f9fa]" />
+              <Stat label="Limiteds" value={fmt(u.limiteds)} className="text-[#5bc0de]" />
+              <Stat label="Copies" value={fmt(u.copies)} className="text-[#5bc0de]" />
+              <Stat label="RAP" value={fmt(u.rap)} className="text-[#62c462]" />
+            </dl>
+          </a>
         </article>
       ))}
     </div>
@@ -73,7 +69,7 @@ export function TableSkeleton() {
   return (
     <div className={GRID} aria-busy="true">
       {Array.from({ length: 10 }, (_, i) => (
-        <Skeleton key={i} className="aspect-[4/5] w-full rounded-none bg-[#2d3238]" />
+        <Skeleton key={i} className="aspect-[4/5] w-full rounded-none bg-[#30363c]" />
       ))}
     </div>
   );

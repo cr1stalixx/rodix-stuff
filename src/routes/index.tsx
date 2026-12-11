@@ -98,7 +98,13 @@ function Index() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar updated={updated} onAbout={() => setAboutOpen(true)} />
-      <main className="mx-auto w-full max-w-[1130px] flex-1 space-y-4 p-4">
+      <main className="mx-auto w-full max-w-[1138px] flex-1 space-y-3 px-3 pb-6 pt-4">
+        <section className="flex min-h-[170px] items-end bg-[#001f33de] px-6 pb-8 pt-6 sm:min-h-[200px]">
+          <div>
+            <h1 className="text-[2.1rem] font-medium leading-tight text-white">Rodix RAP Leaderboard</h1>
+            <p className="text-[1.17rem] font-light text-[#f8f9fa]">The wealthiest rodix.lol players ranked by the total RAP of their limiteds!</p>
+          </div>
+        </section>
         {status === "error" ? (
           <div className="rounded-md border border-border bg-card">
             <ErrorState message={error ?? ""} onRetry={reload} />
@@ -118,7 +124,7 @@ function Index() {
           </>
         )}
       </main>
-      <footer className="border-t border-border">
+      <footer className="bg-[#3a3f44]">
         <div className="mx-auto max-w-[1200px] space-y-1 p-4 text-xs text-muted-foreground">
           <p>Not affiliated with rodix.lol. Data is scraped periodically and may be out of date.</p>
           {updated && <p>Last updated: {fullDate(updated)}</p>}

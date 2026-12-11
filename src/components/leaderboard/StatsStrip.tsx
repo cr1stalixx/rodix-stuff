@@ -4,9 +4,9 @@ import type { RankedUser } from "@/hooks/use-leaderboard";
 
 function Card({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="min-w-0 rounded-md border border-border bg-card-gradient p-3 sm:p-4">
-      <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</div>
-      <div className="mt-1 truncate text-lg font-bold tabular-nums sm:text-xl">{children}</div>
+    <div className="item-cell min-w-0 p-3 sm:p-4">
+      <div className="text-[80%] text-[#7a8288]">{label}</div>
+      <div className="mt-1 truncate text-lg font-medium text-[#f8f9fa] tabular-nums sm:text-xl">{children}</div>
     </div>
   );
 }
@@ -33,7 +33,7 @@ export function StatsSkeleton() {
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {Array.from({ length: 4 }, (_, i) => (
-        <div key={i} className="rounded-md border border-border bg-card p-4">
+        <div key={i} className="bg-[#30363c] p-4">
           <Skeleton className="h-3 w-20 bg-row-hover" />
           <Skeleton className="mt-2 h-6 w-28 bg-row-hover" />
         </div>

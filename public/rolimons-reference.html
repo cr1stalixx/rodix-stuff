@@ -36,6 +36,7 @@
   source.id = "rodix-live-cards";
   var searchModal = document.getElementById("search_modal");
   var search = document.createElement("input");
+  var status;
   search.id = "rodix-live-search";
   search.type = "search";
   search.placeholder = "Search players";
@@ -103,11 +104,11 @@
       empty.textContent="No Rodix players found.";
       searchResults.appendChild(empty);
     }else{
-      matches.forEach(function(u,i){searchResults.appendChild(makeCard(u,i));});
+      matches.forEach(function(u,i){searchResults.appendChild(makeCard(u,i,0));});
     }
     status.textContent=fmt(matches.length)+(matches.length===searchPaginationLimit?"+":"")+" players found";
   }
-  function makeCard(u,index){
+  function makeCard(u,index,rankOffset){
     var card=document.createElement("div");
     card.className="pb-2 mb-3 item_cell shadow_md_35 shift_up_md mx-0";
     card.style.backgroundColor="#30363c";
@@ -160,7 +161,7 @@
       row.appendChild(right);
       stats.appendChild(row);
     }
-    addStat("Rank","#"+fmt((page-1)*PAGE_SIZE+index+1),"text-light font-weight-bold");
+    addStat("Rank","#"+fmt((rankOffset==null?(page-1)*PAGE_SIZE:rankOffset)+index+1),"text-light font-weight-bold");
     addStat("Limiteds",fmt(u.limiteds),"text-info");
     addStat("Copies",fmt(u.copies),"text-info");
     addStat("RAP","R$ "+fmt(u.rap),"text-success");

@@ -1,32 +1,28 @@
 # Rodix RAP Leaderboard
 
-A public, Rolimons-style RAP leaderboard for [rodix.lol](https://rodix.lol). Static frontend only — no backend, no accounts.
+A public, Rolimons-style RAP leaderboard for [rodix.lol](https://rodix.lol). Static frontend only — no backend or accounts.
 
 ## Data
 
-All data comes from `public/leaderboard.json`, fetched by the browser on every page load (with a cache-busting `?t=` param):
-
-```json
-{
-  "updated": "2026-12-10T18:19:17.885Z",
-  "users": [{ "id": 1, "name": "Rodix", "limiteds": 46, "copies": 67, "rap": 19037 }]
-}
-```
-
-Users are sorted by `rap` descending in the browser; rank is computed from that order.
+The page loads `public/leaderboard.json` (published as `/leaderboard.json`) and renders Rodix users, avatars, limited counts, copies, and RAP. Player cards link to their Rodix inventory at `/users/{id}/inventory`.
 
 ## Updating the data
 
-1. Export a new file with the same shape.
-2. Replace `public/leaderboard.json` with it (set `updated` to the export time).
-3. Commit and push / republish. No code changes needed.
+`scan.mjs` fetches Rodix data from:
+
+- `/api/users/{id}/inventory` for limited items and RAP.
+- `/api/users/{id}/profile` for avatar URLs.
+
+It scans user IDs 2–1200, saves avatar images under `avatars/`, and writes the generated data to `public/leaderboard.json`. GitHub Actions runs every 6 hours and can also be started manually from the Actions tab. The workflow commits the published JSON and avatar files. Set the repository secret `RODIX_COOKIE` if the Rodix API requires an authenticated session.
+
+The workflow also runs when `scan.mjs` or the workflow itself changes. Its push path filter excludes generated data commits, preventing an update loop.
 
 ## Development & deploy
 
 ```sh
 bun install
-bun run dev     # local dev server
-bun run build   # production build
+bun run dev
+bun run build
 ```
 
-Deploy by publishing from Lovable (or any host that serves the build output).
+Deploy the built site from the project root using Lovable or another static host.

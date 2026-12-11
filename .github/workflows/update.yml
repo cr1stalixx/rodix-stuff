@@ -31,7 +31,7 @@ jobs:
           const path = "public/rolimons-reference.html";
           let html = fs.readFileSync(path, "utf8");
           const embedded = '<script id="rodix-leaderboard-data">window.RODIX_LEADERBOARD_DATA = ' + JSON.stringify(data).replace(/</g, "\\u003c") + ';</script>';
-          const marker = /<script id="rodix-leaderboard-data">[\\s\\S]*?<\\/script>/;
+          const marker = /<script id="rodix-leaderboard-data">[\s\S]*?<\/script>/;
           if (!marker.test(html)) throw new Error("Leaderboard data marker missing from HTML");
           html = html.replace(marker, embedded);
           fs.writeFileSync(path, html);

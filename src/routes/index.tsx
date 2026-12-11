@@ -10,6 +10,7 @@ import { LeaderboardTable, TableSkeleton } from "@/components/leaderboard/Leader
 import { Pagination } from "@/components/leaderboard/Pagination";
 import { EmptyState, ErrorState, NoResults } from "@/components/leaderboard/States";
 import { AboutDialog } from "@/components/leaderboard/AboutDialog";
+import { ArrowDown, ChartNoAxesCombined, Sparkles } from "lucide-react";
 
 const searchSchema = z.object({
   q: z.string().optional().catch(undefined),
@@ -25,10 +26,10 @@ export const Route = createFileRoute("/")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "Rodix RAP Leaderboard" },
-      { name: "description", content: "Public RAP leaderboard for rodix.lol" },
-      { property: "og:title", content: "Rodix RAP Leaderboard" },
-      { property: "og:description", content: "Public RAP leaderboard for rodix.lol" },
+      { title: "Rodix — RAP Leaderboard" },
+      { name: "description", content: "Explore the richest players on rodix.lol, ranked by their limited item RAP." },
+      { property: "og:title", content: "Rodix — RAP Leaderboard" },
+      { property: "og:description", content: "Explore the richest players on rodix.lol, ranked by their limited item RAP." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -67,7 +68,6 @@ function Index() {
     });
   };
 
-  // Debounced search input
   const [input, setInput] = useState(q);
   useEffect(() => setInput(q), [q]);
   useEffect(() => {
@@ -85,10 +85,11 @@ function Index() {
   const from = sorted.length ? (page - 1) * size + 1 : 0;
   const to = Math.min(page * size, sorted.length);
 
-  const onSort = (k: SortKey) => {
-    const nextDir = k === sort ? (dir === "desc" ? "asc" : "desc") : k === "name" ? "asc" : "desc";
-    update({ sort: k, dir: nextDir, page: 1 });
+  const onSort = (key: SortKey) => {
+    const nextDir = key === sort ? (dir === "desc" ? "asc" : "desc") : key === "name" ? "asc" : "desc";
+    update({ sort: key, dir: nextDir, page: 1 });
   };
+  const onToggleDir = () => update({ dir: dir === "desc" ? "asc" : "desc", page: 1 });
   const onPage = (p: number) => {
     update({ page: p });
     tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -98,36 +99,56 @@ function Index() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar updated={updated} onAbout={() => setAboutOpen(true)} />
-      <main className="mx-auto w-full max-w-[1138px] flex-1 space-y-3 px-3 pb-6 pt-4">
-        <section className="flex min-h-[170px] items-end bg-[#001f33de] px-6 pb-8 pt-6 sm:min-h-[200px]">
-          <div>
-            <h1 className="text-[2.1rem] font-medium leading-tight text-white">Rodix RAP Leaderboard</h1>
-            <p className="text-[1.17rem] font-light text-[#f8f9fa]">The wealthiest rodix.lol players ranked by the total RAP of their limiteds!</p>
+      <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 pb-10 pt-7 sm:px-6 lg:pt-10">
+        <section className="leaderboard-hero relative mb-5 overflow-hidden rounded-[26px] border border-white/[0.09] px-5 py-8 sm:px-8 sm:py-10 lg:px-11 lg:py-12">
+          <div className="hero-orb hero-orb-one" />
+          <div className="hero-orb hero-orb-two" />
+          <div className="relative z-10 max-w-3xl">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/[0.08] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-200">
+              <Sparkles className="size-3.5" /> Rodix player rankings
+            </div>
+            <h1 className="text-[clamp(2rem,5vw,3.35rem)] font-extrabold leading-[1.05] tracking-[-0.045em] text-white">The richest players<span className="text-emerald-300">.</span></h1>
+            <p className="mt-4 max-w-xl text-sm leading-6 text-white/55 sm:text-base">Discover the top collectors on Rodix, ranked by the total RAP of their limiteds. Find a player, check their stats, and explore their inventory.</p>
+            <div className="mt-6 flex flex-wrap items-center gap-3 text-xs text-white/40">
+              <span className="inline-flex items-center gap-2"><ChartNoAxesCombined className="size-4 text-emerald-300" /> Live leaderboard data</span>
+              <span className="hidden size-1 rounded-full bg-white/25 sm:block" />
+              <span>Independent community project</span>
+            </div>
           </div>
+          <div className="hero-rank-art" aria-hidden="true"><div className="hero-rank-ring"><div className="hero-rank-inner"><span>R</span><small>RANKED</small></div></div><div className="hero-rank-glow" /></div>
         </section>
+
+        <section aria-label="Leaderboard statistics" className="mb-5">
+          {status === "loading" ? <StatsSkeleton /> : <StatsStrip stats={stats} />}
+        </section>
+
+        <div className="mb-4 flex items-end justify-between gap-4">
+          <div><p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-300/75">Explore the rankings</p><h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">Player leaderboard</h2></div>
+          <div className="hidden items-center gap-1.5 text-xs text-white/35 sm:flex"><ArrowDown className="size-3.5" /> Highest RAP first</div>
+        </div>
+
         {status === "error" ? (
-          <div className="rounded-md border border-border bg-card">
-            <ErrorState message={error ?? ""} onRetry={reload} />
-          </div>
+          <div className="rounded-2xl border border-white/[0.08] bg-[#111923]"><ErrorState message={error ?? ""} onRetry={reload} /></div>
         ) : (
           <>
             <Toolbar value={input} onChange={setInput} size={size}
-              onSize={(n) => update({ size: n, page: 1 })} from={from} to={to} total={sorted.length} />
-            <Pagination page={page} total={totalPages} onPage={onPage} />
-            <div ref={tableRef} className="scroll-mt-16">
+              onSize={(n) => update({ size: n, page: 1 })} from={from} to={to} total={sorted.length}
+              sort={sort} dir={dir} onSort={onSort} onToggleDir={onToggleDir} />
+            <div className="my-4"><Pagination page={page} total={totalPages} onPage={onPage} /></div>
+            <div ref={tableRef} className="scroll-mt-24">
               {status === "loading" ? <TableSkeleton />
-                : ranked.length === 0 ? <div className="rounded-md border border-border bg-card"><EmptyState /></div>
-                : sorted.length === 0 ? <div className="rounded-md border border-border bg-card"><NoResults query={q} onClear={clear} /></div>
+                : ranked.length === 0 ? <div className="rounded-2xl border border-white/[0.08] bg-[#111923]"><EmptyState /></div>
+                : sorted.length === 0 ? <div className="rounded-2xl border border-white/[0.08] bg-[#111923]"><NoResults query={q} onClear={clear} /></div>
                 : <LeaderboardTable rows={rows} sort={sort} dir={dir} onSort={onSort} />}
             </div>
-            <Pagination page={page} total={totalPages} onPage={onPage} />
+            <div className="mt-4"><Pagination page={page} total={totalPages} onPage={onPage} /></div>
           </>
         )}
       </main>
-      <footer className="bg-[#3a3f44]">
-        <div className="mx-auto max-w-[1200px] space-y-1 p-4 text-xs text-muted-foreground">
-          <p>Not affiliated with rodix.lol. Data is scraped periodically and may be out of date.</p>
-          {updated && <p>Last updated: {fullDate(updated)}</p>}
+      <footer className="mt-6 border-t border-white/[0.07] bg-[#0e141c]/80">
+        <div className="mx-auto flex max-w-[1320px] flex-col gap-2 px-4 py-6 text-xs text-white/35 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p>Rodix is an independent project and is not affiliated with Roblox or Rolimon's. Data may be delayed or incomplete.</p>
+          {updated && <p className="shrink-0" title={fullDate(updated)}>Last data refresh: {fullDate(updated)}</p>}
         </div>
       </footer>
       <AboutDialog open={aboutOpen} onOpenChange={setAboutOpen} />

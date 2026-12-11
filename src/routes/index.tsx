@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Rodix — Player Leaderboard" },
+      { title: "Richest Rolimons Players Leaderboard." },
       { name: "description", content: "Browse the player leaderboard." },
     ],
   }),

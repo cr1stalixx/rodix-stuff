@@ -65,11 +65,7 @@ await Promise.all(Array.from({ length: WORKERS }, worker));
 
 const users = results.filter(r => r.rap > 0).sort((a, b) => b.rap - a.rap);
 
-// Avatars: Rodix forbids other websites from embedding its images, so each avatar
-// is downloaded into the repo (avatars/<hash>.png) and served from GitHub instead.
-const REPO = process.env.GITHUB_REPOSITORY || 'cr1stalixx/rodix-stuff';
-const BRANCH = process.env.GITHUB_REF_NAME || 'main';
-const RAW = `https://raw.githubusercontent.com/${REPO}/${BRANCH}/avatars`;
+// Download avatars into public/avatars so the site serves them from its own origin.
 await mkdir('avatars', { recursive: true });
 const exists = f => access(f).then(() => true, () => false);
 const used = new Set();
@@ -98,7 +94,7 @@ await Promise.all(Array.from({ length: WORKERS }, async () => {
     if (typeof path === 'string' && path) {
       if (!have.has(path)) have.set(path, getAvatar(path));
       const file = await have.get(path);
-      if (file) { u.avatarUrl = `${RAW}/${file}`; used.add(file); found++; }
+      if (file) { u.avatarUrl = `/avatars/${file}`; used.add(file); found++; }
     }
     await sleep(DELAY_MS);
   }

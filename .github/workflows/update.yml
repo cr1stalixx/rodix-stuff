@@ -23,10 +23,24 @@ jobs:
       - run: node scan.mjs
         env:
           RODIX_COOKIE: ${{ secrets.RODIX_COOKIE }}
+      - name: Embed leaderboard data into the HTML
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const data = JSON.parse(fs.readFileSync("public/leaderboard.json", "utf8"));
+          const path = "public/rolimons-reference.html";
+          let html = fs.readFileSync(path, "utf8");
+          const embedded = '<script id="rodix-leaderboard-data">window.RODIX_LEADERBOARD_DATA = ' + JSON.stringify(data).replace(/</g, "\\u003c") + ';</script>';
+          const marker = /<script id="rodix-leaderboard-data">[\\s\\S]*?<\\/script>/;
+          if (!marker.test(html)) throw new Error("Leaderboard data marker missing from HTML");
+          html = html.replace(marker, embedded);
+          fs.writeFileSync(path, html);
+          console.log("Embedded " + data.users.length + " leaderboard users.");
+          NODE
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A public/leaderboard.json avatars
+          git add -A public/leaderboard.json public/rolimons-reference.html avatars
           git diff --cached --quiet || git commit -m "Update leaderboard"
           git pull --rebase origin main
           git push

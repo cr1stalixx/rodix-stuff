@@ -84,23 +84,16 @@
 
     var avatarWrap=document.createElement("div");
     avatarWrap.className="border-dark std_item_card_img_bkgnd_gradient border-top border-bottom text-center py-2";
+    avatarWrap.style.minHeight="150px";
     if(u.avatarUrl){
       var img=document.createElement("img");
-      img.className="mx-auto w-100 h-100 lazyload";
+      img.className="mx-auto lazyload";
       img.src=u.avatarUrl;
       img.alt="Player Thumbnail";
-      img.width=150;
-      img.height=150;
-      img.style.maxWidth="150px";
       img.loading="lazy";
       img.referrerPolicy="no-referrer";
+      img.onerror=function(){this.remove();};
       avatarWrap.appendChild(img);
-    }else{
-      var fallback=document.createElement("span");
-      fallback.className="d-inline-flex align-items-center justify-content-center text-light";
-      fallback.style.cssText="width:150px;height:150px;font-size:42px;font-weight:700";
-      fallback.textContent=(u.name||"?").slice(0,1).toUpperCase();
-      avatarWrap.appendChild(fallback);
     }
 
     var stats=document.createElement("div");

@@ -1,41 +1,40 @@
+import type { ReactNode } from "react";
+import { Crown, Gem, Package, Users } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fmt, inventoryUrl } from "@/lib/format";
 import type { RankedUser } from "@/hooks/use-leaderboard";
 
-function Card({ label, children }: { label: string; children: React.ReactNode }) {
+function Card({ label, value, icon }: { label: string; value: ReactNode; icon: ReactNode }) {
   return (
-    <div className="item-cell min-w-0 p-3 sm:p-4">
-      <div className="text-[80%] text-[#7a8288]">{label}</div>
-      <div className="mt-1 truncate text-lg font-medium text-[#f8f9fa] tabular-nums sm:text-xl">{children}</div>
+    <div className="leaderboard-stat">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.13em] text-white/40">{label}</span>
+        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/[0.045] text-[#8bd58b]">{icon}</span>
+      </div>
+      <div className="mt-3 min-w-0 truncate text-xl font-bold tracking-tight text-white tabular-nums sm:text-2xl">{value}</div>
     </div>
   );
 }
 
 export function StatsStrip({ stats }: { stats: { count: number; totalRap: number; totalCopies: number; top: RankedUser | undefined } }) {
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <Card label="Users Tracked">{fmt(stats.count)}</Card>
-      <Card label="Total RAP"><span className="text-primary">{fmt(stats.totalRap)}</span></Card>
-      <Card label="Total Limiteds">{fmt(stats.totalCopies)}</Card>
-      <Card label="Top Collector">
-        {stats.top ? (
-          <span className="flex min-w-0 items-baseline gap-2">
-            <a href={inventoryUrl(stats.top.id)} target="_blank" rel="noopener noreferrer" className="truncate text-link hover:underline focus-visible:outline-2 focus-visible:outline-ring">{stats.top.name}</a>
-            <span className="shrink-0 text-sm text-primary">{fmt(stats.top.rap)}</span>
-          </span>
-        ) : "—"}
-      </Card>
+    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <Card label="Players tracked" value={fmt(stats.count)} icon={<Users className="size-4" />} />
+      <Card label="Combined RAP" value={fmt(stats.totalRap)} icon={<Gem className="size-4" />} />
+      <Card label="Limited copies" value={fmt(stats.totalCopies)} icon={<Package className="size-4" />} />
+      <Card label="Top collector" icon={<Crown className="size-4" />}
+        value={stats.top ? <span className="flex min-w-0 items-baseline gap-2"><a href={inventoryUrl(stats.top.id)} target="_blank" rel="noopener noreferrer" className="truncate text-[#8bd58b] hover:underline">{stats.top.name}</a><span className="shrink-0 text-xs font-semibold text-white/45">{fmt(stats.top.rap)} RAP</span></span> : "—"} />
     </div>
   );
 }
 
 export function StatsSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
       {Array.from({ length: 4 }, (_, i) => (
-        <div key={i} className="bg-[#30363c] p-4">
-          <Skeleton className="h-3 w-20 bg-row-hover" />
-          <Skeleton className="mt-2 h-6 w-28 bg-row-hover" />
+        <div key={i} className="leaderboard-stat">
+          <Skeleton className="h-3 w-24 bg-white/[0.07]" />
+          <Skeleton className="mt-4 h-7 w-32 bg-white/[0.07]" />
         </div>
       ))}
     </div>

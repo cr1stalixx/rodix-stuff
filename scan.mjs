@@ -109,4 +109,4 @@ console.log(`Avatars saved for ${found}/${users.length} users (${used.size} uniq
 
 await mkdir('public', { recursive: true });
 await writeFile('public/leaderboard.json', JSON.stringify({ updated: new Date().toISOString(), users }, null, 2));
-console.log(`Wrote ${users.length} users`);
+console.log(`Wrote ${users.length} users to public/leaderboard.json`);

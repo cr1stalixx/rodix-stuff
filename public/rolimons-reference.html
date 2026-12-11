@@ -58,6 +58,11 @@
   if (heading) heading.textContent = "Rodix RAP Leaderboard";
   document.title = "Rodix RAP Leaderboard";
   paginations.forEach(function(el){el.style.display="none";});
+  source.textContent="";
+  var initialLoading=document.createElement("div");
+  initialLoading.className="text-light text-center py-5 w-100";
+  initialLoading.textContent="Loading Rodix leaderboard…";
+  source.appendChild(initialLoading);
   function fmt(n){return Number(n||0).toLocaleString("en-US");}
   function filtered(){
     var q=query.trim().toLowerCase().replace(/^#/,"");

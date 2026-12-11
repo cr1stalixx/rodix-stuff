@@ -150,10 +150,26 @@
   }
   search.addEventListener("input",function(){query=search.value;page=1;render();});
   status.textContent="Loading Rodix leaderboard…";
-  fetch("/leaderboard.json?t="+Date.now(),{cache:"no-store"})
-    .then(function(res){if(!res.ok)throw new Error("HTTP "+res.status);return res.json();})
+  // Try the site's same-origin copy first, then GitHub's raw copy.
+  // The GitHub fallback keeps the leaderboard working if the static host does
+  // not publish files from /public at the expected URL.
+  function fetchLeaderboard(url){
+    return fetch(url,{cache:"no-store",mode:"cors"})
+      .then(function(res){
+        if(!res.ok)throw new Error("HTTP "+res.status);
+        return res.json();
+      })
+      .then(function(data){
+        if(!data||!Array.isArray(data.users))throw new Error("Invalid leaderboard data");
+        return data;
+      });
+  }
+  var cacheBust="?t="+Date.now();
+  fetchLeaderboard(new URL("/leaderboard.json"+cacheBust,window.location.origin).href)
+    .catch(function(){
+      return fetchLeaderboard("https://raw.githubusercontent.com/cr1stalixx/rodix-stuff/main/public/leaderboard.json"+cacheBust);
+    })
     .then(function(data){
-      if(!data||!Array.isArray(data.users))throw new Error("Invalid leaderboard data");
       users=data.users.slice().sort(function(a,b){return Number(b.rap||0)-Number(a.rap||0)||Number(a.id||0)-Number(b.id||0);});
       updated=typeof data.updated==="string"?data.updated:"";
       render();

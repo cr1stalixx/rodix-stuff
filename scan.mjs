@@ -107,5 +107,6 @@ await Promise.all(Array.from({ length: WORKERS }, async () => {
 for (const f of await readdir('avatars')) if (!used.has(f)) await unlink(`avatars/${f}`);
 console.log(`Avatars saved for ${found}/${users.length} users (${used.size} unique images)`);
 
-await writeFile('leaderboard.json', JSON.stringify({ updated: new Date().toISOString(), users }, null, 2));
+await mkdir('public', { recursive: true });
+await writeFile('public/leaderboard.json', JSON.stringify({ updated: new Date().toISOString(), users }, null, 2));
 console.log(`Wrote ${users.length} users`);

@@ -21,6 +21,16 @@ type State =
   | { status: "error"; message: string }
   | { status: "ready"; updated: string; users: LeaderboardUser[] };
 
+// The updater (scan.mjs via GitHub Actions) writes into the repo's public/ folder,
+// so the live file and its avatars are read from there, not from the site's own copy.
+const LIVE_BASE = "https://raw.githubusercontent.com/cr1stalixx/rodix-stuff/main/public";
+
+/** Site-relative avatar paths ("/avatars/x.png") are served from the live repo too. */
+export function resolveAvatar(value: unknown): string | undefined {
+  if (typeof value !== "string" || !value) return undefined;
+  return value.startsWith("/") ? `${LIVE_BASE}${value}` : value;
+}
+
 function parse(data: unknown): { updated: string; users: LeaderboardUser[] } {
   if (!data || typeof data !== "object") throw new Error("Invalid data format");
   const d = data as { updated?: unknown; users?: unknown };
@@ -33,7 +43,7 @@ function parse(data: unknown): { updated: string; users: LeaderboardUser[] } {
       limiteds: Number(u["limiteds"]) || 0,
       copies: Number(u["copies"]) || 0,
       rap: Number(u["rap"]) || 0,
-      avatarUrl: typeof u["avatarUrl"] === "string" && u["avatarUrl"] ? u["avatarUrl"] : undefined,
+      avatarUrl: resolveAvatar(u["avatarUrl"]),
     }));
   return { updated: typeof d.updated === "string" ? d.updated : "", users };
 }
@@ -68,7 +78,7 @@ export function useLeaderboard() {
   const load = useCallback(async () => {
     setState({ status: "loading" });
     try {
-      const res = await fetch(`https://raw.githubusercontent.com/cr1stalixx/rodix-stuff/main/leaderboard.json?t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`${LIVE_BASE}/leaderboard.json?t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
       const json: unknown = await res.json().catch(() => {
         throw new Error("The data file is not valid JSON");

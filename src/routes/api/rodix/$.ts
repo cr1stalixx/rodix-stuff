@@ -21,6 +21,8 @@ export const Route = createFileRoute("/api/rodix/$")({
         try {
           upstream = await fetch(`${UPSTREAM}/${path}`, {
             headers: { accept: isJson ? "application/json" : "image/*" },
+            // Presence changes frequently; never serve a cached profile response.
+            cache: "no-store",
           });
         } catch {
           return new Response("Upstream unavailable", { status: 502 });

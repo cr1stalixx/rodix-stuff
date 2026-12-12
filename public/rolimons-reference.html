@@ -2,9 +2,12 @@
 .main-navbar-ul{justify-content:center!important}
 .main-navbar-ul>.navbar_menu_item_outer{display:none!important}
 .main-navbar-ul>.navbar_menu_item_outer.rodix-nav-players{display:block!important;position:relative}
-.main-navbar-ul>.navbar_menu_item_outer.rodix-nav-players>.dropdown-menu{display:none!important;position:absolute;top:100%;left:0;min-width:170px;margin:0;padding:4px 0;background:#3a3f44;border:0;border-radius:0;box-shadow:0 4px 10px rgba(0,0,0,.3);z-index:2100}
+.main-navbar-ul>.navbar_menu_item_outer.rodix-nav-players>.dropdown-menu{display:none!important;position:absolute;top:100%;left:0;min-width:170px;margin:0;padding:4px 0;background:#35393e;border:0;border-radius:0;box-shadow:0 4px 10px rgba(0,0,0,.3);z-index:2100}
 .main-navbar-ul>.navbar_menu_item_outer.rodix-nav-players:hover>.dropdown-menu,.main-navbar-ul>.navbar_menu_item_outer.rodix-nav-players:focus-within>.dropdown-menu{display:block!important}
-.rodix-player-menu a,.rodix-player-menu button{display:flex;align-items:center;gap:8px;width:100%;padding:8px 14px;border:0;background:transparent;color:#c5c9cc;text-align:left;text-decoration:none;font:inherit;white-space:nowrap;cursor:pointer}\n.rodix-player-menu-search-icon{display:block;width:16px;height:16px;flex:0 0 16px}
+.rodix-player-menu a,.rodix-player-menu button{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:7px 12px;border:0;border-radius:0;background:transparent;color:#c5c9cc;text-align:left;text-decoration:none;font:inherit;white-space:nowrap;cursor:pointer}
+.rodix-player-menu-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 1.85em;width:1.85em;height:1.85em;color:#fff}
+.rodix-player-menu-icon svg{display:block;width:100%;height:100%;fill:currentColor}
+.rodix-player-menu-title{display:inline-block;color:inherit}
 .rodix-player-menu a:hover,.rodix-player-menu button:hover,.rodix-player-menu a:focus,.rodix-player-menu button:focus{background:#4b5259;color:#fff;outline:0}
 .rodix-player-menu,.rodix-player-menu *{animation:none!important;transition:none!important}
 </style><!--
@@ -89,7 +92,7 @@
     var playersMenu = playersItem.querySelector(".dropdown-menu");
     if (playersMenu) {
       playersMenu.classList.add("rodix-player-menu");
-      playersMenu.innerHTML = '<a href="/" target="_top">Leaderboard</a><button type="button" id="rodix-player-search"><svg class="rodix-player-menu-search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><path d="M464 428 340 304a160 160 0 0 0 31-95 162 162 0 1 0-162 162 160 160 0 0 0 95-31l124 124zM209 320a110 110 0 1 1 111-111 111 111 0 0 1-111 111z" fill="currentColor"></path></svg><span>Search</span></button>';
+      playersMenu.innerHTML = '<a href="/" target="_top"><span class="rodix-player-menu-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2v9c0 1 1 2 2 2h2.2c.4 2 1.7 3.7 4.8 4v2.1c-2.2.2-3 1.3-3 2.6v.3h8v-.3c0-1.3-.8-2.4-3-2.6V17c3.1-.3 4.4-2 4.8-4H20c1 0 2-1 2-2V2h-4c-.9 0-2 1-2 2H8c0-1-1.1-2-2-2H2zm2 2h2v7H4V4zm14 0h2v7h-2V4zM8 6h8v5.5c0 1.933-.585 3.5-4 3.5s-4-1.567-4-3.5V6z" fill="currentColor"/></svg></span><span class="rodix-player-menu-title">Leaderboard</span></a><button type="button" id="rodix-player-search"><span class="rodix-player-menu-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><path d="M464 428 340 304a160 160 0 0 0 31-95 162 162 0 1 0-162 162 160 160 0 0 0 95-31l124 124zM209 320a110 110 0 1 1 111-111 111 111 0 0 1-111 111z" fill="currentColor"/></svg></span><span class="rodix-player-menu-title">Search</span></button>';
     }
   }
   function openSearch(){searchModal.style.display="block";searchModal.classList.add("show");searchModal.setAttribute("aria-hidden","false");search.focus();}

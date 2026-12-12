@@ -50,11 +50,20 @@ async function scanUser(id) {
     copies: items.reduce((t, i) => t + copies(i), 0),
     rap: items.reduce((t, i) => t + (i.rap ?? 0) * copies(i), 0),
     items: items.map(i => ({
-      name: String(i.name ?? 'Unknown item'),
-      image: i.image ?? i.thumbnail ?? null,
-      rap: i.rap ?? 0,
+      // Keep the catalog identifiers: the profile uses these to resolve Rodix thumbnails.
+      id: i.id ?? i.itemId ?? i.assetId ?? i.catalogItemId ?? null,
+      itemId: i.itemId ?? null,
+      assetId: i.assetId ?? null,
+      catalogItemId: i.catalogItemId ?? null,
+      name: String(i.name ?? i.itemName ?? 'Unknown item'),
+      image: i.image ?? i.thumbnail ?? i.imageUrl ?? null,
+      rap: i.rap ?? i.recentAveragePrice ?? 0,
+      value: i.value ?? 0,
+      isLimited: i.isLimited ?? true,
       copies: copies(i),
-      serials: (i.serialNumbers ?? []).filter(n => typeof n !== 'object'),
+      serials: (i.serialNumbers ?? i.serials ?? []).map(n =>
+        typeof n === 'object' ? (n.serialNumber ?? n.serial ?? n.number) : n
+      ).filter(n => n !== undefined && n !== null),
     })),
   };
 }

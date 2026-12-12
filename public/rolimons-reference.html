@@ -1,10 +1,10 @@
 <!DOCTYPE html> <html lang=en style><style id="rodix-preload-hide">#page_content_body .d-flex.justify-content-between.flex-wrap.px-3.mt-3{visibility:hidden}#pagination_control_top,#pagination_control_bottom{visibility:hidden}</style><style id="rodix-player-only-nav">
-.main-navbar-ul{justify-content:flex-start!important}
+.main-navbar-ul{justify-content:center!important}
 .main-navbar-ul>.navbar_menu_item_outer{display:none!important}
 .main-navbar-ul>.navbar_menu_item_outer.rodix-nav-players{display:block!important;position:relative}
 .main-navbar-ul>.navbar_menu_item_outer.rodix-nav-players>.dropdown-menu{display:none!important;position:absolute;top:100%;left:0;min-width:170px;margin:0;padding:4px 0;background:#3a3f44;border:0;border-radius:0;box-shadow:0 4px 10px rgba(0,0,0,.3);z-index:2100}
 .main-navbar-ul>.navbar_menu_item_outer.rodix-nav-players:hover>.dropdown-menu,.main-navbar-ul>.navbar_menu_item_outer.rodix-nav-players:focus-within>.dropdown-menu{display:block!important}
-.rodix-player-menu a,.rodix-player-menu button{display:block;width:100%;padding:8px 14px;border:0;background:transparent;color:#c5c9cc;text-align:left;text-decoration:none;font:inherit;white-space:nowrap;cursor:pointer}
+.rodix-player-menu a,.rodix-player-menu button{display:flex;align-items:center;gap:8px;width:100%;padding:8px 14px;border:0;background:transparent;color:#c5c9cc;text-align:left;text-decoration:none;font:inherit;white-space:nowrap;cursor:pointer}\n.rodix-player-menu-search-icon{display:block;width:16px;height:16px;flex:0 0 16px}
 .rodix-player-menu a:hover,.rodix-player-menu button:hover,.rodix-player-menu a:focus,.rodix-player-menu button:focus{background:#4b5259;color:#fff;outline:0}
 .rodix-player-menu,.rodix-player-menu *{animation:none!important;transition:none!important}
 </style><!--
@@ -89,7 +89,7 @@
     var playersMenu = playersItem.querySelector(".dropdown-menu");
     if (playersMenu) {
       playersMenu.classList.add("rodix-player-menu");
-      playersMenu.innerHTML = '<a href="/" target="_top">Leaderboard</a><button type="button" id="rodix-player-search">Search</button>';
+      playersMenu.innerHTML = '<a href="/" target="_top">Leaderboard</a><button type="button" id="rodix-player-search"><svg class="rodix-player-menu-search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><path d="M464 428 340 304a160 160 0 0 0 31-95 162 162 0 1 0-162 162 160 160 0 0 0 95-31l124 124zM209 320a110 110 0 1 1 111-111 111 111 0 0 1-111 111z" fill="currentColor"></path></svg><span>Search</span></button>';
     }
   }
   function openSearch(){searchModal.style.display="block";searchModal.classList.add("show");searchModal.setAttribute("aria-hidden","false");search.focus();}
@@ -192,7 +192,7 @@
       row.appendChild(right);
       stats.appendChild(row);
     }
-    addStat("Rank","#"+fmt(u.rank==null?(rankOffset==null?(page-1)*PAGE_SIZE:rankOffset)+index+1:u.rank),"text-light font-weight-bold");
+    var leaderboardIndex=users.findIndex(function(player){return String(player.id)===String(u.id);});\n    var displayRank=leaderboardIndex>=0?leaderboardIndex+1:(u.rank==null?(rankOffset==null?(page-1)*PAGE_SIZE:rankOffset)+index+1:u.rank);\n    addStat("Rank","#"+fmt(displayRank),"text-light font-weight-bold");
     addStat("Limiteds",fmt(u.limiteds),"text-info");
     addStat("Copies",fmt(u.copies),"text-info");
     addStat("RAP","R$ "+fmt(u.rap),"text-success");

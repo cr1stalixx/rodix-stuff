@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PlayerIdRouteImport } from './routes/player.$id'
+import { Route as ApiRodixSplatRouteImport } from './routes/api/rodix/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const PlayerIdRoute = PlayerIdRouteImport.update({
   path: '/player/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiRodixSplatRoute = ApiRodixSplatRouteImport.update({
+  id: '/api/rodix/$',
+  path: '/api/rodix/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/player/$id': typeof PlayerIdRoute
+  '/api/rodix/$': typeof ApiRodixSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/player/$id': typeof PlayerIdRoute
+  '/api/rodix/$': typeof ApiRodixSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/player/$id': typeof PlayerIdRoute
+  '/api/rodix/$': typeof ApiRodixSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/player/$id'
+  fullPaths: '/' | '/player/$id' | '/api/rodix/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/player/$id'
-  id: '__root__' | '/' | '/player/$id'
+  to: '/' | '/player/$id' | '/api/rodix/$'
+  id: '__root__' | '/' | '/player/$id' | '/api/rodix/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   PlayerIdRoute: typeof PlayerIdRoute
+  ApiRodixSplatRoute: typeof ApiRodixSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlayerIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/rodix/$': {
+      id: '/api/rodix/$'
+      path: '/api/rodix/$'
+      fullPath: '/api/rodix/$'
+      preLoaderRoute: typeof ApiRodixSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   PlayerIdRoute: PlayerIdRoute,
+  ApiRodixSplatRoute: ApiRodixSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

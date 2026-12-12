@@ -94,8 +94,14 @@ function normalizeInventory(payload){
 
 function renderHistoryChart(history){
  const host=$("#player_history_chart_container");
- if(!host||!window.Highcharts||typeof Highcharts.stockChart!=="function"){
-  console.warn("Highcharts Stock did not load; leaving the reference chart untouched.");
+ if(!host)return;
+ if(!window.Highcharts||typeof Highcharts.stockChart!=="function"){
+  console.error("Highcharts Stock failed to load; the static reference snapshot has been removed.");
+  host.replaceChildren();
+  const message=document.createElement("div");
+  message.textContent="The interactive chart library could not load. Please refresh the page.";
+  message.style.cssText="padding:24px;color:#caced2;background:#32383e;font-size:13px;";
+  host.append(message);
   return;
  }
  const raw=Array.isArray(history)?history:Array.isArray(history?.points)?history.points:[];
@@ -295,10 +301,17 @@ function renderHistoryChart(history){
   set("#player_value",fmt(totalValue));
   set("#player_value",fmt(items.reduce((n,x)=>n+x.rap*x.copies,0)));
   window.__rodixItems=items;render(items);
-  try { const history=await json(LIVE+"/history/"+id+".json?cache_bust="+Date.now()); renderHistoryChart(history); }
-  catch(error) { console.info("No Rodix history recorded for player",id,error); renderHistoryChart([]); }
  }else if(inventoryRoot){
   inventoryRoot.textContent="Rodix inventory is unavailable for this player.";
+ }
+ // History is independent of inventory availability. Always replace the saved
+ // SingleFile chart snapshot with the live timeline for this player.
+ try {
+  const history=await json(LIVE+"/history/"+id+".json?cache_bust="+Date.now());
+  renderHistoryChart(history);
+ } catch(error) {
+  console.warn("Rodix player history could not be loaded",id,error);
+  renderHistoryChart([]);
  }
  const trade=[...document.querySelectorAll("a")].find(a=>/playertrades/.test(a.href));
  if(trade){trade.href=SITE+"/users/"+id+"/inventory";trade.textContent=trade.textContent||"Rodix Inventory";}

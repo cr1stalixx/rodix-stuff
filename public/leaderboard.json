@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T16:08:35.711Z",
+  "updated": "2026-12-12T16:49:17.391Z",
   "users": [
     {
       "id": 1,
@@ -13,9 +13,9 @@
     {
       "id": 376,
       "name": "0_0",
-      "limiteds": 32,
-      "copies": 47,
-      "rap": 23607,
+      "limiteds": 30,
+      "copies": 46,
+      "rap": 26363,
       "value": 0,
       "avatarUrl": "/avatars/8f4a1600192e1d2fbf8216fae286d96d9026782daba2afc63f5ae7b54b78994b.png"
     },
@@ -92,15 +92,6 @@
       "avatarUrl": "/avatars/f1eadac9c659db8f2332549eaccb454e1386719a5ea4cb82aa27f879aab69459.png"
     },
     {
-      "id": 344,
-      "name": "alr",
-      "limiteds": 23,
-      "copies": 32,
-      "rap": 12391,
-      "value": 0,
-      "avatarUrl": "/avatars/81ad3c4217521c6ff61c5500f188cf3df9309db9d182dfbc88077e16ef87ec7a.png"
-    },
-    {
       "id": 15,
       "name": "lite",
       "limiteds": 17,
@@ -128,15 +119,6 @@
       "avatarUrl": "/avatars/bfc08e18f747b109f574471e416f7ecc2068aef0046cbe492f98c8a59232b8f2.png"
     },
     {
-      "id": 356,
-      "name": "dlc",
-      "limiteds": 18,
-      "copies": 20,
-      "rap": 11177,
-      "value": 0,
-      "avatarUrl": "/avatars/8068bec9c1d2e6616b91408fd1bf3bf847ed92f8eff750cc38d0cf2809112488.png"
-    },
-    {
       "id": 82,
       "name": "MattDusek",
       "limiteds": 30,
@@ -144,6 +126,24 @@
       "rap": 10768,
       "value": 0,
       "avatarUrl": "/avatars/7a6825da2f4e22c07c0de9b9e3a6c0d0341053c00e3905332ebaf67f647d8e18.png"
+    },
+    {
+      "id": 344,
+      "name": "alr",
+      "limiteds": 23,
+      "copies": 33,
+      "rap": 10466,
+      "value": 0,
+      "avatarUrl": "/avatars/81ad3c4217521c6ff61c5500f188cf3df9309db9d182dfbc88077e16ef87ec7a.png"
+    },
+    {
+      "id": 356,
+      "name": "dlc",
+      "limiteds": 20,
+      "copies": 20,
+      "rap": 10346,
+      "value": 0,
+      "avatarUrl": "/avatars/8068bec9c1d2e6616b91408fd1bf3bf847ed92f8eff750cc38d0cf2809112488.png"
     },
     {
       "id": 37,
@@ -584,7 +584,7 @@
       "copies": 3,
       "rap": 314,
       "value": 0,
-      "avatarUrl": "/avatars/3a08e15d6de0b567615098702e911dd434a4c37e2ef9fb6e1b3d91e3f1e7efa7.png"
+      "avatarUrl": "/avatars/807b2829f842fdb1e0be1979cd6f421cc850b2d088e9ac49b98ab88861792338.png"
     },
     {
       "id": 8,

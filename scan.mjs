@@ -1,7 +1,7 @@
 import { writeFile, readFile, mkdir, readdir, unlink, access } from 'node:fs/promises';
 
 const BASE = process.env.RODIX_BASE || 'https://www.rodix.lol';
-const FIRST_ID = 2, LAST_ID = 1400, WORKERS = 5, DELAY_MS = 100;
+const FIRST_ID = 1, LAST_ID = 1400, WORKERS = 5, DELAY_MS = 100;
 const COOKIE = process.env.RODIX_COOKIE || '';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -49,6 +49,7 @@ async function scanUser(id) {
     limiteds: items.length,
     copies: items.reduce((t, i) => t + copies(i), 0),
     rap: items.reduce((t, i) => t + (i.rap ?? 0) * copies(i), 0),
+    value: items.reduce((t, i) => t + (i.value ?? 0) * copies(i), 0),
     items: items.map(i => ({
       // Keep the catalog identifiers: the profile uses these to resolve Rodix thumbnails.
       id: i.id ?? i.itemId ?? i.assetId ?? i.catalogItemId ?? null,
@@ -82,6 +83,36 @@ await Promise.all(Array.from({ length: WORKERS }, worker));
 
 const users = results.filter(r => r.rap > 0).sort((a, b) => b.rap - a.rap);
 if (users.length < 50) throw new Error(`Bad scan: only ${users.length} users, ${failed} failed`);
+
+// Keep a persistent, per-player timeline. Only write a new point when a tracked
+// stat changes, so unchanged scans do not create duplicate history entries.
+const HISTORY_LIMIT = 10000;
+const snapshotAt = Date.now();
+await mkdir('public/history', { recursive: true });
+for (const user of users) {
+  const historyPath = `public/history/${user.id}.json`;
+  let points = [];
+  try {
+    const saved = JSON.parse(await readFile(historyPath, 'utf8'));
+    points = Array.isArray(saved) ? saved : (Array.isArray(saved.points) ? saved.points : []);
+  } catch {}
+  const point = {
+    time: snapshotAt,
+    value: Math.round(user.value || 0),
+    rap: Math.round(user.rap || 0),
+    collectibles: Math.round(user.limiteds || 0),
+  };
+  const last = points.at(-1);
+  if (!last || Number(last.value) !== point.value || Number(last.rap) !== point.rap || Number(last.collectibles) !== point.collectibles) {
+    points.push(point);
+    if (points.length > HISTORY_LIMIT) points = points.slice(-HISTORY_LIMIT);
+    await writeFile(historyPath, JSON.stringify({
+      userId: user.id,
+      updatedAt: new Date(snapshotAt).toISOString(),
+      points,
+    }));
+  }
+}
 
 // Download avatars into public/avatars so the site serves them from its own origin.
 await mkdir('avatars', { recursive: true });

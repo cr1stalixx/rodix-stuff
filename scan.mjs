@@ -1,7 +1,7 @@
 import { writeFile, readFile, mkdir, readdir, unlink, access } from 'node:fs/promises';
 
 const BASE = process.env.RODIX_BASE || 'https://www.rodix.lol';
-const FIRST_ID = 2, LAST_ID = 1200, WORKERS = 5, DELAY_MS = 100;
+const FIRST_ID = 2, LAST_ID = 1400, WORKERS = 5, DELAY_MS = 100;
 const COOKIE = process.env.RODIX_COOKIE || '';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));

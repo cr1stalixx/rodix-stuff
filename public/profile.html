@@ -94,52 +94,62 @@ function normalizeInventory(payload){
 function renderHistoryChart(history){
  const host=$("#player_history_chart_container"),svg=host?.querySelector("svg.highcharts-root"),notice=$("#history_chart_notice");
  if(!host||!svg)return;
- const ns="http://www.w3.org/2000/svg",make=(tag,attrs={})=>{const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));return e;};
+ const NS="http://www.w3.org/2000/svg",W=722,H=468;
+ const make=(tag,attrs={},parent=svg)=>{const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));parent.append(el);return el;};
  const raw=Array.isArray(history)?history:Array.isArray(history?.points)?history.points:[];
  const points=raw.map(p=>({time:Number(p.time??p.timestamp??p.date),value:Number(p.value)||0,rap:Number(p.rap)||0,collectibles:Number(p.collectibles??p.limiteds)||0})).filter(p=>Number.isFinite(p.time)&&p.time>0).sort((a,b)=>a.time-b.time);
- svg.querySelector(".highcharts-series-group")?.remove();svg.querySelectorAll(".rodix-history-layer").forEach(e=>e.remove());
- let tip=host.querySelector(".rodix-history-tooltip");if(!tip){tip=document.createElement("div");tip.className="rodix-history-tooltip";host.append(tip);}
- Object.assign(tip.style,{position:"absolute",display:"none",zIndex:20,pointerEvents:"none",background:"#20252b",border:"1px solid #59616a",borderRadius:"4px",padding:"9px 11px",color:"#e0e0e3",fontSize:"12px",lineHeight:"1.55",boxShadow:"0 3px 12px #0008",minWidth:"190px"});
- if(!points.length){if(notice)notice.textContent="History collection starts with the first Rodix scan.";const m=make("text",{x:389,y:188,"text-anchor":"middle",fill:"#aeb5bc","font-size":13,class:"rodix-history-layer"});m.textContent="Waiting for the first recorded RAP snapshot";svg.append(m);return;}
- if(notice)notice.textContent="Rodix history is collected automatically. New snapshots are added when player stats change.";
- const plot={left:94,right:684,top:55,bottom:319},nav={left:108,right:670,top:368,bottom:408};
- const first=points[0].time,last=points[points.length-1].time;
  const ranges={"1w":604800000,"1m":2592000000,"3m":7776000000,"6m":15552000000,"1y":31536000000,"All":Infinity};
- let range="1y",visible=[];
- const maxStat=Math.max(1,...points.flatMap(p=>[p.value,p.rap])),yMax=Math.max(1,Math.ceil(maxStat/3)*3/3);
- const money=n=>"$"+Math.round(n).toLocaleString("en-US");
- const pct=(a,b)=>!b?"—":(((a-b)/b*100>=0?"+":"")+((a-b)/b*100).toFixed(2)+"%");
- const date=t=>new Date(t).toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"});
- const X=(t,a,b,l,r)=>l+(b===a?0:(t-a)/(b-a))*(r-l),Y=(v,max,top,bottom)=>bottom-(v/max)*(bottom-top);
- const group=make("g",{class:"rodix-history-layer"}),navGroup=make("g",{class:"rodix-history-layer"});
- const defs=svg.querySelector("defs"),clip=make("clipPath",{id:"rodix-history-clip"});clip.append(make("rect",{x:plot.left,y:plot.top,width:plot.right-plot.left,height:plot.bottom-plot.top}));defs?.append(clip);
- function path(key,max,a,b,box){return visible.map((p,i)=>(i?"L ":"M ")+X(p.time,a,b,box.left,box.right).toFixed(2)+" "+Y(p[key],max,box.top,box.bottom).toFixed(2)).join(" ");}
+ let range="1y";
+ const plot={left:94,right:684,top:70,bottom:325},nav={left:108,right:670,top:375,bottom:414};
+ const fmt=n=>Math.round(n).toLocaleString("en-US");
+ const compact=n=>n>=1e9?(n/1e9).toFixed(n>=1e10?0:1)+"B":n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+"M":n>=1e3?(n/1e3).toFixed(n>=1e4?0:1)+"K":String(Math.round(n));
+ const date=t=>new Date(t).toLocaleDateString("en-US",{month:"short",year:"2-digit"});
+ const fullDate=t=>new Date(t).toLocaleString("en-US",{weekday:"long",month:"short",day:"numeric",year:"numeric"});
+ const niceMax=n=>{if(!(n>0))return 1;const power=Math.pow(10,Math.floor(Math.log10(n))),scaled=n/power,step=scaled<=1?1:scaled<=2?2:scaled<=5?5:10;return step*power;};
+ const X=(t,a,b,l,r)=>b===a?(l+r)/2:l+(t-a)/(b-a)*(r-l);
+ const Y=(v,max,top,bottom)=>bottom-(v/max)*(bottom-top);
+ const maxValue=niceMax(Math.max(1,...points.flatMap(p=>[p.value,p.rap])));
+ const maxItems=niceMax(Math.max(1,...points.map(p=>p.collectibles)));
+ let tip=host.querySelector(".rodix-history-tooltip");
+ if(!tip){tip=document.createElement("div");tip.className="rodix-history-tooltip";host.append(tip);}
+ Object.assign(tip.style,{position:"absolute",display:"none",zIndex:30,pointerEvents:"none",background:"#20252b",border:"1px solid #59616a",borderRadius:"4px",padding:"9px 11px",color:"#e0e0e3",fontSize:"12px",lineHeight:"1.55",boxShadow:"0 3px 12px #0008",minWidth:"185px"});
+ while(svg.firstChild)svg.removeChild(svg.firstChild);
+ svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("preserveAspectRatio","none");
+ svg.style.width="100%";svg.style.height="100%";svg.style.display="block";
+ make("rect",{x:0,y:0,width:W,height:H,fill:"#32383e"});
+ if(notice){notice.textContent="";notice.title="Rodix records a new chart snapshot when a player's Value, RAP or collectible count changes.";notice.style.left="12px";notice.style.top="13px";notice.style.zIndex="3";}
+ const controls=make("g");
+ function txt(x,y,value,attrs={}){const el=make("text",{x,y,fill:"#caced2","font-size":11,...attrs});el.textContent=value;return el;}
+ function rangeButton(x,label,active,click){const width=label==="All"?31:29,g=make("g",{style:"cursor:pointer"},controls);make("rect",{x,y:35,width,height:23,rx:2,fill:active?"#08090a":"#50555b"},g);const t=document.createElementNS(NS,"text");t.setAttribute("x",x+width/2);t.setAttribute("y",50);t.setAttribute("fill","#e5e7e9");t.setAttribute("font-size","12");t.setAttribute("font-weight",active?"700":"400");t.setAttribute("text-anchor","middle");t.textContent=label;g.append(t);g.addEventListener("click",click);}
+ function dateLabel(x,label){make("rect",{x,y:35,width:91,height:23,rx:1,fill:"#292e34",stroke:"#59616a","stroke-width":1},controls);txt(x+5,50,label,{"font-size":11});}
+ const rangeButtons=["1w","1m","3m","6m","1y","All"];let offset=0;
+ for(const label of rangeButtons){const width=label==="All"?31:29;rangeButton(107+offset,label,label===range,()=>{range=label;draw();});offset+=width+5;}
+ dateLabel(493,points.length?date(points[0].time):"No data");txt(590,50,"→",{"font-size":13,"text-anchor":"middle"});dateLabel(600,points.length?date(points[points.length-1].time):"Waiting");
+ const menu=make("g",{style:"cursor:pointer"},controls);make("rect",{x:691,y:35,width:22,height:23,rx:2,fill:"#50555b"},menu);for(let n=0;n<3;n++)make("path",{d:"M 696 "+(42+n*5)+" L 708 "+(42+n*5),stroke:"#eee","stroke-width":1.5},menu);
  function draw(){
-  svg.querySelectorAll(".rodix-history-interaction").forEach(e=>e.remove());
-  const start=range==="All"?first:Math.max(first,last-ranges[range]);visible=points.filter(p=>p.time>=start);
-  if(visible.length===1&&points.length>1)visible=[points[Math.max(0,points.indexOf(visible[0])-1)],...visible];
-  const a=visible[0]?.time??first,b=visible[visible.length-1]?.time??last;
-  group.replaceChildren();navGroup.replaceChildren();
-  const clipped=make("g",{"clip-path":"url(#rodix-history-clip)"}),grid=make("g",{class:"rodix-history-layer"});
-  for(let n=0;n<=3;n++){const val=yMax*n/3,yy=Y(val,yMax,plot.top,plot.bottom);grid.append(make("path",{d:"M "+plot.left+" "+yy+" L "+plot.right+" "+yy,stroke:"#4a5057","stroke-width":1,fill:"none"}));const label=make("text",{x:79,y:yy+4,"text-anchor":"end",fill:"#e0e0e3","font-size":11});label.textContent=val>=1e9?(val/1e9).toFixed(1)+"B":val>=1e6?(val/1e6).toFixed(1)+"M":val>=1e3?(val/1e3).toFixed(1)+"K":String(Math.round(val));grid.append(label);}
-  for(const [key,color] of [["value","#05bde4"],["rap","#0da800"]]){clipped.append(make("path",{d:path(key,yMax,a,b,plot),fill:"none",stroke:color,"stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"}));navGroup.append(make("path",{d:path(key,yMax,first,last,nav),fill:"none",stroke:color,"stroke-width":1.2,opacity:.85}));}
-  group.append(grid,clipped);
-  const labels=make("g",{class:"rodix-history-layer"});for(let n=0;n<=5;n++){const t=a+(b-a)*n/5,d=new Date(t),el=make("text",{x:X(t,a,b,plot.left,plot.right),y:338,"text-anchor":"middle",fill:"#caced2","font-size":11});el.textContent=d.toLocaleDateString("en-US",{month:"short",year:"2-digit"});labels.append(el);}group.append(labels);
-  navGroup.append(make("path",{d:"M "+nav.left+" "+nav.bottom+" L "+nav.right+" "+nav.bottom,stroke:"#707073","stroke-width":1,fill:"none"}));
-  const before=svg.querySelector(".highcharts-axis-labels")||svg.querySelector(".highcharts-legend");svg.insertBefore(group,before);
-  const navigator=svg.querySelector(".highcharts-navigator");if(navigator){navigator.querySelectorAll(".rodix-history-layer").forEach(e=>e.remove());navigator.append(navGroup);}
-  svg.querySelectorAll(".highcharts-button").forEach(button=>{const label=button.querySelector("text")?.textContent?.trim();if(!(label in ranges))return;button.style.cursor="pointer";button.onclick=()=>{range=label;svg.querySelectorAll(".highcharts-button").forEach(b=>b.classList.remove("highcharts-button-pressed"));button.classList.add("highcharts-button-pressed");draw();};});
-  const cross=make("path",{d:"",stroke:"#bfc6ce","stroke-width":1,"stroke-dasharray":"3 3",fill:"none",class:"rodix-history-layer rodix-history-interaction","pointer-events":"none"}),dot1=make("circle",{r:4,fill:"#05bde4",stroke:"#fff","stroke-width":1,class:"rodix-history-layer rodix-history-interaction","pointer-events":"none"}),dot2=make("circle",{r:4,fill:"#0da800",stroke:"#fff","stroke-width":1,class:"rodix-history-layer rodix-history-interaction","pointer-events":"none"}),overlay=make("rect",{x:plot.left,y:plot.top,width:plot.right-plot.left,height:plot.bottom-plot.top,fill:"transparent",class:"rodix-history-layer rodix-history-interaction",style:"cursor:crosshair"});
-  svg.append(cross,dot1,dot2,overlay);
-  overlay.addEventListener("pointermove",event=>{
-   const rect=svg.getBoundingClientRect(),px=(event.clientX-rect.left)*722/rect.width,t=a+Math.max(0,Math.min(1,(px-plot.left)/(plot.right-plot.left)))*(b-a);
-   let lo=0,hi=visible.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(visible[mid].time<t)lo=mid+1;else hi=mid;}
-   const idx=lo>0&&Math.abs(visible[lo-1].time-t)<Math.abs(visible[lo].time-t)?lo-1:lo,p=visible[idx],prev=points[points.indexOf(p)-1],xx=X(p.time,a,b,plot.left,plot.right),yy1=Y(p.value,yMax,plot.top,plot.bottom),yy2=Y(p.rap,yMax,plot.top,plot.bottom);
-   cross.setAttribute("d","M "+xx+" "+plot.top+" L "+xx+" "+plot.bottom);dot1.setAttribute("cx",xx);dot1.setAttribute("cy",yy1);dot2.setAttribute("cx",xx);dot2.setAttribute("cy",yy2);
-   tip.innerHTML='<div style="font-weight:600;margin-bottom:5px">'+date(p.time)+'</div><div style="color:#05bde4">Value: <b>'+money(p.value)+'</b></div><div style="color:#0da800">RAP: <b>'+money(p.rap)+'</b></div><div style="color:#caced2">Collectibles: <b>'+p.collectibles.toLocaleString("en-US")+'</b></div><div style="border-top:1px solid #59616a;margin-top:5px;padding-top:5px;color:#caced2">Value change: <b>'+(prev?pct(p.value,prev.value):"—")+'</b><br>RAP change: <b>'+(prev?pct(p.rap,prev.rap):"—")+'</b></div>';
-   tip.style.display="block";const hr=host.getBoundingClientRect();tip.style.left=Math.min(Math.max(8,event.clientX-hr.left+14),host.clientWidth-205)+"px";tip.style.top=Math.max(8,event.clientY-hr.top-45)+"px";
-  });
-  overlay.addEventListener("pointerleave",()=>{tip.style.display="none";cross.setAttribute("d","");dot1.setAttribute("r",0);dot2.setAttribute("r",0);});
+  while(svg.children.length>2)svg.removeChild(svg.lastChild);
+  const start=range==="All"||!points.length?(points[0]?.time??0):Math.max(points[0].time,points[points.length-1].time-ranges[range]);
+  let visible=points.filter(p=>p.time>=start);if(!visible.length)visible=points.slice();
+  const a=visible[0]?.time??0,b=visible[visible.length-1]?.time??1;
+  for(let i=0;i<=4;i++){const value=maxValue*i/4,y=Y(value,maxValue,plot.top,plot.bottom);make("path",{d:"M "+plot.left+" "+y+" H "+plot.right,stroke:"#4a5057","stroke-width":1,fill:"none"});txt(80,y+4,compact(value),{"text-anchor":"end","font-size":11});txt(695,y+4,compact(maxItems*i/4),{fill:"#b7b9bd","font-size":11});}
+  make("path",{d:"M "+plot.left+" "+plot.bottom+" H "+plot.right,stroke:"#707073","stroke-width":1,fill:"none"});
+  for(let i=0;i<=5;i++){const t=a+(b-a)*i/5,x=X(t,a,b,plot.left,plot.right);make("path",{d:"M "+x+" "+plot.top+" V "+plot.bottom,stroke:"#3a3f45","stroke-width":1,fill:"none"});txt(x,348,date(t),{"text-anchor":"middle","font-size":11});}
+  const defs=make("defs"),clip=make("clipPath",{id:"rodix-profile-plot-clip"},defs);make("rect",{x:plot.left,y:plot.top,width:plot.right-plot.left,height:plot.bottom-plot.top},clip);
+  const clipped=make("g",{"clip-path":"url(#rodix-profile-plot-clip)"});
+  const series=[["value","#05bde4",maxValue],["rap","#0da800",maxValue],["collectibles","#8b9299",maxItems]];
+  for(const [key,color,max] of series){if(!visible.length)continue;const d=visible.map((p,i)=>(i?"L ":"M ")+X(p.time,a,b,plot.left,plot.right).toFixed(2)+" "+Y(p[key],max,plot.top,plot.bottom).toFixed(2)).join(" ");if(visible.length>1)make("path",{d,fill:"none",stroke:color,"stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"},clipped);for(const p of visible)make("circle",{cx:X(p.time,a,b,plot.left,plot.right),cy:Y(p[key],max,plot.top,plot.bottom),r:visible.length===1?4:2.2,fill:color,stroke:"#32383e","stroke-width":1},clipped);}
+  make("rect",{x:nav.left,y:nav.top,width:nav.right-nav.left,height:nav.bottom-nav.top,fill:"#292f35",stroke:"#454b52","stroke-width":1});
+  for(const [key,color,max] of series){if(!points.length)continue;const d=points.map((p,i)=>(i?"L ":"M ")+X(p.time,points[0].time,points[points.length-1].time,nav.left,nav.right).toFixed(2)+" "+Y(p[key],max,nav.top+3,nav.bottom-3).toFixed(2)).join(" ");if(points.length>1)make("path",{d,fill:"none",stroke:color,"stroke-width":1.2});else make("circle",{cx:(nav.left+nav.right)/2,cy:Y(points[0][key],max,nav.top+3,nav.bottom-3),r:2.5,fill:color});}
+  const legend=[["#05bde4","Value",258],["#0da800","RAP",365],["#8b9299","Collectibles",430]];
+  for(const [color,label,x] of legend){make("path",{d:"M "+x+" 455 h 16",stroke:color,"stroke-width":2,fill:"none"});txt(x+21,459,label,{fill:"#e0e0e3","font-size":12,"font-weight":600});}
+  svg.append(controls);
+  if(!visible.length){txt((plot.left+plot.right)/2,190,"No history has been recorded yet",{"text-anchor":"middle","font-size":13,fill:"#aeb5bc"});return;}
+  if(visible.length===1)txt((plot.left+plot.right)/2,190,"One snapshot recorded — the line will grow as stats change",{"text-anchor":"middle","font-size":12,fill:"#aeb5bc"});
+  const overlay=make("rect",{x:plot.left,y:plot.top,width:plot.right-plot.left,height:plot.bottom-plot.top,fill:"transparent",style:"cursor:crosshair"});
+  const cross=make("path",{d:"",stroke:"#bfc6ce","stroke-width":1,"stroke-dasharray":"3 3",fill:"none","pointer-events":"none"});
+  const dots=series.map(([key,color,max])=>make("circle",{r:0,fill:color,stroke:"#fff","stroke-width":1,"pointer-events":"none"}));
+  overlay.addEventListener("pointermove",event=>{const rect=svg.getBoundingClientRect(),px=(event.clientX-rect.left)*W/rect.width,t=a+(b===a?0:Math.max(0,Math.min(1,(px-plot.left)/(plot.right-plot.left)))*(b-a));let lo=0,hi=visible.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(visible[mid].time<t)lo=mid+1;else hi=mid;}const idx=lo>0&&Math.abs(visible[lo-1].time-t)<Math.abs(visible[lo].time-t)?lo-1:lo,p=visible[idx],x=X(p.time,a,b,plot.left,plot.right);cross.setAttribute("d","M "+x+" "+plot.top+" V "+plot.bottom);series.forEach(([key,color,max],i)=>{dots[i].setAttribute("cx",x);dots[i].setAttribute("cy",Y(p[key],max,plot.top,plot.bottom));dots[i].setAttribute("r",4);});tip.innerHTML='<div style="font-weight:600;margin-bottom:5px">'+fullDate(p.time)+'</div><div style="color:#05bde4">Value: <b>'+fmt(p.value)+'</b></div><div style="color:#0da800">RAP: <b>'+fmt(p.rap)+'</b></div><div style="color:#b7bcc2">Collectibles: <b>'+fmt(p.collectibles)+'</b></div>';tip.style.display="block";const hr=host.getBoundingClientRect();tip.style.left=Math.min(Math.max(8,event.clientX-hr.left+14),host.clientWidth-205)+"px";tip.style.top=Math.max(8,event.clientY-hr.top-45)+"px";});
+  overlay.addEventListener("pointerleave",()=>{tip.style.display="none";cross.setAttribute("d","");dots.forEach(d=>d.setAttribute("r",0));});
  }
  draw();
 }

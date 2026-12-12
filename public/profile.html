@@ -102,6 +102,7 @@ function render(items){
   set("#player_rap",fmt(items.reduce((n,x)=>n+x.rap*x.copies,0)));
   const totalValue=items.reduce((n,x)=>n+(Number(x.value)||0)*x.copies,0);
   if(totalValue)set("#player_value",fmt(totalValue));
+  window.__rodixItems=items;
   render(items);
  }catch(e){console.error("Rodix inventory unavailable",e);if(inventoryRoot)inventoryRoot.textContent="Inventory data is not available for this player.";}
  try{

@@ -90,6 +90,59 @@ function normalizeInventory(payload){
   return {id:item.id??x.id??null,itemId:item.itemId??x.itemId??null,assetId:item.assetId??x.assetId??null,catalogItemId:item.catalogItemId??x.catalogItemId??null,name:String(item.name??x.name??item.itemName??x.itemName??"Unknown item"),image:item.image??x.image??item.thumbnail??x.thumbnail??item.imageUrl??x.imageUrl??null,rap:Number(item.rap??x.rap??item.recentAveragePrice??x.recentAveragePrice)||0,value:Number(item.value??x.value)||0,copies,serials};
  });
 }
+
+function renderHistoryChart(history){
+ const host=$("#player_history_chart_container"),svg=host?.querySelector("svg.highcharts-root"),notice=$("#history_chart_notice");
+ if(!host||!svg)return;
+ const ns="http://www.w3.org/2000/svg",make=(tag,attrs={})=>{const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));return e;};
+ const raw=Array.isArray(history)?history:Array.isArray(history?.points)?history.points:[];
+ const points=raw.map(p=>({time:Number(p.time??p.timestamp??p.date),value:Number(p.value)||0,rap:Number(p.rap)||0,collectibles:Number(p.collectibles??p.limiteds)||0})).filter(p=>Number.isFinite(p.time)&&p.time>0).sort((a,b)=>a.time-b.time);
+ svg.querySelector(".highcharts-series-group")?.remove();svg.querySelectorAll(".rodix-history-layer").forEach(e=>e.remove());
+ let tip=host.querySelector(".rodix-history-tooltip");if(!tip){tip=document.createElement("div");tip.className="rodix-history-tooltip";host.append(tip);}
+ Object.assign(tip.style,{position:"absolute",display:"none",zIndex:20,pointerEvents:"none",background:"#20252b",border:"1px solid #59616a",borderRadius:"4px",padding:"9px 11px",color:"#e0e0e3",fontSize:"12px",lineHeight:"1.55",boxShadow:"0 3px 12px #0008",minWidth:"190px"});
+ if(!points.length){if(notice)notice.textContent="History collection starts with the first Rodix scan.";const m=make("text",{x:389,y:188,"text-anchor":"middle",fill:"#aeb5bc","font-size":13,class:"rodix-history-layer"});m.textContent="Waiting for the first recorded RAP snapshot";svg.append(m);return;}
+ if(notice)notice.textContent="Rodix history is collected automatically. New snapshots are added when player stats change.";
+ const plot={left:94,right:684,top:55,bottom:319},nav={left:108,right:670,top:368,bottom:408};
+ const first=points[0].time,last=points[points.length-1].time;
+ const ranges={"1w":604800000,"1m":2592000000,"3m":7776000000,"6m":15552000000,"1y":31536000000,"All":Infinity};
+ let range="1y",visible=[];
+ const maxStat=Math.max(1,...points.flatMap(p=>[p.value,p.rap])),yMax=Math.max(1,Math.ceil(maxStat/3)*3/3);
+ const money=n=>"$"+Math.round(n).toLocaleString("en-US");
+ const pct=(a,b)=>!b?"—":(((a-b)/b*100>=0?"+":"")+((a-b)/b*100).toFixed(2)+"%");
+ const date=t=>new Date(t).toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"});
+ const X=(t,a,b,l,r)=>l+(b===a?0:(t-a)/(b-a))*(r-l),Y=(v,max,top,bottom)=>bottom-(v/max)*(bottom-top);
+ const group=make("g",{class:"rodix-history-layer"}),navGroup=make("g",{class:"rodix-history-layer"});
+ const defs=svg.querySelector("defs"),clip=make("clipPath",{id:"rodix-history-clip"});clip.append(make("rect",{x:plot.left,y:plot.top,width:plot.right-plot.left,height:plot.bottom-plot.top}));defs?.append(clip);
+ function path(key,max,a,b,box){return visible.map((p,i)=>(i?"L ":"M ")+X(p.time,a,b,box.left,box.right).toFixed(2)+" "+Y(p[key],max,box.top,box.bottom).toFixed(2)).join(" ");}
+ function draw(){
+  const start=range==="All"?first:Math.max(first,last-ranges[range]);visible=points.filter(p=>p.time>=start);
+  if(visible.length===1&&points.length>1)visible=[points[Math.max(0,points.indexOf(visible[0])-1),...visible];
+  const a=visible[0]?.time??first,b=visible[visible.length-1]?.time??last;
+  group.replaceChildren();navGroup.replaceChildren();
+  const clipped=make("g",{"clip-path":"url(#rodix-history-clip)"}),grid=make("g",{class:"rodix-history-layer"});
+  for(let n=0;n<=3;n++){const val=yMax*n/3,yy=Y(val,yMax,plot.top,plot.bottom);grid.append(make("path",{d:"M "+plot.left+" "+yy+" L "+plot.right+" "+yy,stroke:"#4a5057","stroke-width":1,fill:"none"}));const label=make("text",{x:79,y:yy+4,"text-anchor":"end",fill:"#e0e0e3","font-size":11});label.textContent=val>=1e9?(val/1e9).toFixed(1)+"B":val>=1e6?(val/1e6).toFixed(1)+"M":val>=1e3?(val/1e3).toFixed(1)+"K":String(Math.round(val));grid.append(label);}
+  for(const [key,color] of [["value","#05bde4"],["rap","#0da800"]]){clipped.append(make("path",{d:path(key,yMax,a,b,plot),fill:"none",stroke:color,"stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"}));navGroup.append(make("path",{d:path(key,yMax,first,last,nav),fill:"none",stroke:color,"stroke-width":1.2,opacity:.85}));}
+  group.append(grid,clipped);
+  const labels=make("g",{class:"rodix-history-layer"});for(let n=0;n<=5;n++){const t=a+(b-a)*n/5,d=new Date(t),el=make("text",{x:X(t,a,b,plot.left,plot.right),y:338,"text-anchor":"middle",fill:"#caced2","font-size":11});el.textContent=d.toLocaleDateString("en-US",{month:"short",year:"2-digit"});labels.append(el);}group.append(labels);
+  navGroup.append(make("path",{d:"M "+nav.left+" "+nav.bottom+" L "+nav.right+" "+nav.bottom,stroke:"#707073","stroke-width":1,fill:"none"}));
+  const before=svg.querySelector(".highcharts-axis-labels")||svg.querySelector(".highcharts-legend");svg.insertBefore(group,before);
+  const navigator=svg.querySelector(".highcharts-navigator");if(navigator){navigator.querySelectorAll(".rodix-history-layer").forEach(e=>e.remove());navigator.append(navGroup);}
+  svg.querySelectorAll(".highcharts-button").forEach(button=>{const label=button.querySelector("text")?.textContent?.trim();if(!(label in ranges))return;button.style.cursor="pointer";button.onclick=()=>{range=label;svg.querySelectorAll(".highcharts-button").forEach(b=>b.classList.remove("highcharts-button-pressed"));button.classList.add("highcharts-button-pressed");draw();};});
+  const cross=make("path",{d:"",stroke:"#bfc6ce","stroke-width":1,"stroke-dasharray":"3 3",fill:"none",class:"rodix-history-layer","pointer-events":"none"}),dot1=make("circle",{r:4,fill:"#05bde4",stroke:"#fff","stroke-width":1,class:"rodix-history-layer","pointer-events":"none"}),dot2=make("circle",{r:4,fill:"#0da800",stroke:"#fff","stroke-width":1,class:"rodix-history-layer","pointer-events":"none"}),overlay=make("rect",{x:plot.left,y:plot.top,width:plot.right-plot.left,height:plot.bottom-plot.top,fill:"transparent",class:"rodix-history-layer",style:"cursor:crosshair"});
+  svg.append(cross,dot1,dot2,overlay);
+  overlay.addEventListener("pointermove",event=>{
+   const rect=svg.getBoundingClientRect(),px=(event.clientX-rect.left)*722/rect.width,t=a+Math.max(0,Math.min(1,(px-plot.left)/(plot.right-plot.left)))*(b-a);
+   let lo=0,hi=visible.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(visible[mid].time<t)lo=mid+1;else hi=mid;}
+   const idx=lo>0&&Math.abs(visible[lo-1].time-t)<Math.abs(visible[lo].time-t)?lo-1:lo,p=visible[idx],prev=points[points.indexOf(p)-1],xx=X(p.time,a,b,plot.left,plot.right),yy1=Y(p.value,yMax,plot.top,plot.bottom),yy2=Y(p.rap,yMax,plot.top,plot.bottom);
+   cross.setAttribute("d","M "+xx+" "+plot.top+" L "+xx+" "+plot.bottom);dot1.setAttribute("cx",xx);dot1.setAttribute("cy",yy1);dot2.setAttribute("cx",xx);dot2.setAttribute("cy",yy2);
+   tip.innerHTML='<div style="font-weight:600;margin-bottom:5px">'+date(p.time)+'</div><div style="color:#05bde4">Value: <b>'+money(p.value)+'</b></div><div style="color:#0da800">RAP: <b>'+money(p.rap)+'</b></div><div style="color:#caced2">Collectibles: <b>'+p.collectibles.toLocaleString("en-US")+'</b></div><div style="border-top:1px solid #59616a;margin-top:5px;padding-top:5px;color:#caced2">Value change: <b>'+(prev?pct(p.value,prev.value):"—")+'</b><br>RAP change: <b>'+(prev?pct(p.rap,prev.rap):"—")+'</b></div>';
+   tip.style.display="block";const hr=host.getBoundingClientRect();tip.style.left=Math.min(Math.max(8,event.clientX-hr.left+14),host.clientWidth-205)+"px";tip.style.top=Math.max(8,event.clientY-hr.top-45)+"px";
+  });
+  overlay.addEventListener("pointerleave",()=>{tip.style.display="none";cross.setAttribute("d","");dot1.setAttribute("r",0);dot2.setAttribute("r",0);});
+ }
+ draw();
+}
+
 (async()=>{
  let board=null,items=[],profileData=null;
  const [boardResult,profileResult,inventoryResult]=await Promise.allSettled([
@@ -152,8 +205,11 @@ function normalizeInventory(payload){
   set("#player_num_copies",fmt(copies));
   set("#player_rap",fmt(items.reduce((n,x)=>n+x.rap*x.copies,0)));
   const totalValue=items.reduce((n,x)=>n+x.value*x.copies,0);
+  set("#player_value",fmt(totalValue));
   set("#player_value",fmt(items.reduce((n,x)=>n+x.rap*x.copies,0)));
   window.__rodixItems=items;render(items);
+  try { const history=await json(LIVE+"/history/"+id+".json?cache_bust="+Date.now()); renderHistoryChart(history); }
+  catch(error) { console.info("No Rodix history recorded for player",id,error); renderHistoryChart([]); }
  }else if(inventoryRoot){
   inventoryRoot.textContent="Rodix inventory is unavailable for this player.";
  }

@@ -51,7 +51,7 @@ function card(item){
  const outer=document.createElement("div");outer.className="mix_item";
  const itemId=item.catalogItemId??item.assetId??item.itemId??item.id??item.item?.catalogItemId??item.item?.assetId??item.item?.id??"";
  const href=SITE+"/catalog/"+encodeURIComponent(itemId);
- const link=document.createElement("a");link.href=href;link.target="_self";
+ const link=document.createElement("a");link.href=href;link.target="_blank";link.rel="noopener noreferrer";
  const name=document.createElement("div");name.className="item_card_name";name.title=item.name||"Unknown item";name.textContent=item.name||"Unknown item";
  const imageBox=document.createElement("div");imageBox.className="item_card_img_container";
  for(const cls of ["hold_item_tag_container","system_item_tag_container","asking_value_item_tag_container"]){const tag=document.createElement("div");tag.className=cls;imageBox.append(tag);}
@@ -60,12 +60,41 @@ function card(item){
  if(item.copies>1){const qty=document.createElement("span");qty.className="player-item-quantity";qty.textContent="×"+fmt(item.copies);imageBox.append(qty);}
  link.append(name,imageBox);outer.append(link);
  const details=document.createElement("div");details.className="item_card_details_container";
- const statsLink=document.createElement("a");statsLink.href=href;statsLink.target="_self";
+ const statsLink=document.createElement("a");statsLink.href=href;statsLink.target="_blank";statsLink.rel="noopener noreferrer";
  const statRow=(labelText,valueText)=>{const row=document.createElement("div");row.className="d-flex justify-content-between";const label=document.createElement("div");label.className="item_card_stat_header";label.textContent=labelText;const value=document.createElement("div");value.className="text-light text-truncate";value.textContent=valueText;row.append(label,value);return row;};
  statsLink.append(statRow("RAP",fmt(item.rap)),statRow("Value",fmt(item.rap)));details.append(statsLink);
  const serials=Array.isArray(item.serials)?item.serials:[];
  const serialRow=document.createElement("div");serialRow.className="d-flex justify-content-between";const serialLabel=document.createElement("div");serialLabel.className="item_card_stat_header";serialLabel.textContent="Serial";const serialValue=document.createElement("div");serialValue.className="text-warning text-truncate";serialValue.textContent=serials.length?"#"+fmt(typeof serials[0]==="object"?(serials[0].serialNumber??serials[0].serial??serials[0].number):serials[0]):"—";serialRow.append(serialLabel,serialValue);details.append(serialRow);
  outer.append(details);return outer;
+}
+let inventoryPage=1;
+const INVENTORY_PAGE_SIZE=50;
+function renderPagination(total){
+ const pages=Math.max(1,Math.ceil(total/INVENTORY_PAGE_SIZE));
+ inventoryPage=Math.min(Math.max(1,inventoryPage),pages);
+ for(const id of ["#playerpg_pagination_control_top","#playerpg_pagination_control_bottom"]){
+  const host=$(id);if(!host)continue;
+  host.replaceChildren();
+  if(pages<=1){host.style.display="none";continue;}
+  host.style.display="";
+  const ul=document.createElement("ul");
+  const add=(label,page,cls="",disabled=false)=>{
+   const li=document.createElement("li");if(disabled)li.className="disabled";
+   if(disabled||page===inventoryPage){
+    const span=document.createElement("span");span.className="current "+cls+(page===inventoryPage?" current":"");span.textContent=label;li.append(span);
+   }else{
+    const a=document.createElement("a");a.href="#page-"+page;a.className="page-link "+cls;a.textContent=label;a.dataset.page=String(page);a.target="_self";li.append(a);
+   }
+   if(page===inventoryPage)li.classList.add("active");
+   ul.append(li);
+  };
+  add("‹",Math.max(1,inventoryPage-1),"prev",inventoryPage===1);
+  const start=Math.max(1,Math.min(inventoryPage-3,pages-6));
+  const end=Math.min(pages,start+6);
+  for(let page=start;page<=end;page++)add(String(page),page);
+  add("›",Math.min(pages,inventoryPage+1),"next",inventoryPage===pages);
+  host.append(ul);
+ }
 }
 function render(items){
  if(!inventoryRoot)return;
@@ -77,9 +106,14 @@ function render(items){
  else list.sort((a,b)=>Number(b.rap||0)-Number(a.rap||0));
  const stack=$("#stackHoardsToggle")?.checked!==false;
  if(!stack)list=list.flatMap(x=>Array.from({length:Math.min(100,Math.max(1,Number(x.copies)||1))},(_,i)=>({...x,copies:1,serials:x.serials?.[i]?[x.serials[i]]:[]})));
- inventoryRoot.replaceChildren(...(list.length?list.map(card):[Object.assign(document.createElement("div"),{className:"text-muted p-3",textContent:"No inventory items found."})]));
+ const total=list.length;
+ const pages=Math.max(1,Math.ceil(total/INVENTORY_PAGE_SIZE));
+ inventoryPage=Math.min(inventoryPage,pages);
+ const visible=list.slice((inventoryPage-1)*INVENTORY_PAGE_SIZE,inventoryPage*INVENTORY_PAGE_SIZE);
+ inventoryRoot.replaceChildren(...(visible.length?visible.map(card):[Object.assign(document.createElement("div"),{className:"text-muted p-3",textContent:"No inventory items found."})]));
  inventoryRoot.style.visibility="visible";
- const count=$("[data-ref=inventory-count]");if(count)count.textContent=fmt(list.length)+" items";
+ const count=$("[data-ref=inventory-count]");if(count)count.textContent=fmt(total)+" items";
+ renderPagination(total);
 }
 function normalizeInventory(payload){
  const raw=Array.isArray(payload)?payload:Array.isArray(payload?.items)?payload.items:Array.isArray(payload?.inventory)?payload.inventory:Array.isArray(payload?.data?.items)?payload.data.items:Array.isArray(payload?.data)?payload.data:[];
@@ -329,10 +363,17 @@ function renderHistoryChart(history){
  const trade=[...document.querySelectorAll("a")].find(a=>/playertrades/.test(a.href));
  if(trade){trade.href=SITE+"/users/"+id+"/inventory";trade.textContent=trade.textContent||"Rodix Inventory";}
 })();
-document.querySelectorAll("a[href]").forEach(a=>{if(a.href.startsWith(location.origin)){a.target="_blank";a.rel="noopener noreferrer";}});
-$("#stackHoardsToggle")?.addEventListener("change",()=>render(window.__rodixItems||[]));
-$("#inventory_search_textbox")?.addEventListener("input",()=>render(window.__rodixItems||[]));
-$("#inventory-search")?.addEventListener("input",()=>render(window.__rodixItems||[]));
+document.querySelectorAll("a[href]").forEach(a=>{if(a.href.startsWith(location.origin)&&!a.closest(".pagination-control")){a.target="_blank";a.rel="noopener noreferrer";}});
+$("#stackHoardsToggle")?.addEventListener("change",()=>{inventoryPage=1;render(window.__rodixItems||[]);});
+$("#inventory_search_textbox")?.addEventListener("input",()=>{inventoryPage=1;render(window.__rodixItems||[]);});
+$("#inventory-search")?.addEventListener("input",()=>{inventoryPage=1;render(window.__rodixItems||[]);});
+document.addEventListener("click",event=>{
+ const link=event.target.closest(".pagination-control a[data-page]");
+ if(!link)return;
+ event.preventDefault();
+ inventoryPage=Number(link.dataset.page)||1;
+ render(window.__rodixItems||[]);
+});
 })();
 </script>
 <script>

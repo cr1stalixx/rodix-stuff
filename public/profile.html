@@ -324,3 +324,34 @@ $("#inventory_search_textbox")?.addEventListener("input",()=>render(window.__rod
 $("#inventory-search")?.addEventListener("input",()=>render(window.__rodixItems||[]));
 })();
 </script>
+<script>
+(function(){
+  function cleanProfileExtras(){
+    document.querySelectorAll('.last-seen-online-container,.trade-ads-created-container').forEach(el=>el.remove());
+
+    const locationCard=document.querySelector('#last_location_non_link_div');
+    const sendTrade=[...document.querySelectorAll('a')].find(a=>a.textContent.replace(/\s+/g,' ').trim().includes('Send Trade'));
+    if(locationCard && sendTrade){
+      const match=location.pathname.match(/\/users\/(\d+)/);
+      if(match) sendTrade.href='https://www.roblox.com/users/'+match[1]+'/trade';
+      sendTrade.target='_blank';
+      sendTrade.rel='noopener noreferrer';
+      locationCard.innerHTML='';
+      locationCard.removeAttribute('id');
+      locationCard.className='d-flex justify-content-center align-items-center my-auto';
+      locationCard.style.width='100%';
+      locationCard.appendChild(sendTrade);
+      sendTrade.style.margin='0';
+    }
+
+    const rap=document.querySelector('#player_rap');
+    const value=document.querySelector('#player_value');
+    if(rap && value && value.textContent!==rap.textContent) value.textContent=rap.textContent;
+  }
+
+  cleanProfileExtras();
+  const observer=new MutationObserver(cleanProfileExtras);
+  observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true});
+  document.addEventListener('DOMContentLoaded',cleanProfileExtras);
+})();
+</script>

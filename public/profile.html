@@ -116,7 +116,7 @@ function renderHistoryChart(history){
  function path(key,max,a,b,box){return visible.map((p,i)=>(i?"L ":"M ")+X(p.time,a,b,box.left,box.right).toFixed(2)+" "+Y(p[key],max,box.top,box.bottom).toFixed(2)).join(" ");}
  function draw(){
   const start=range==="All"?first:Math.max(first,last-ranges[range]);visible=points.filter(p=>p.time>=start);
-  if(visible.length===1&&points.length>1)visible=[points[Math.max(0,points.indexOf(visible[0])-1),...visible];
+  if(visible.length===1&&points.length>1)visible=[points[Math.max(0,points.indexOf(visible[0])-1)],...visible];
   const a=visible[0]?.time??first,b=visible[visible.length-1]?.time??last;
   group.replaceChildren();navGroup.replaceChildren();
   const clipped=make("g",{"clip-path":"url(#rodix-history-clip)"}),grid=make("g",{class:"rodix-history-layer"});

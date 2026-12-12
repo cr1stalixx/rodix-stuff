@@ -35,7 +35,7 @@ const inventoryRoot=$("#mix_container");
 if(inventoryRoot)inventoryRoot.replaceChildren(Object.assign(document.createElement("div"),{className:"text-muted",textContent:"Loading Rodix inventory…"}));
 const imageCache=new Map();
 async function itemImage(item){
- const itemId=item.id??item.itemId??item.assetId??item.catalogItemId;
+ const itemId=item.catalogItemId??item.assetId??item.itemId??item.id??item.item?.catalogItemId??item.item?.assetId??item.item?.id;
  const fallback=url(item.image||item.thumbnail||item.imageUrl);
  if(itemId==null||!/^\d+$/.test(String(itemId)))return fallback;
  const key=String(itemId);
@@ -44,7 +44,7 @@ async function itemImage(item){
 }
 function card(item){
  const outer=document.createElement("div");outer.className="mix_item";
- const link=document.createElement("a");const itemId=item.id??item.itemId??item.assetId??item.catalogItemId??"";
+ const link=document.createElement("a");const itemId=item.catalogItemId??item.assetId??item.itemId??item.id??item.item?.catalogItemId??item.item?.assetId??item.item?.id??"";
  link.href=SITE+"/catalog/items/"+encodeURIComponent(itemId);link.target="_blank";link.rel="noopener noreferrer";
  const name=document.createElement("div");name.className="item_card_name";name.title=item.name||"Unknown item";name.textContent=item.name||"Unknown item";
  const imageBox=document.createElement("div");imageBox.className="item_card_img_container";
@@ -79,13 +79,14 @@ function normalizeInventory(payload){
   const serialSource=Array.isArray(x.serialNumbers)?x.serialNumbers:Array.isArray(x.serials)?x.serials:[];
   const serials=serialSource.map(n=>typeof n==="object"?(n.serialNumber??n.serial??n.number):n).filter(n=>n!==undefined&&n!==null);
   const copies=Math.max(1,serials.length||Number(x.copies)||Number(x.quantity)||1);
-  return {id:x.id??x.itemId??x.assetId??x.catalogItemId,name:String(x.name??x.itemName??"Unknown item"),image:x.image??x.thumbnail??x.imageUrl??null,rap:Number(x.rap??x.recentAveragePrice)||0,value:Number(x.value)||0,copies,serials};
+  const item=x.item&&typeof x.item==="object"?x.item:x;
+  return {id:item.id??x.id??null,itemId:item.itemId??x.itemId??null,assetId:item.assetId??x.assetId??null,catalogItemId:item.catalogItemId??x.catalogItemId??null,name:String(item.name??x.name??item.itemName??x.itemName??"Unknown item"),image:item.image??x.image??item.thumbnail??x.thumbnail??item.imageUrl??x.imageUrl??null,rap:Number(item.rap??x.rap??item.recentAveragePrice??x.recentAveragePrice)||0,value:Number(item.value??x.value)||0,copies,serials};
  });
 }
 (async()=>{
  let board=null,items=[],profileData=null;
  const [boardResult,profileResult,inventoryResult]=await Promise.allSettled([
-  json(LIVE+"/leaderboard.json"),
+  (async()=>{try{return await json("/leaderboard.json");}catch{return json(LIVE+"/leaderboard.json");}})(),
   json(API+"/users/"+id+"/profile"),
   json(API+"/users/"+id+"/inventory")
  ]);

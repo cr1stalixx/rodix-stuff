@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rodix Player</title>
+<style>
+body{margin:0;background:#272b30;color:#e9ecef;font:14px system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:16px}a{color:#5bc0de;text-decoration:none}
+header{display:flex;gap:16px;align-items:center;flex-wrap:wrap}header img{width:120px;height:120px;background:#30363c;border-radius:8px}h1{margin:0 0 6px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-top:12px}
+.box{background:#30363c;border-radius:8px;padding:10px;overflow-wrap:anywhere}.box b{display:block;font-size:20px;color:#62c462}.box img{width:100%;aspect-ratio:1;object-fit:contain}
+input,select{background:#30363c;color:inherit;border:1px solid #555;border-radius:6px;padding:8px;margin:16px 8px 0 0}
+</style></head><body><main>
+<a href="/" target="_top">← Leaderboard</a>
+<header><img id="av" alt=""><div><h1 id="name">Loading…</h1><a id="link" target="_blank" rel="noopener">View on rodix.lol</a></div></header>
+<div class="grid" id="stats"></div>
+<input id="q" placeholder="Search items"><select id="sort"><option value="rap">Highest RAP</option><option value="name">Name</option><option value="copies">Most copies</option></select>
+<div class="grid" id="items"></div>
+</main><script>
+const LIVE="https://raw.githubusercontent.com/cr1stalixx/rodix-stuff/main/public",SITE="https://www.rodix.lol";
+const $=id=>document.getElementById(id),fmt=n=>Number(n||0).toLocaleString("en-US"),id=Number(new URLSearchParams(location.search).get("id"));
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const get=async p=>{const r=await fetch(LIVE+p+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(r.status);return r.json()};
+let items=[];
+function draw(){
+  const q=$("q").value.toLowerCase(),k=$("sort").value;
+  const list=items.filter(i=>i.name.toLowerCase().includes(q)).sort((a,b)=>k==="name"?a.name.localeCompare(b.name):b[k]-a[k]);
+  $("items").replaceChildren(...list.map(i=>{
+    const c=el("div",null,"box");
+    if(i.image){const m=el("img");m.src=new URL(i.image,SITE).href;m.alt="";m.loading="lazy";c.append(m)}
+    c.append(el("div",i.name),el("b","R$ "+fmt(i.rap)),el("small","×"+i.copies+(i.serials.length?" · #"+i.serials.join(", #"):"")));
+    return c}));
+}
+(async()=>{
+  try{
+    const board=(await get("/leaderboard.json")).users,n=board.findIndex(u=>u.id===id),u=board[n];
+    if(!u)throw new Error("not ranked");
+    $("name").textContent=document.title=u.name;
+    $("link").href=SITE+"/users/"+id+"/inventory";
+    if(u.avatarUrl)$("av").src=LIVE+u.avatarUrl;
+    $("stats").replaceChildren(...[["Rank","#"+(n+1)],["RAP","R$ "+fmt(u.rap)],["Limiteds",fmt(u.limiteds)],["Copies",fmt(u.copies)]].map(([a,b])=>{const c=el("div",a,"box");c.append(el("b",b));return c}));
+    items=await get("/inventories/"+id+".json");draw();
+  }catch(e){console.error(e);if($("name").textContent==="Loading…")$("name").textContent="Player not found";else $("items").textContent="Inventory unavailable."}
+})();
+$("q").oninput=$("sort").onchange=draw;
+</script></body></html>

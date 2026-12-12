@@ -126,8 +126,8 @@
     card.style.backgroundColor="#30363c";
 
     var link=document.createElement("a");
-    link.href=BASE+"/users/"+encodeURIComponent(u.id)+"/inventory";
-    link.target="_blank";
+    link.href="/player/"+encodeURIComponent(u.id);
+    link.target="_top";
     link.rel="noopener noreferrer";
     link.title="Open "+(u.name||("User "+u.id))+"'s Rodix inventory";
 

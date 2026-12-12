@@ -49,6 +49,13 @@ async function scanUser(id) {
     limiteds: items.length,
     copies: items.reduce((t, i) => t + copies(i), 0),
     rap: items.reduce((t, i) => t + (i.rap ?? 0) * copies(i), 0),
+    items: items.map(i => ({
+      name: String(i.name ?? 'Unknown item'),
+      image: i.image ?? i.thumbnail ?? null,
+      rap: i.rap ?? 0,
+      copies: copies(i),
+      serials: (i.serialNumbers ?? []).filter(n => typeof n !== 'object'),
+    })),
   };
 }
 
@@ -65,6 +72,7 @@ async function worker() {
 await Promise.all(Array.from({ length: WORKERS }, worker));
 
 const users = results.filter(r => r.rap > 0).sort((a, b) => b.rap - a.rap);
+if (users.length < 50) throw new Error(`Bad scan: only ${users.length} users, ${failed} failed`);
 
 // Download avatars into public/avatars so the site serves them from its own origin.
 await mkdir('avatars', { recursive: true });
@@ -108,7 +116,6 @@ await Promise.all(Array.from({ length: WORKERS }, async () => {
     }
     if (file && await exists(`avatars/${file}`)) {
       u.avatarUrl = `/avatars/${file}`;
-      u.avatarDataUrl = `data:image/png;base64,${(await readFile(`avatars/${file}`)).toString('base64')}`;
       used.add(file);
       found++;
     }
@@ -119,6 +126,11 @@ await Promise.all(Array.from({ length: WORKERS }, async () => {
 for (const f of await readdir('avatars')) if (!used.has(f)) await unlink(`avatars/${f}`);
 console.log(`Avatars saved for ${found}/${users.length} users (${used.size} unique images)`);
 
-await mkdir('public', { recursive: true });
+// one inventory file per player for the profile page
+await mkdir('public/inventories', { recursive: true });
+for (const u of users) {
+  await writeFile(`public/inventories/${u.id}.json`, JSON.stringify(u.items));
+  delete u.items;
+}
 await writeFile('public/leaderboard.json', JSON.stringify({ updated: new Date().toISOString(), users }, null, 2));
 console.log(`Wrote ${users.length} users to public/leaderboard.json`);

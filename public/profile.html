@@ -31,58 +31,6 @@ document.querySelectorAll('a[href*="roblox.com/users/"]').forEach(a=>{a.href="ht
 const profileNameLink=document.querySelector("h1.page_title")?.nextElementSibling;
 if(profileNameLink?.tagName==="A"){profileNameLink.href="https://www.rodix.lol/users/"+id+"/profile";profileNameLink.target="_blank";profileNameLink.rel="noopener noreferrer";profileNameLink.style.marginTop="0";profileNameLink.style.marginBottom="0";profileNameLink.style.alignSelf="center";}
 document.querySelector("#badges_top_container")?.closest(".section_grid")?.remove();
-const chart=document.querySelector("#player_history_chart_container");
-if(chart){
- chart.removeAttribute("data-highcharts-chart");
- chart.replaceChildren();
- chart.style.cssText="height:468px;position:relative;overflow:hidden;background:#32383e;color:#e8e8e8;font-family:Arial,Helvetica,sans-serif";
- const ranges=["1w","1m","3m","6m","1y","All"];
- chart.innerHTML=`
- <div class="rodix-history-toolbar">
-  <div class="rodix-history-ranges">${ranges.map((v,i)=>`<button type="button" data-range="${v}" class="${i===4?"active":""}">${v}</button>`).join("")}</div>
-  <div class="rodix-history-dates"><label>From <input type="date" aria-label="Chart start date"></label><label>To <input type="date" aria-label="Chart end date"></label></div>
- </div>
- <div class="rodix-history-plot">
-  <svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="Player value, RAP and collectibles history chart">
-   <g class="rodix-history-grid"><path d="M92 25H965 M92 85H965 M92 145H965 M92 205H965 M92 265H965"/></g>
-   <g class="rodix-history-ylabels"><text x="82" y="29" text-anchor="end"> </text><text x="82" y="89" text-anchor="end"> </text><text x="82" y="149" text-anchor="end"> </text><text x="82" y="209" text-anchor="end"> </text><text x="82" y="269" text-anchor="end"> </text></g>
-   <path class="rodix-history-axis" d="M92 25V265H965"/>
-  </svg>
-  <div class="rodix-history-empty">Historical Value and RAP data is not available for this player yet.</div>
- </div>
- <div class="rodix-history-navigator"><svg viewBox="0 0 1000 58" preserveAspectRatio="none" aria-hidden="true"><path d="M92 8H965V43H92Z" fill="#55a9d8" opacity=".10"/><path d="M92 8H965V43H92Z" fill="none" stroke="#4a5057"/><path d="M92 8V43 M965 8V43" stroke="#aaa" stroke-width="2"/></svg></div>
- <div class="rodix-history-legend"><span><i class="value"></i>Value</span><span><i class="rap"></i>RAP</span><span><i class="collectibles"></i>Collectibles</span></div>
- <div class="rodix-history-notice">Accuracy of archived Value and RAP data may vary.</div>`;
- const style=document.createElement("style");
- style.textContent=`
- #player_history_chart_container .rodix-history-toolbar{height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 14px;box-sizing:border-box;flex-wrap:wrap}
- #player_history_chart_container .rodix-history-ranges{display:flex;gap:5px}
- #player_history_chart_container .rodix-history-ranges button{border:1px solid #555d65;background:transparent;color:#c5cbd0;border-radius:2px;padding:5px 10px;font-size:12px;cursor:pointer}
- #player_history_chart_container .rodix-history-ranges button.active,#player_history_chart_container .rodix-history-ranges button:hover{background:#46515b;color:#fff;border-color:#687681}
- #player_history_chart_container .rodix-history-dates{display:flex;gap:9px;color:#aeb6bc;font-size:11px}
- #player_history_chart_container .rodix-history-dates label{display:flex;align-items:center;gap:5px}
- #player_history_chart_container .rodix-history-dates input{width:118px;background:#252a2f;border:1px solid #50575e;color:#cbd1d6;padding:4px;font-size:11px;color-scheme:dark}
- #player_history_chart_container .rodix-history-plot{height:300px;position:relative}
- #player_history_chart_container .rodix-history-plot svg{width:100%;height:100%;display:block}
- #player_history_chart_container .rodix-history-grid path{stroke:#3a3f45;stroke-width:1;fill:none}
- #player_history_chart_container .rodix-history-ylabels{fill:#a0a0a3;font-size:11px}
- #player_history_chart_container .rodix-history-axis{stroke:#707073;stroke-width:1;fill:none}
- #player_history_chart_container .rodix-history-empty{position:absolute;inset:0;display:grid;place-items:center;color:#aeb6bc;font-size:13px;pointer-events:none}
- #player_history_chart_container .rodix-history-navigator{height:58px;margin:0 12px}
- #player_history_chart_container .rodix-history-navigator svg{width:100%;height:100%}
- #player_history_chart_container .rodix-history-legend{height:35px;display:flex;justify-content:center;align-items:center;gap:20px;color:#a0a0a3;font-size:12px}
- #player_history_chart_container .rodix-history-legend span{display:flex;align-items:center;gap:6px}
- #player_history_chart_container .rodix-history-legend i{display:inline-block;width:17px;height:3px;background:#55a9d8}
- #player_history_chart_container .rodix-history-legend i.rap{background:#7cb342}
- #player_history_chart_container .rodix-history-legend i.collectibles{background:#606063}
- #player_history_chart_container .rodix-history-notice{position:absolute;left:12px;top:14px;color:#999;font-size:11px;pointer-events:none}
- @media(max-width:600px){#player_history_chart_container .rodix-history-toolbar{height:auto;min-height:55px;align-items:flex-start;padding:8px;flex-direction:column}#player_history_chart_container .rodix-history-dates{width:100%;justify-content:space-between}#player_history_chart_container .rodix-history-dates input{width:105px}#player_history_chart_container .rodix-history-plot{height:285px}}
- `;
- chart.append(style);
- chart.querySelectorAll("[data-range]").forEach(button=>button.addEventListener("click",()=>{
-  chart.querySelectorAll("[data-range]").forEach(x=>x.classList.toggle("active",x===button));
- }));
-}
 document.querySelector("#inventory-history-button")?.remove();
 document.querySelector("#ugc-inventory-nav-item")?.remove();
 document.querySelector("#inventoryugclimiteds")?.remove();

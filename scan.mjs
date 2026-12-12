@@ -95,7 +95,7 @@ await Promise.all(Array.from({ length: WORKERS }, async () => {
   while (queue.length) {
     const u = queue.shift();
     const p = await fetchJson(`/api/users/${u.id}/profile`);
-    const path = p?.profile?.avatarUrl ?? p?.avatarUrl ?? p?.user?.avatarUrl;
+    const path = p?.profile?.avatarUrl ?? p?.profile?.avatarPreviewUrl;
     let file = null;
     if (typeof path === 'string' && path) {
       if (!have.has(path)) have.set(path, getAvatar(path));

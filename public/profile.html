@@ -16,7 +16,7 @@
 const SITE="https://www.rodix.lol";
 const LIVE="https://raw.githubusercontent.com/cr1stalixx/rodix-stuff/main/public";
 const PROXY="/api/rodix";
-const API=PROXY+"/api";
+const API=SITE+"/api";
 const params=new URLSearchParams(location.search);
 const pathId=location.pathname.match(/\/(?:player|profile)\/(\d+)/);
 const id=Number(params.get("id")||(pathId&&pathId[1])||location.pathname.split("/").filter(Boolean).pop());

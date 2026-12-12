@@ -267,6 +267,7 @@ function renderHistoryChart(history){
   const online=profileData.isOnline??response.isOnline;
   set("#player_online_status",typeof online==="boolean"?(online?"Online":"Offline"):"Unknown");
   const previous=$("#known_previous_names");
+  if(previous){const previousCard=previous.closest(".d-flex");if(previousCard)previousCard.remove();}
   const namesRaw=profileData.pastUsernames??response.pastUsernames;
   const names=Array.isArray(namesRaw)?namesRaw.map(x=>typeof x==="string"?x:x?.username??x?.name??"").filter(x=>typeof x==="string"&&x.trim()):[];
   if(previous){
@@ -313,6 +314,7 @@ function renderHistoryChart(history){
   console.warn("Rodix player history could not be loaded",id,error);
   renderHistoryChart([]);
  }
+ document.querySelectorAll(".trade-ads-buttons-container a").forEach(a=>{if(a.textContent.trim()==="Trade Ads")a.remove();});
  const trade=[...document.querySelectorAll("a")].find(a=>/playertrades/.test(a.href));
  if(trade){trade.href=SITE+"/users/"+id+"/inventory";trade.textContent=trade.textContent||"Rodix Inventory";}
 })();

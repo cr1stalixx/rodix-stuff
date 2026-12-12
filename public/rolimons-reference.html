@@ -146,7 +146,7 @@
       img.width=150;
       img.height=150;
       img.style.maxWidth="150px";
-      img.src=u.avatarUrl;
+      img.src=u.avatarUrl.indexOf("/avatars/")===0?"https://raw.githubusercontent.com/cr1stalixx/rodix-stuff/main/public"+u.avatarUrl+"?v="+encodeURIComponent(updated||"latest"):u.avatarUrl;
       img.alt="Player Thumbnail";
       img.loading="lazy";
       img.referrerPolicy="no-referrer";
@@ -241,22 +241,32 @@
   search.addEventListener("input",function(){query=search.value;renderSearchResults();});
   clearSearch.addEventListener("click",function(){search.value="";query="";renderSearchResults();search.focus();});
   status.textContent="";
-  // Data is embedded into this HTML by GitHub Actions, so rendering
-  // never depends on a separate JSON request from inside the iframe.
-  var data=window.RODIX_LEADERBOARD_DATA;
-  if(data&&Array.isArray(data.users)){
+  // Fetch the latest JSON directly from the public repository.
+  // This lets scheduled GitHub Actions updates appear without rebuilding the hosted app.
+  function applyLeaderboardData(data){
     users=data.users.slice().sort(function(a,b){return Number(b.rap||0)-Number(a.rap||0)||Number(a.id||0)-Number(b.id||0);});
     updated=typeof data.updated==="string"?data.updated:"";
     render();
-  }else{
-    source.textContent="";
-    var error=document.createElement("div");
-    error.className="text-light text-center py-5 w-100";
-    error.textContent="Leaderboard data is missing from this build. Run the GitHub Actions update workflow.";
-    source.appendChild(error);
-    source.style.visibility = "visible";
-    if (topPagination) topPagination.style.visibility = "visible";
-    status.textContent="Leaderboard data unavailable";
   }
+  fetch("https://raw.githubusercontent.com/cr1stalixx/rodix-stuff/main/public/leaderboard.json?cache_bust="+Date.now(),{cache:"no-store"})
+    .then(function(response){if(!response.ok)throw new Error("Leaderboard request failed: "+response.status);return response.json();})
+    .then(function(data){if(!data||!Array.isArray(data.users))throw new Error("Invalid leaderboard data");applyLeaderboardData(data);})
+    .catch(function(){
+      // Keep the last embedded snapshot as a fallback if GitHub is temporarily unavailable.
+      var fallback=window.RODIX_LEADERBOARD_DATA;
+      if(fallback&&Array.isArray(fallback.users)){
+        applyLeaderboardData(fallback);
+        status.textContent="Using cached leaderboard data";
+      }else{
+        source.textContent="";
+        var error=document.createElement("div");
+        error.className="text-light text-center py-5 w-100";
+        error.textContent="Leaderboard data is temporarily unavailable. Please try again later.";
+        source.appendChild(error);
+        source.style.visibility = "visible";
+        if (topPagination) topPagination.style.visibility = "visible";
+        status.textContent="Leaderboard data unavailable";
+      }
+    });
 })();
 </script>

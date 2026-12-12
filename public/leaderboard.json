@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T16:49:17.391Z",
+  "updated": "2026-12-12T20:52:56.199Z",
   "users": [
     {
       "id": 1,
@@ -92,6 +92,15 @@
       "avatarUrl": "/avatars/f1eadac9c659db8f2332549eaccb454e1386719a5ea4cb82aa27f879aab69459.png"
     },
     {
+      "id": 344,
+      "name": "alr",
+      "limiteds": 25,
+      "copies": 35,
+      "rap": 13299,
+      "value": 0,
+      "avatarUrl": "/avatars/81ad3c4217521c6ff61c5500f188cf3df9309db9d182dfbc88077e16ef87ec7a.png"
+    },
+    {
       "id": 15,
       "name": "lite",
       "limiteds": 17,
@@ -128,24 +137,6 @@
       "avatarUrl": "/avatars/7a6825da2f4e22c07c0de9b9e3a6c0d0341053c00e3905332ebaf67f647d8e18.png"
     },
     {
-      "id": 344,
-      "name": "alr",
-      "limiteds": 23,
-      "copies": 33,
-      "rap": 10466,
-      "value": 0,
-      "avatarUrl": "/avatars/81ad3c4217521c6ff61c5500f188cf3df9309db9d182dfbc88077e16ef87ec7a.png"
-    },
-    {
-      "id": 356,
-      "name": "dlc",
-      "limiteds": 20,
-      "copies": 20,
-      "rap": 10346,
-      "value": 0,
-      "avatarUrl": "/avatars/8068bec9c1d2e6616b91408fd1bf3bf847ed92f8eff750cc38d0cf2809112488.png"
-    },
-    {
       "id": 37,
       "name": "okey",
       "limiteds": 20,
@@ -162,6 +153,15 @@
       "rap": 8490,
       "value": 0,
       "avatarUrl": "/avatars/b1c1244002582543388194d58cd09431cc09296cca6ca08339f053ca55e3d928.png"
+    },
+    {
+      "id": 356,
+      "name": "dlc",
+      "limiteds": 18,
+      "copies": 18,
+      "rap": 7581,
+      "value": 0,
+      "avatarUrl": "/avatars/8068bec9c1d2e6616b91408fd1bf3bf847ed92f8eff750cc38d0cf2809112488.png"
     },
     {
       "id": 62,
@@ -366,7 +366,7 @@
       "name": "C4rrlosvr",
       "limiteds": 9,
       "copies": 9,
-      "rap": 2056,
+      "rap": 1988,
       "value": 0,
       "avatarUrl": "/avatars/d83bf52427cb0d0238f5cc0b0bc46393ca0240b59a7b368455727463ad680933.png"
     },

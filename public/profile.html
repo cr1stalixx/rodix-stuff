@@ -17,47 +17,46 @@ const LIVE="https://raw.githubusercontent.com/cr1stalixx/rodix-stuff/main/public
 const API=SITE+"/api";
 const params=new URLSearchParams(location.search);
 const pathId=location.pathname.match(/\/(?:player|profile)\/(\d+)/);
-const id=Number(params.get("id") || (pathId&&pathId[1]) || location.pathname.split("/").filter(Boolean).pop());
+const id=Number(params.get("id")||(pathId&&pathId[1])||location.pathname.split("/").filter(Boolean).pop());
 const $=s=>document.querySelector(s);
 const fmt=n=>Number(n||0).toLocaleString("en-US");
 const json=async u=>{const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);return r.json();};
 const url=v=>!v?"":/^https?:|^data:/i.test(v)?v:new URL(v.startsWith("/")?v:"/"+v,SITE).href;
-const set=(sel,v)=>{const e=$(sel);if(e&&v!==undefined&&v!==null)e.textContent=v;};
+const set=(sel,v)=>{const e=$(sel);if(e&&v!==undefined&&v!==null)e.textContent=String(v);};
 if(!Number.isSafeInteger(id)||id<=0){set("h1.page_title","Invalid player ID");return;}
 document.title="Player "+id+" - Rodix";
-const title=$("h1.page_title");
-if(title)title.textContent="Loading player…";
-const profileLink=[...document.querySelectorAll("a")].find(a=>/roblox\.com\/users\/1\/profile/.test(a.href));
-if(profileLink)profileLink.href="https://www.roblox.com/users/"+id+"/profile";
+set("h1.page_title","Loading player…");
+document.querySelectorAll('a[href*="roblox.com/users/"]').forEach(a=>a.href="https://www.roblox.com/users/"+id+"/profile");
 const historyLink=$("#inventory-history-button");
-if(historyLink)historyLink.href=SITE+"/player/"+id;
+if(historyLink)historyLink.href=SITE+"/users/"+id+"/inventory";
 const chart=$("#player_history_chart_container");
 if(chart){chart.replaceChildren();chart.style.display="flex";chart.style.alignItems="center";chart.style.justifyContent="center";chart.style.color="#aaa";chart.style.fontSize="14px";chart.textContent="Rodix player history is not available yet.";}
 const inventoryRoot=$("#mix_container");
 if(inventoryRoot)inventoryRoot.replaceChildren(Object.assign(document.createElement("div"),{className:"text-muted",textContent:"Loading Rodix inventory…"}));
 const imageCache=new Map();
 async function itemImage(item){
- const match=String(item.image||"").match(/catalog-assets\/(\d+)/);
- if(!match)return url(item.image);
- const itemId=match[1];
- if(!imageCache.has(itemId))imageCache.set(itemId,json(API+"/catalog/items/"+encodeURIComponent(itemId)).then(d=>url(d&&d.image)||url(item.image)).catch(()=>url(item.image)));
- return imageCache.get(itemId);
+ const itemId=item.id??item.itemId??item.assetId??item.catalogItemId;
+ const fallback=url(item.image||item.thumbnail||item.imageUrl);
+ if(itemId==null||!/^\d+$/.test(String(itemId)))return fallback;
+ const key=String(itemId);
+ if(!imageCache.has(key))imageCache.set(key,json(API+"/catalog/items/"+encodeURIComponent(key)).then(d=>url(d?.image)||fallback).catch(()=>fallback));
+ return imageCache.get(key);
 }
 function card(item){
  const outer=document.createElement("div");outer.className="mix_item";
- const link=document.createElement("a");link.href=SITE+"/catalog/items/"+encodeURIComponent(item.id||item.itemId||"");link.target="_blank";link.rel="noopener";
+ const link=document.createElement("a");const itemId=item.id??item.itemId??item.assetId??item.catalogItemId??"";
+ link.href=SITE+"/catalog/items/"+encodeURIComponent(itemId);link.target="_blank";link.rel="noopener noreferrer";
  const name=document.createElement("div");name.className="item_card_name";name.title=item.name||"Unknown item";name.textContent=item.name||"Unknown item";
  const imageBox=document.createElement("div");imageBox.className="item_card_img_container";
  for(const cls of ["hold_item_tag_container","system_item_tag_container","asking_value_item_tag_container"]){const tag=document.createElement("div");tag.className=cls;imageBox.append(tag);}
  const img=document.createElement("img");img.className="inventory_item_image";img.alt=item.name||"Item";img.loading="lazy";img.style.width="100%";img.style.height="auto";img.style.objectFit="contain";imageBox.append(img);
- itemImage(item).then(src=>{if(src)img.src=src;else img.style.visibility="hidden";});
- if(Number(item.copies)>1){const qty=document.createElement("span");qty.className="player-item-quantity";qty.textContent="×"+fmt(item.copies);imageBox.append(qty);}
+ itemImage(item).then(src=>{if(src){img.src=src;img.onerror=()=>{img.style.visibility="hidden";};}else img.style.visibility="hidden";});
+ if(item.copies>1){const qty=document.createElement("span");qty.className="player-item-quantity";qty.textContent="×"+fmt(item.copies);imageBox.append(qty);}
  const details=document.createElement("div");details.className="item_card_details_container";
  const label=document.createElement("div");label.className="item_card_stat_header";label.textContent="RAP";
- const rap=document.createElement("div");rap.className="item_card_stat";rap.textContent="R$ "+fmt(item.rap);
- details.append(label,rap);
+ const rap=document.createElement("div");rap.className="item_card_stat";rap.textContent="R$ "+fmt(item.rap);details.append(label,rap);
  const serials=Array.isArray(item.serials)?item.serials:[];
- if(serials.length){const sh=document.createElement("div");sh.className="item_card_stat_header";sh.textContent="Serial Number";const sv=document.createElement("div");sv.className="item_card_stat";sv.textContent=serials.slice(0,8).map(n=>"#"+fmt(n)).join(", ")+(serials.length>8?"…":"");details.append(sh,sv);}
+ if(serials.length){const sh=document.createElement("div");sh.className="item_card_stat_header";sh.textContent="Serial Number";const sv=document.createElement("div");sv.className="item_card_stat";sv.textContent=serials.slice(0,8).map(n=>"#"+fmt(typeof n==="object"?(n.serialNumber??n.serial??""):n)).join(", ")+(serials.length>8?"…":"");details.append(sh,sv);}
  link.append(name,imageBox,details);outer.append(link);return outer;
 }
 function render(items){
@@ -73,11 +72,26 @@ function render(items){
  inventoryRoot.replaceChildren(...(list.length?list.map(card):[Object.assign(document.createElement("div"),{className:"text-muted p-3",textContent:"No inventory items found."})]));
  const count=$("[data-ref=inventory-count]");if(count)count.textContent=fmt(list.length)+" items";
 }
+function normalizeInventory(payload){
+ const raw=Array.isArray(payload)?payload:Array.isArray(payload?.items)?payload.items:Array.isArray(payload?.inventory)?payload.inventory:Array.isArray(payload?.data?.items)?payload.data.items:Array.isArray(payload?.data)?payload.data:[];
+ const hasLimitedFlag=raw.some(x=>x&&typeof x.isLimited==="boolean");
+ return raw.filter(x=>x&&typeof x==="object"&&(!hasLimitedFlag||x.isLimited===true)).map(x=>{
+  const serialSource=Array.isArray(x.serialNumbers)?x.serialNumbers:Array.isArray(x.serials)?x.serials:[];
+  const serials=serialSource.map(n=>typeof n==="object"?(n.serialNumber??n.serial??n.number):n).filter(n=>n!==undefined&&n!==null);
+  const copies=Math.max(1,serials.length||Number(x.copies)||Number(x.quantity)||1);
+  return {id:x.id??x.itemId??x.assetId??x.catalogItemId,name:String(x.name??x.itemName??"Unknown item"),image:x.image??x.thumbnail??x.imageUrl??null,rap:Number(x.rap??x.recentAveragePrice)||0,value:Number(x.value)||0,copies,serials};
+ });
+}
 (async()=>{
- let board=null,items=[];
- try{
-  const data=await json(LIVE+"/leaderboard.json");
-  const users=Array.isArray(data.users)?data.users:[];
+ let board=null,items=[],profileData=null;
+ const [boardResult,profileResult,inventoryResult]=await Promise.allSettled([
+  json(LIVE+"/leaderboard.json"),
+  json(API+"/users/"+id+"/profile"),
+  json(API+"/users/"+id+"/inventory")
+ ]);
+ if(boardResult.status==="fulfilled"){
+  const users=Array.isArray(boardResult.value.users)?boardResult.value.users:[];
+  users.sort((a,b)=>Number(b.rap||0)-Number(a.rap||0)||Number(a.id||0)-Number(b.id||0));
   const rank=users.findIndex(x=>Number(x.id)===id);board=rank>=0?users[rank]:null;
   if(board){
    set("h1.page_title",board.name||"Player "+id);
@@ -85,39 +99,56 @@ function render(items){
    set("#player_num_limiteds",fmt(board.limiteds));
    set("#player_rank","#"+fmt(rank+1));
    const avatar=$(".player_info_grid img");
-   if(avatar){
-    avatar.alt=(board.name||"Player")+" avatar";
-    const fallback=board.avatarUrl?url(board.avatarUrl):"";
-    if(fallback)avatar.src=fallback;
-    try{const t=await json("https://thumbnails.roblox.com/v1/users/avatar?userIds="+id+"&size=420x420&format=Png&isCircular=false");if(t.data?.[0]?.imageUrl)avatar.src=t.data[0].imageUrl;}catch(_){}
-   }
+   if(avatar){avatar.alt=(board.name||"Player")+" avatar";const fallback=url(board.avatarUrl);if(fallback)avatar.src=fallback;}
   }else{set("h1.page_title","Player "+id);set("#player_rank","Unranked");}
-  const link=[...document.querySelectorAll("a")].find(a=>/roblox\.com\/users\//.test(a.href));if(link)link.href="https://www.roblox.com/users/"+id+"/profile";
-  const trade=[...document.querySelectorAll("a")].find(a=>/playertrades/.test(a.href));if(trade)trade.href="https://www.rolimons.com/playertrades/"+id;
- }catch(e){console.warn("Rodix leaderboard unavailable",e);set("h1.page_title","Player "+id);}
- try{
-  const raw=await json(LIVE+"/inventories/"+id+".json");
-  items=(Array.isArray(raw)?raw:Array.isArray(raw.items)?raw.items:[]).filter(x=>x&&typeof x==="object").map(x=>({...x,rap:Number(x.rap)||0,copies:Math.max(1,Number(x.copies)||1),serials:Array.isArray(x.serials)?x.serials:[]}));
-  set("#player_num_limiteds",fmt(items.reduce((n,x)=>n+x.copies,0)));
-  set("#player_rap",fmt(items.reduce((n,x)=>n+x.rap*x.copies,0)));
-  const totalValue=items.reduce((n,x)=>n+(Number(x.value)||0)*x.copies,0);
-  if(totalValue)set("#player_value",fmt(totalValue));
-  window.__rodixItems=items;
-  render(items);
- }catch(e){console.error("Rodix inventory unavailable",e);if(inventoryRoot)inventoryRoot.textContent="Inventory data is not available for this player.";}
- try{
-  const p=await json(API+"/users/"+id+"/profile");
-  if(typeof p.isOnline==="boolean")set("#player_online_status",p.isOnline?"Online":"Offline");
-  const names=Array.isArray(p.pastUsernames)?p.pastUsernames.filter(x=>typeof x==="string"&&x.trim()):[];
+ }else{console.warn("Rodix leaderboard unavailable",boardResult.reason);set("h1.page_title","Player "+id);set("#player_rank","Unranked");}
+ if(profileResult.status==="fulfilled"){
+  const response=profileResult.value||{};
+  profileData=response.profile??response.user??response;
+  const username=profileData.username??profileData.userName??profileData.name??response.username??response.userName;
+  if(username)set("h1.page_title",username);
+  const avatarUrl=profileData.avatarUrl??profileData.avatarPreviewUrl??response.avatarUrl??response.avatarPreviewUrl;
+  const avatar=$(".player_info_grid img");
+  if(avatar&&avatarUrl){avatar.src=url(avatarUrl);avatar.alt=(username||board?.name||"Player")+" avatar";}
+  const online=profileData.isOnline??response.isOnline;
+  set("#player_online_status",typeof online==="boolean"?(online?"Online":"Offline"):"Unknown");
   const previous=$("#known_previous_names");
+  const namesRaw=profileData.pastUsernames??response.pastUsernames;
+  const names=Array.isArray(namesRaw)?namesRaw.map(x=>typeof x==="string"?x:x?.username??x?.name??"").filter(x=>typeof x==="string"&&x.trim()):[];
   if(previous){
-   previous.textContent=names.length?names.join(", "):"None known";
+   previous.textContent=names.length?"": "None known";
    const show=previous.parentElement?.querySelector("a");
-   if(show){show.hidden=!names.length;show.textContent=names.length?"Show":"";show.removeAttribute("data-toggle");show.removeAttribute("data-content");show.addEventListener("click",()=>{previous.textContent=previous.dataset.expanded==="1"?"":names.join(", ");previous.dataset.expanded=previous.dataset.expanded==="1"?"0":"1";show.textContent=previous.dataset.expanded==="1"?"Hide":"Show";});}
+   if(show){
+    show.hidden=!names.length;show.textContent=names.length?"Show":"";show.removeAttribute("data-toggle");show.removeAttribute("data-content");
+    show.addEventListener("click",event=>{event.preventDefault();const expanded=previous.dataset.expanded==="1";previous.textContent=expanded?"":names.join(", ");previous.dataset.expanded=expanded?"0":"1";show.textContent=expanded?"Show":"Hide";});
+   }else if(names.length)previous.textContent=names.join(", ");
   }
- }catch(e){console.warn("Rodix profile API unavailable",e);set("#player_online_status","Unknown");set("#known_previous_names","Unavailable");}
+ }else{
+  console.warn("Rodix profile API unavailable",profileResult.reason);
+  set("#player_online_status","Unknown");set("#known_previous_names","Unavailable");
+ }
+ if(inventoryResult.status==="fulfilled"){
+  items=normalizeInventory(inventoryResult.value);
+ }else{
+  console.warn("Live Rodix inventory unavailable; trying the last scanned snapshot",inventoryResult.reason);
+  try{const raw=await json(LIVE+"/inventories/"+id+".json");items=normalizeInventory(raw);}catch(e){console.warn("Cached Rodix inventory unavailable",e);}
+ }
+ if(items.length||inventoryResult.status==="fulfilled"){
+  set("#player_num_limiteds",fmt(items.length));
+  const copies=items.reduce((n,x)=>n+x.copies,0);
+  set("#player_num_copies",fmt(copies));
+  set("#player_rap",fmt(items.reduce((n,x)=>n+x.rap*x.copies,0)));
+  const totalValue=items.reduce((n,x)=>n+x.value*x.copies,0);
+  set("#player_value",totalValue>0?fmt(totalValue):"—");
+  window.__rodixItems=items;render(items);
+ }else if(inventoryRoot){
+  inventoryRoot.textContent="Rodix inventory is unavailable for this player.";
+ }
+ const trade=[...document.querySelectorAll("a")].find(a=>/playertrades/.test(a.href));
+ if(trade){trade.href=SITE+"/users/"+id+"/inventory";trade.textContent=trade.textContent||"Rodix Inventory";}
 })();
 $("#stackHoardsToggle")?.addEventListener("change",()=>render(window.__rodixItems||[]));
 $("#inventory_search_textbox")?.addEventListener("input",()=>render(window.__rodixItems||[]));
+$("#inventory-search")?.addEventListener("input",()=>render(window.__rodixItems||[]));
 })();
 </script>

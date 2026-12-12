@@ -115,6 +115,7 @@ function renderHistoryChart(history){
  const defs=svg.querySelector("defs"),clip=make("clipPath",{id:"rodix-history-clip"});clip.append(make("rect",{x:plot.left,y:plot.top,width:plot.right-plot.left,height:plot.bottom-plot.top}));defs?.append(clip);
  function path(key,max,a,b,box){return visible.map((p,i)=>(i?"L ":"M ")+X(p.time,a,b,box.left,box.right).toFixed(2)+" "+Y(p[key],max,box.top,box.bottom).toFixed(2)).join(" ");}
  function draw(){
+  svg.querySelectorAll(".rodix-history-interaction").forEach(e=>e.remove());
   const start=range==="All"?first:Math.max(first,last-ranges[range]);visible=points.filter(p=>p.time>=start);
   if(visible.length===1&&points.length>1)visible=[points[Math.max(0,points.indexOf(visible[0])-1)],...visible];
   const a=visible[0]?.time??first,b=visible[visible.length-1]?.time??last;
@@ -128,7 +129,7 @@ function renderHistoryChart(history){
   const before=svg.querySelector(".highcharts-axis-labels")||svg.querySelector(".highcharts-legend");svg.insertBefore(group,before);
   const navigator=svg.querySelector(".highcharts-navigator");if(navigator){navigator.querySelectorAll(".rodix-history-layer").forEach(e=>e.remove());navigator.append(navGroup);}
   svg.querySelectorAll(".highcharts-button").forEach(button=>{const label=button.querySelector("text")?.textContent?.trim();if(!(label in ranges))return;button.style.cursor="pointer";button.onclick=()=>{range=label;svg.querySelectorAll(".highcharts-button").forEach(b=>b.classList.remove("highcharts-button-pressed"));button.classList.add("highcharts-button-pressed");draw();};});
-  const cross=make("path",{d:"",stroke:"#bfc6ce","stroke-width":1,"stroke-dasharray":"3 3",fill:"none",class:"rodix-history-layer","pointer-events":"none"}),dot1=make("circle",{r:4,fill:"#05bde4",stroke:"#fff","stroke-width":1,class:"rodix-history-layer","pointer-events":"none"}),dot2=make("circle",{r:4,fill:"#0da800",stroke:"#fff","stroke-width":1,class:"rodix-history-layer","pointer-events":"none"}),overlay=make("rect",{x:plot.left,y:plot.top,width:plot.right-plot.left,height:plot.bottom-plot.top,fill:"transparent",class:"rodix-history-layer",style:"cursor:crosshair"});
+  const cross=make("path",{d:"",stroke:"#bfc6ce","stroke-width":1,"stroke-dasharray":"3 3",fill:"none",class:"rodix-history-layer rodix-history-interaction","pointer-events":"none"}),dot1=make("circle",{r:4,fill:"#05bde4",stroke:"#fff","stroke-width":1,class:"rodix-history-layer rodix-history-interaction","pointer-events":"none"}),dot2=make("circle",{r:4,fill:"#0da800",stroke:"#fff","stroke-width":1,class:"rodix-history-layer rodix-history-interaction","pointer-events":"none"}),overlay=make("rect",{x:plot.left,y:plot.top,width:plot.right-plot.left,height:plot.bottom-plot.top,fill:"transparent",class:"rodix-history-layer rodix-history-interaction",style:"cursor:crosshair"});
   svg.append(cross,dot1,dot2,overlay);
   overlay.addEventListener("pointermove",event=>{
    const rect=svg.getBoundingClientRect(),px=(event.clientX-rect.left)*722/rect.width,t=a+Math.max(0,Math.min(1,(px-plot.left)/(plot.right-plot.left)))*(b-a);

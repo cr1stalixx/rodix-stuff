@@ -301,15 +301,16 @@ function renderHistoryChart(history){
   const avatarUrl=profileData.avatarUrl??profileData.avatarPreviewUrl??response.avatarUrl??response.avatarPreviewUrl;
   const avatar=$(".player_info_grid img");
   if(avatar&&avatarUrl){avatar.src=url(avatarUrl);avatar.alt=(username||board?.name||"Player")+" avatar";}
-  const presenceObjects=[profileData,response,response.data,response.profile,response.user,response.data?.profile,response.data?.user,response.presence,response.userPresence,response.data?.presence,response.data?.userPresence].filter(x=>x&&typeof x==="object");
-  const presenceType=presenceObjects.map(x=>x.userPresenceType??x.presenceType??x.presence?.userPresenceType??x.userPresence?.userPresenceType).find(x=>x!==undefined&&x!==null);
-  const rawOnline=presenceObjects.map(x=>x.isOnline??x.online).find(x=>x!==undefined&&x!==null);
-  let online=null;
-  if(presenceType!==undefined&&presenceType!==null&&Number.isFinite(Number(presenceType)))online=Number(presenceType)>0;
-  else if(typeof rawOnline==="boolean")online=rawOnline;
-  else if(typeof rawOnline==="number")online=rawOnline!==0;
-  else if(typeof rawOnline==="string"&&/^(true|false|1|0)$/i.test(rawOnline.trim()))online=/^(true|1)$/i.test(rawOnline.trim());
-  set("#player_online_status",online===null?"Unknown":online?"Online":"Offline");
+  // Rodix's profile endpoint exposes the authoritative online flag as
+  // `isOnline`. Do not infer presence from userPresenceType or other fields.
+  const onlineFlag =
+   profileData.isOnline ??
+   response.isOnline ??
+   response.data?.isOnline ??
+   response.profile?.isOnline ??
+   response.user?.isOnline;
+  const online = onlineFlag === true || onlineFlag === 1 || onlineFlag === "true";
+  set("#player_online_status",online?"Online":"Offline");
   const previous=$("#known_previous_names");
   if(previous){const previousCard=previous.closest(".d-flex");if(previousCard)previousCard.remove();}
   const namesRaw=profileData.pastUsernames??response.pastUsernames;

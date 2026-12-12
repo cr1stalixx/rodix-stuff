@@ -195,7 +195,9 @@
       row.appendChild(right);
       stats.appendChild(row);
     }
-    var leaderboardIndex=users.findIndex(function(player){return String(player.id)===String(u.id);});\n    var displayRank=leaderboardIndex>=0?leaderboardIndex+1:(u.rank==null?(rankOffset==null?(page-1)*PAGE_SIZE:rankOffset)+index+1:u.rank);\n    addStat("Rank","#"+fmt(displayRank),"text-light font-weight-bold");
+    var leaderboardIndex=users.findIndex(function(player){return String(player.id)===String(u.id);});
+    var displayRank=leaderboardIndex>=0?leaderboardIndex+1:(u.rank==null?(rankOffset==null?(page-1)*PAGE_SIZE:rankOffset)+index+1:u.rank);
+    addStat("Rank","#"+fmt(displayRank),"text-light font-weight-bold");
     addStat("Limiteds",fmt(u.limiteds),"text-info");
     addStat("Copies",fmt(u.copies),"text-info");
     addStat("RAP","R$ "+fmt(u.rap),"text-success");

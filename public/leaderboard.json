@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T12:46:36.357Z",
+  "updated": "2026-12-12T13:37:04.525Z",
   "users": [
     {
       "id": 1,
@@ -11,6 +11,15 @@
       "avatarUrl": "/avatars/35b842e177aef5144673b92bdf4b1934714f7cb9c4651c58b5f3403f5c81c486.png"
     },
     {
+      "id": 376,
+      "name": "0_0",
+      "limiteds": 33,
+      "copies": 47,
+      "rap": 19797,
+      "value": 0,
+      "avatarUrl": "/avatars/8f4a1600192e1d2fbf8216fae286d96d9026782daba2afc63f5ae7b54b78994b.png"
+    },
+    {
       "id": 38,
       "name": "tf2chel",
       "limiteds": 31,
@@ -18,15 +27,6 @@
       "rap": 19047,
       "value": 0,
       "avatarUrl": "/avatars/65aa52cfa611ad24696bb6274c5690e90222f92798176b757c5c7b47a5656140.png"
-    },
-    {
-      "id": 376,
-      "name": "0_0",
-      "limiteds": 37,
-      "copies": 50,
-      "rap": 17816,
-      "value": 0,
-      "avatarUrl": "/avatars/8f4a1600192e1d2fbf8216fae286d96d9026782daba2afc63f5ae7b54b78994b.png"
     },
     {
       "id": 1012,
@@ -83,15 +83,6 @@
       "avatarUrl": "/avatars/2d53df7e038112106f1383047830cd71083b385edcb19726ae5bb01ee150ecd7.png"
     },
     {
-      "id": 82,
-      "name": "MattDusek",
-      "limiteds": 26,
-      "copies": 29,
-      "rap": 12241,
-      "value": 0,
-      "avatarUrl": "/avatars/7a6825da2f4e22c07c0de9b9e3a6c0d0341053c00e3905332ebaf67f647d8e18.png"
-    },
-    {
       "id": 15,
       "name": "lite",
       "limiteds": 17,
@@ -126,6 +117,15 @@
       "rap": 10289,
       "value": 0,
       "avatarUrl": "/avatars/f1eadac9c659db8f2332549eaccb454e1386719a5ea4cb82aa27f879aab69459.png"
+    },
+    {
+      "id": 82,
+      "name": "MattDusek",
+      "limiteds": 30,
+      "copies": 32,
+      "rap": 10260,
+      "value": 0,
+      "avatarUrl": "/avatars/7a6825da2f4e22c07c0de9b9e3a6c0d0341053c00e3905332ebaf67f647d8e18.png"
     },
     {
       "id": 344,

@@ -28,37 +28,42 @@ if(!Number.isSafeInteger(id)||id<=0){set("h1.page_title","Invalid player ID");re
 document.title="Player "+id+" - Rodix";
 set("h1.page_title","Loading player…");
 document.querySelectorAll('a[href*="roblox.com/users/"]').forEach(a=>a.href="https://www.roblox.com/users/"+id+"/profile");
-const historyLink=$("#inventory-history-button");
-if(historyLink)historyLink.href=SITE+"/users/"+id+"/inventory";
-const chart=$("#player_history_chart_container");
-if(chart){chart.replaceChildren();chart.style.display="flex";chart.style.alignItems="center";chart.style.justifyContent="center";chart.style.color="#aaa";chart.style.fontSize="14px";chart.textContent="Rodix player history is not available yet.";}
+document.querySelector("#badges_top_container")?.closest(".section_grid")?.remove();
+document.querySelector("#player_history_chart_container")?.remove();
+document.querySelector("#inventory-history-button")?.remove();
+document.querySelector("#ugc-inventory-nav-item")?.remove();
+document.querySelector("#inventoryugclimiteds")?.remove();
+document.querySelector("#scan-your-ugc-button")?.remove();
 const inventoryRoot=$("#mix_container");
 if(inventoryRoot)inventoryRoot.replaceChildren(Object.assign(document.createElement("div"),{className:"text-muted",textContent:"Loading Rodix inventory…"}));
 const imageCache=new Map();
 async function itemImage(item){
  const itemId=item.catalogItemId??item.assetId??item.itemId??item.id??item.item?.catalogItemId??item.item?.assetId??item.item?.id;
  const fallback=url(item.image||item.thumbnail||item.imageUrl);
- if(fallback||itemId==null||!/^\d+$/.test(String(itemId)))return fallback;
+ if(itemId==null||! /^\d+$/.test(String(itemId)))return fallback;
  const key=String(itemId);
- if(!imageCache.has(key))imageCache.set(key,json(API+"/catalog/items/"+encodeURIComponent(key)).then(d=>url(d?.item?.image??d?.image)||fallback).catch(()=>fallback));
+ if(!imageCache.has(key))imageCache.set(key,json(API+"/catalog/items/"+encodeURIComponent(key)).then(d=>url(d?.image??d?.item?.image)||fallback).catch(()=>fallback));
  return imageCache.get(key);
 }
 function card(item){
  const outer=document.createElement("div");outer.className="mix_item";
- const link=document.createElement("a");const itemId=item.catalogItemId??item.assetId??item.itemId??item.id??item.item?.catalogItemId??item.item?.assetId??item.item?.id??"";
- link.href=SITE+"/catalog/items/"+encodeURIComponent(itemId);link.target="_blank";link.rel="noopener noreferrer";
+ const itemId=item.catalogItemId??item.assetId??item.itemId??item.id??item.item?.catalogItemId??item.item?.assetId??item.item?.id??"";
+ const href=SITE+"/catalog/items/"+encodeURIComponent(itemId);
+ const link=document.createElement("a");link.href=href;link.target="_blank";link.rel="noopener noreferrer";
  const name=document.createElement("div");name.className="item_card_name";name.title=item.name||"Unknown item";name.textContent=item.name||"Unknown item";
  const imageBox=document.createElement("div");imageBox.className="item_card_img_container";
  for(const cls of ["hold_item_tag_container","system_item_tag_container","asking_value_item_tag_container"]){const tag=document.createElement("div");tag.className=cls;imageBox.append(tag);}
- const img=document.createElement("img");img.className="inventory_item_image";img.alt=item.name||"Item";img.loading="lazy";img.style.width="100%";img.style.height="auto";img.style.objectFit="contain";imageBox.append(img);
- itemImage(item).then(src=>{if(src){img.src=src;img.onerror=()=>{img.style.visibility="hidden";};}else img.style.visibility="hidden";});
+ const img=document.createElement("img");img.className="lazyload inventory_item_image";img.alt="Item Thumbnail";img.loading="lazy";img.width=100;img.height=100;imageBox.append(img);
+ itemImage(item).then(src=>{if(src){img.src=src;img.onerror=()=>{img.hidden=true;};}else img.hidden=true;});
  if(item.copies>1){const qty=document.createElement("span");qty.className="player-item-quantity";qty.textContent="×"+fmt(item.copies);imageBox.append(qty);}
+ link.append(name,imageBox);outer.append(link);
  const details=document.createElement("div");details.className="item_card_details_container";
- const label=document.createElement("div");label.className="item_card_stat_header";label.textContent="RAP";
- const rap=document.createElement("div");rap.className="item_card_stat";rap.textContent="R$ "+fmt(item.rap);details.append(label,rap);
+ const statsLink=document.createElement("a");statsLink.href=href;statsLink.target="_blank";statsLink.rel="noopener noreferrer";
+ const statRow=(labelText,valueText)=>{const row=document.createElement("div");row.className="d-flex justify-content-between";const label=document.createElement("div");label.className="item_card_stat_header";label.textContent=labelText;const value=document.createElement("div");value.className="text-light text-truncate";value.textContent=valueText;row.append(label,value);return row;};
+ statsLink.append(statRow("RAP",fmt(item.rap)),statRow("Value",Number(item.value)>0?fmt(item.value):"—"));details.append(statsLink);
  const serials=Array.isArray(item.serials)?item.serials:[];
- if(serials.length){const sh=document.createElement("div");sh.className="item_card_stat_header";sh.textContent="Serial Number";const sv=document.createElement("div");sv.className="item_card_stat";sv.textContent=serials.slice(0,8).map(n=>"#"+fmt(typeof n==="object"?(n.serialNumber??n.serial??""):n)).join(", ")+(serials.length>8?"…":"");details.append(sh,sv);}
- link.append(name,imageBox,details);outer.append(link);return outer;
+ const serialRow=document.createElement("div");serialRow.className="d-flex justify-content-between";const serialLabel=document.createElement("div");serialLabel.className="item_card_stat_header";serialLabel.textContent="Serial";const serialValue=document.createElement("div");serialValue.className="text-warning text-truncate";serialValue.textContent=serials.length?"#"+fmt(typeof serials[0]==="object"?(serials[0].serialNumber??serials[0].serial??serials[0].number):serials[0]):"—";serialRow.append(serialLabel,serialValue);details.append(serialRow);
+ outer.append(details);return outer;
 }
 function render(items){
  if(!inventoryRoot)return;
@@ -118,16 +123,19 @@ function normalizeInventory(payload){
   const namesRaw=profileData.pastUsernames??response.pastUsernames;
   const names=Array.isArray(namesRaw)?namesRaw.map(x=>typeof x==="string"?x:x?.username??x?.name??"").filter(x=>typeof x==="string"&&x.trim()):[];
   if(previous){
-   previous.textContent=names.length?"": "None known";
-   const show=previous.parentElement?.querySelector("a");
+   previous.textContent=names.length?"":"No previous usernames";
+   const row=previous.parentElement;const show=row?.querySelector("a");
+   if(row){row.style.display="flex";row.style.alignItems="center";row.style.flexWrap="wrap";row.style.gap="8px";}
+   previous.style.marginBottom="0";previous.style.maxWidth="100%";previous.style.whiteSpace="normal";
    if(show){
-    show.hidden=!names.length;show.textContent=names.length?"Show":"";show.removeAttribute("data-toggle");show.removeAttribute("data-content");
-    show.addEventListener("click",event=>{event.preventDefault();const expanded=previous.dataset.expanded==="1";previous.textContent=expanded?"":names.join(", ");previous.dataset.expanded=expanded?"0":"1";show.textContent=expanded?"Show":"Hide";});
-   }else if(names.length)previous.textContent=names.join(", ");
+    show.hidden=!names.length;show.textContent="Show";show.removeAttribute("data-toggle");show.removeAttribute("data-content");
+    show.style.flex="0 0 auto";
+    if(names.length)show.addEventListener("click",event=>{event.preventDefault();const expanded=previous.dataset.expanded==="1";previous.textContent=expanded?"":names.join(", ");previous.dataset.expanded=expanded?"0":"1";show.textContent=expanded?"Show":"Hide";});
+   }
   }
  }else{
   console.warn("Rodix profile API unavailable",profileResult.reason);
-  set("#player_online_status","Unknown");set("#known_previous_names","Unavailable");
+  set("#player_online_status","Unknown");set("#known_previous_names","No previous usernames");
  }
  if(inventoryResult.status==="fulfilled"){
   items=normalizeInventory(inventoryResult.value);

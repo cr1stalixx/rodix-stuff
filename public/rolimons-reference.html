@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang=en style><style id="rodix-preload-hide">#page_content_body .d-flex.justify-content-between.flex-wrap.px-3.mt-3{visibility:hidden}#pagination_control_top,#pagination_control_bottom{visibility:hidden}</style><style id="rodix-nav-trim">.main-navbar-ul>.navbar_menu_item_outer:not(:nth-child(9)){display:none!important}.main-navbar-ul{justify-content:center!important}</style><!--
+<!DOCTYPE html> <html lang=en style><style id="rodix-preload-hide">#page_content_body .d-flex.justify-content-between.flex-wrap.px-3.mt-3{visibility:hidden}#pagination_control_top,#pagination_control_bottom{visibility:hidden}</style><style id="rodix-nav-trim">.main-navbar-ul>.navbar_menu_item_outer{display:none!important}.main-navbar-ul>.navbar_menu_item_outer.rodix-nav-keep{display:block!important}.main-navbar-ul{justify-content:center!important}</style><!--
  Page saved with SingleFile 
  url: https://www.rolimons.com/leaderboard 
  saved date: Fri Dec 11 2026 16:33:02 GMT+0200 (Eastern European Standard Time)
@@ -73,10 +73,18 @@
   modalStyle.textContent = '#search_modal{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.55);overflow-y:auto;padding:1px 0}#search_modal .modal-dialog{position:relative;width:auto;max-width:1000px;margin:1.75rem auto;padding:0 10px}#search_modal .modal-content{display:flex;flex-direction:column;background:#3a3f44;border:1px solid rgba(0,0,0,.2);border-radius:1em;box-shadow:0 .5rem 1rem rgba(0,0,0,.15);color:#aaa}#search_modal .modal-header{display:flex;align-items:center;justify-content:space-between;padding:.5rem 1rem;background:#272b30;border-bottom:1px solid rgba(0,0,0,.2);border-radius:1em 1em 0 0}#search_modal .modal-body{padding:1rem 1rem 0;text-align:center}#search_modal .nav{display:flex;padding:0;margin:0;list-style:none}#search_modal .nav-item{flex:1 1 auto}#search_modal .nav-link{display:block;padding:.25rem;color:rgba(255,255,255,.5);text-decoration:none}#search_modal .global_search_tab_pane .nav-link.active{background:radial-gradient(circle at 50% 50%,#1c567d 33%,#1e4a69 125%);color:#fff}#search_modal .global_search_tab_icon_svg{width:24px;height:24px;margin:0 auto}#search_modal .global_search_tab_icon_svg svg{width:100%;height:100%}#search_modal .global_search_tab_title{font-size:.95em;font-weight:500}#search_modal .input-group{display:flex;width:100%;margin-top:.5rem}#search_modal .form-control{flex:1 1 auto;min-width:0;padding:.5rem 1rem;font-size:1.171875rem;line-height:1.5;border:0;border-radius:0;color:#52575c}#search_modal .btn-flat-dark-gray-lg-font{padding:0 1rem 5px;background:#485059;border:1px solid #485059;color:#f7f7f7;font-size:24px;font-weight:500}#search_modal .global_player_search_mix_container{display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;justify-content:flex-start;column-gap:.8rem;row-gap:0;text-align:initial;min-height:120px;padding-top:1rem}#search_modal .item_cell{margin-bottom:1rem}#search_modal .close{float:right;background:transparent;border:0;color:#fff;font-size:1.4rem;line-height:1;opacity:.65}#search_modal .text-muted{color:#999}#search_modal .modal-title{margin:0;color:#e9ecef;font-size:1.171875rem;font-weight:500}';
   document.head.appendChild(modalStyle);
   source.parentNode.insertBefore(searchModal, source);
-  var searchNav = Array.prototype.slice.call(document.querySelectorAll(".navbar_menu_item_outer")).find(function(item){
-    var label=item.querySelector(".navbar_menu_item_title");
-    return label && label.textContent.trim()==="Search";
-  });
+  var navItems = Array.prototype.slice.call(document.querySelectorAll(".main-navbar-ul>.navbar_menu_item_outer"));
+  var playersNav = navItems.find(function(item){var label=item.querySelector(".navbar_menu_item_title");return label&&label.textContent.trim()==="Players";});
+  var searchNav = navItems.find(function(item){var label=item.querySelector(".navbar_menu_item_title");return label&&label.textContent.trim()==="Search";});
+  if(playersNav)playersNav.classList.add("rodix-nav-keep");
+  if(searchNav)searchNav.classList.add("rodix-nav-keep");
+  if(searchNav&&searchNav.parentNode){
+    var leaderboardNav=document.createElement("div");
+    leaderboardNav.className="nav-item navbar_menu_item_outer rodix-nav-keep";
+    leaderboardNav.innerHTML='<a class="nav-link navbar_menu_item_inner" href="#leaderboard" aria-label="Leaderboard"><div class="site_navbar_menu_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 2v9c0 1 1 2 2 2h2.2c.4 2 1.7 3.7 4.8 4v2.1c-2.2.2-3 1.3-3 2.6v.3h8v-.3c0-1.3-.8-2.4-3-2.6V17c3.1-.3 4.4-2 4.8-4H20c1 0 2-1 2-2V2h-4c-.9 0-2 1-2 2H8c0-1-1.1-2-2-2H2zm2 2h2v7H4V4zm14 0h2v7h-2V4zM8 6h8v5.5c0 1.93-.58 3.5-4 3.5s-4-1.57-4-3.5V6z" fill="currentColor"></path></svg></div><div class="navbar_menu_item_title">Leaderboard</div></a>';
+    leaderboardNav.querySelector("a").addEventListener("click",function(event){event.preventDefault();window.scrollTo({top:0,behavior:"smooth"});});
+    searchNav.parentNode.insertBefore(leaderboardNav,searchNav);
+  }
   function openSearch(){searchModal.style.display="block";searchModal.classList.add("show");searchModal.setAttribute("aria-hidden","false");search.focus();}
   function closeSearch(){searchModal.style.display="none";searchModal.classList.remove("show");searchModal.setAttribute("aria-hidden","true");}
   if(searchNav){searchNav.style.cursor="pointer";searchNav.addEventListener("click",function(event){event.preventDefault();openSearch();});}
@@ -116,7 +124,7 @@
       empty.textContent="No Rodix players found.";
       searchResults.appendChild(empty);
     }else{
-      matches.forEach(function(u,i){searchResults.appendChild(makeCard(u,i,0));});
+      matches.forEach(function(u,i){searchResults.appendChild(makeCard(u,i));});
     }
     status.textContent=fmt(matches.length)+(matches.length===searchPaginationLimit?"+":"")+" players found";
   }
@@ -175,7 +183,7 @@
       row.appendChild(right);
       stats.appendChild(row);
     }
-    addStat("Rank","#"+fmt((rankOffset==null?(page-1)*PAGE_SIZE:rankOffset)+index+1),"text-light font-weight-bold");
+    addStat("Rank","#"+fmt(u.rank==null?(rankOffset==null?(page-1)*PAGE_SIZE:rankOffset)+index+1:u.rank),"text-light font-weight-bold");
     addStat("Limiteds",fmt(u.limiteds),"text-info");
     addStat("Copies",fmt(u.copies),"text-info");
     addStat("RAP","R$ "+fmt(u.rap),"text-success");
@@ -257,30 +265,49 @@
     el.textContent="Last updated: "+d.toLocaleString()+" ("+ago+")"+(isFallback?" \u2014 saved copy, live data unavailable":"");
   }
   function applyLeaderboardData(data,isFallback){
-    users=data.users.slice().sort(function(a,b){return Number(b.rap||0)-Number(a.rap||0)||Number(a.id||0)-Number(b.id||0);});
+    users=data.users.slice().sort(function(a,b){return Number(b.rap||0)-Number(a.rap||0)||Number(a.id||0)-Number(b.id||0);}).map(function(u,index){return Object.assign({},u,{rank:index+1});});
     updated=typeof data.updated==="string"?data.updated:"";
     showUpdated(isFallback);
     render();
   }
-  fetch(LIVE_BASE+"/leaderboard.json?cache_bust="+Date.now(),{cache:"no-store"})
-    .then(function(response){if(!response.ok)throw new Error("Leaderboard request failed: "+response.status);return response.json();})
-    .then(function(data){if(!data||!Array.isArray(data.users))throw new Error("Invalid leaderboard data");applyLeaderboardData(data);})
-    .catch(function(){
-      // Keep the last embedded snapshot as a fallback if GitHub is temporarily unavailable.
-      var fallback=window.RODIX_LEADERBOARD_DATA;
-      if(fallback&&Array.isArray(fallback.users)){
-        applyLeaderboardData(fallback,true);
-        status.textContent="Using cached leaderboard data";
-      }else{
-        source.textContent="";
-        var error=document.createElement("div");
-        error.className="text-light text-center py-5 w-100";
-        error.textContent="Leaderboard data is temporarily unavailable. Please try again later.";
-        source.appendChild(error);
-        source.style.visibility = "visible";
-        if (topPagination) topPagination.style.visibility = "visible";
-        status.textContent="Leaderboard data unavailable";
-      }
-    });
+  var hasLoadedLeaderboard=false;
+  var refreshInProgress=false;
+  function refreshLeaderboard(){
+    if(refreshInProgress)return;
+    refreshInProgress=true;
+    fetch(LIVE_BASE+"/leaderboard.json?cache_bust="+Date.now(),{cache:"no-store"})
+      .then(function(response){if(!response.ok)throw new Error("Leaderboard request failed: "+response.status);return response.json();})
+      .then(function(data){
+        if(!data||!Array.isArray(data.users))throw new Error("Invalid leaderboard data");
+        applyLeaderboardData(data,false);
+        hasLoadedLeaderboard=true;
+        status.textContent="";
+      })
+      .catch(function(){
+        if(!hasLoadedLeaderboard){
+          // Keep the embedded snapshot as a fallback if the first live request fails.
+          var fallback=window.RODIX_LEADERBOARD_DATA;
+          if(fallback&&Array.isArray(fallback.users)){
+            applyLeaderboardData(fallback,true);
+            status.textContent="Using cached leaderboard data";
+          }else{
+            source.textContent="";
+            var error=document.createElement("div");
+            error.className="text-light text-center py-5 w-100";
+            error.textContent="Leaderboard data is temporarily unavailable. Please try again later.";
+            source.appendChild(error);
+            source.style.visibility="visible";
+            if(topPagination)topPagination.style.visibility="visible";
+            status.textContent="Leaderboard data unavailable";
+          }
+        }else{
+          status.textContent="Could not refresh leaderboard; showing the last loaded data.";
+        }
+      })
+      .then(function(){refreshInProgress=false;},function(){refreshInProgress=false;});
+  }
+  refreshLeaderboard();
+  // Refresh live leaderboard data every 20 minutes without reloading the page.
+  window.setInterval(refreshLeaderboard,20*60*1000);
 })();
 </script>

@@ -146,7 +146,7 @@
       img.width=150;
       img.height=150;
       img.style.maxWidth="150px";
-      img.src=u.avatarUrl.indexOf("/avatars/")===0?"https://cdn.jsdelivr.net/gh/cr1stalixx/rodix-stuff@main/public"+u.avatarUrl+"?v="+encodeURIComponent(updated||"latest"):u.avatarUrl;
+      img.src=u.avatarDataUrl||u.avatarUrl;
       img.alt="Player Thumbnail";
       img.loading="lazy";
       img.referrerPolicy="no-referrer";

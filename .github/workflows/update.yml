@@ -6,7 +6,7 @@ on:
       - 'scan.mjs'
       - '.github/workflows/update.yml'
   schedule:
-    - cron: '*/30 * * * *'   # every 30 minutes
+    - cron: '17,47 * * * *'   # every 30 minutes, offset from the hour
   workflow_dispatch:         # lets you run it manually from the Actions tab
 
 permissions:

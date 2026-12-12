@@ -142,7 +142,6 @@ function renderHistoryChart(history){
   for(const [key,color,max] of series){if(!points.length)continue;const d=points.map((p,i)=>(i?"L ":"M ")+X(p.time,points[0].time,points[points.length-1].time,nav.left,nav.right).toFixed(2)+" "+Y(p[key],max,nav.top+3,nav.bottom-3).toFixed(2)).join(" ");if(points.length>1)make("path",{d,fill:"none",stroke:color,"stroke-width":1.2});else make("circle",{cx:(nav.left+nav.right)/2,cy:Y(points[0][key],max,nav.top+3,nav.bottom-3),r:2.5,fill:color});}
   const legend=[["#05bde4","Value",258],["#0da800","RAP",365],["#8b9299","Collectibles",430]];
   for(const [color,label,x] of legend){make("path",{d:"M "+x+" 455 h 16",stroke:color,"stroke-width":2,fill:"none"});txt(x+21,459,label,{fill:"#e0e0e3","font-size":12,"font-weight":600});}
-  svg.append(controls);
   if(!visible.length){txt((plot.left+plot.right)/2,190,"No history has been recorded yet",{"text-anchor":"middle","font-size":13,fill:"#aeb5bc"});return;}
   if(visible.length===1)txt((plot.left+plot.right)/2,190,"One snapshot recorded — the line will grow as stats change",{"text-anchor":"middle","font-size":12,fill:"#aeb5bc"});
   const overlay=make("rect",{x:plot.left,y:plot.top,width:plot.right-plot.left,height:plot.bottom-plot.top,fill:"transparent",style:"cursor:crosshair"});

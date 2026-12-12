@@ -24,6 +24,7 @@ async function fetchRes(path) {
         pauseUntil = Math.max(pauseUntil, Date.now() + wait);
         continue;
       }
+      if (res.status >= 500) { await sleep(1000 * (attempt + 1)); continue; }
       return res.ok ? res : null;
     } catch {
       await sleep(1000);
@@ -85,21 +86,31 @@ async function getAvatar(path) {
   return file;
 }
 
+const prev = new Map(await readFile('public/leaderboard.json', 'utf8')
+  .then(s => JSON.parse(s).users.map(u => [u.id, u.avatarUrl]))
+  .catch(() => []));
+
 let queue = [...users], found = 0;
 await Promise.all(Array.from({ length: WORKERS }, async () => {
   while (queue.length) {
     const u = queue.shift();
     const p = await fetchJson(`/api/users/${u.id}/profile`);
     const path = p?.profile?.avatarUrl ?? p?.avatarUrl ?? p?.user?.avatarUrl;
+    let file = null;
     if (typeof path === 'string' && path) {
       if (!have.has(path)) have.set(path, getAvatar(path));
-      const file = await have.get(path);
-      if (file) {
-        u.avatarUrl = `/avatars/${file}`;
-        u.avatarDataUrl = `data:image/png;base64,${(await readFile(`avatars/${file}`)).toString('base64')}`;
-        used.add(file);
-        found++;
-      }
+      file = await have.get(path);
+    }
+    if (!file) {
+      console.log(`No avatar for ${u.id} ${u.name}:`, p ? path ?? 'no avatarUrl field' : 'profile request failed');
+      // keep the old one if something failed
+      if (!p || path) file = prev.get(u.id)?.split('/').pop();
+    }
+    if (file && await exists(`avatars/${file}`)) {
+      u.avatarUrl = `/avatars/${file}`;
+      u.avatarDataUrl = `data:image/png;base64,${(await readFile(`avatars/${file}`)).toString('base64')}`;
+      used.add(file);
+      found++;
     }
     await sleep(DELAY_MS);
   }

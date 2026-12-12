@@ -1,4 +1,4 @@
-import { writeFile, mkdir, readdir, unlink, access } from 'node:fs/promises';
+import { writeFile, readFile, mkdir, readdir, unlink, access } from 'node:fs/promises';
 
 const BASE = process.env.RODIX_BASE || 'https://www.rodix.lol';
 const FIRST_ID = 2, LAST_ID = 1200, WORKERS = 5, DELAY_MS = 100;
@@ -94,7 +94,12 @@ await Promise.all(Array.from({ length: WORKERS }, async () => {
     if (typeof path === 'string' && path) {
       if (!have.has(path)) have.set(path, getAvatar(path));
       const file = await have.get(path);
-      if (file) { u.avatarUrl = `/avatars/${file}`; used.add(file); found++; }
+      if (file) {
+        u.avatarUrl = `/avatars/${file}`;
+        u.avatarDataUrl = `data:image/png;base64,${(await readFile(`avatars/${file}`)).toString('base64')}`;
+        used.add(file);
+        found++;
+      }
     }
     await sleep(DELAY_MS);
   }

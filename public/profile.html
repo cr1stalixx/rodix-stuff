@@ -85,7 +85,8 @@ function card(item){
  const details=document.createElement("div");details.className="item_card_details_container";
  const statsLink=document.createElement("a");statsLink.href=href;statsLink.target="_blank";statsLink.rel="noopener noreferrer";
  const statRow=(labelText,valueText)=>{const row=document.createElement("div");row.className="d-flex justify-content-between";const label=document.createElement("div");label.className="item_card_stat_header";label.textContent=labelText;const value=document.createElement("div");value.className="text-light text-truncate";value.textContent=valueText;row.append(label,value);return row;};
- statsLink.append(statRow("RAP",fmt(item.rap)),statRow("Value",fmt(item.rap)));details.append(statsLink);
+ const displayedRap=inventorySortField==="total_rap_descending"?inventoryMetric(item,"total_rap"):(Number(item.rap)||0);
+ statsLink.append(statRow("RAP",fmt(displayedRap)),statRow("Value",fmt(item.rap)));details.append(statsLink);
  const serials=Array.isArray(item.serials)?item.serials:[];
  const serialRow=document.createElement("div");serialRow.className="d-flex justify-content-between";const serialLabel=document.createElement("div");serialLabel.className="item_card_stat_header";serialLabel.textContent="Serial";const serialValue=document.createElement("div");serialValue.className="text-warning";serialValue.style.textAlign="right";serialValue.style.whiteSpace="normal";serialValue.style.overflowWrap="anywhere";serialValue.textContent=serials.length?serials.map(serial=>"#"+fmt(typeof serial==="object"?(serial.serialNumber??serial.serial??serial.number):serial)).join(", "):"—";serialRow.append(serialLabel,serialValue);details.append(serialRow);
  outer.append(details);return outer;

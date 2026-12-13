@@ -154,13 +154,16 @@ function renderHistoryChart(history){
  const host=$("#player_history_chart_container");
  if(!host)return;
  if(!window.Highcharts||typeof Highcharts.stockChart!=="function"){
-  console.error("Highcharts Stock failed to load; the static reference snapshot has been removed.");
-  host.replaceChildren();
-  const message=document.createElement("div");
-  message.textContent="The interactive chart library could not load. Please refresh the page.";
-  message.style.cssText="padding:24px;color:#caced2;background:#32383e;font-size:13px;";
-  host.append(message);
-  host.style.visibility="visible";
+  console.error("Highcharts Stock failed to load; retrying the pinned Stock library.");
+  if(host.dataset.highchartsRetry!=="1"){
+   host.dataset.highchartsRetry="1";
+   const script=document.createElement("script");
+   script.src="https://code.highcharts.com/stock/10.3.3/highstock.js";
+   script.referrerPolicy="strict-origin-when-cross-origin";
+   script.onload=()=>{host.dataset.highchartsRetry="";renderHistoryChart(history);};
+   script.onerror=()=>{host.dataset.highchartsRetry="";console.error("Highcharts Stock could not be loaded from the fallback URL.");};
+   document.head.appendChild(script);
+  }
   return;
  }
  const raw=Array.isArray(history)?history:Array.isArray(history?.points)?history.points:[];
@@ -190,6 +193,7 @@ function renderHistoryChart(history){
    plotBackgroundColor:"#2a2f35",
    height:468,
    spacing:[10,10,8,10],
+   plotBorderWidth:0,
    animation:false,
    style:{fontFamily:'"Lucida Grande","Lucida Sans Unicode",Arial,Helvetica,sans-serif',fontSize:"12px"}
   },
@@ -212,7 +216,7 @@ function renderHistoryChart(history){
     {type:"all",text:"All"}
    ],
    buttonTheme:{
-    fill:"#505053",stroke:"#505053",r:2,
+    fill:"#505053",stroke:"#000000",r:2,
     style:{color:"#ddd",fontWeight:"normal"},
     states:{hover:{fill:"#1e2124",style:{color:"#fff"}},select:{fill:"#08090a",style:{color:"#fff",fontWeight:"bold"}}}
    },
@@ -223,12 +227,26 @@ function renderHistoryChart(history){
    enabled:true,
    height:40,
    margin:8,
-   maskFill:"rgba(42,47,53,0.65)",
-   outlineColor:"#454b52",
-   handles:{backgroundColor:"#50555b",borderColor:"#777"},
+   maskFill:"rgba(255,255,255,0.1)",
+   outlineColor:"#4a5057",
+   handles:{backgroundColor:"#666",borderColor:"#aaa",width:8,height:16},
+   xAxis:{gridLineColor:"#505053",labels:{style:{color:"#999",fontSize:"11px"}}},
    series:{type:"line",color:"#8b9299",lineColor:"#8b9299",fillOpacity:0.04,lineWidth:1}
   },
-  scrollbar:{enabled:false},
+  scrollbar:{
+   enabled:true,
+   height:14,
+   barBackgroundColor:"#808083",
+   barBorderColor:"#808083",
+   barBorderRadius:0,
+   buttonBackgroundColor:"#606063",
+   buttonBorderColor:"#606063",
+   buttonBorderRadius:0,
+   rifleColor:"#fff",
+   trackBackgroundColor:"#404043",
+   trackBorderColor:"#404043",
+   trackBorderRadius:0
+  },
   legend:{
    enabled:true,
    align:"center",
@@ -250,6 +268,7 @@ function renderHistoryChart(history){
    {
     title:{text:"R$",style:{color:"#a0a0a3",fontSize:"12px"}},
     min:0,
+    tickAmount:5,
     gridLineColor:"#4a5057",
     labels:{style:{color:"#e0e0e3",fontSize:"11px"},formatter:compact}
    },

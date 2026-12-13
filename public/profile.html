@@ -321,6 +321,18 @@ function renderHistoryChart(history){
    {name:"Collectibles",type:"line",data:seriesData("collectibles"),color:"#606063",yAxis:1,lineWidth:2,visible:false}
   ]
  });
+ // Keep the range-selector's pressed appearance in sync with every clicked
+ // preset. Highcharts 10.3.3 can update the selected range without refreshing
+ // the button state for the non-All presets in this chart configuration.
+ const rangeButtons=host.__rodixChart.rangeSelector?.buttons||[];
+ rangeButtons.forEach((button,index)=>{
+  const element=button.element;
+  if(!element||element.dataset.rodixRangeStateBound==="1")return;
+  element.dataset.rodixRangeStateBound="1";
+  element.addEventListener("click",()=>{
+   rangeButtons.forEach((item,buttonIndex)=>item.setState(buttonIndex===index?2:0));
+  });
+ });
  host.style.visibility="visible";
 }
 

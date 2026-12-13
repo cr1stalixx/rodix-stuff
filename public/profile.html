@@ -119,14 +119,49 @@ function renderPagination(total){
   host.append(ul);
  }
 }
+let inventorySortField="value_descending";
+let inventoryFilterCategory="value";
+function inventoryMetric(item,field){
+ const serials=(item.serials||[]).map(x=>Number(typeof x==="object"?(x.serialNumber??x.serial??x.number):x)).filter(Number.isFinite);
+ const serial=serials.length?Math.min(...serials):Number.POSITIVE_INFINITY;
+ if(field==="value")return Number(item.value)||0;
+ if(field==="rap")return Number(item.rap)||0;
+ if(field==="serial")return serial;
+ if(field==="total_value")return (Number(item.value)||0)*(Number(item.copies)||1);
+ if(field==="total_rap")return (Number(item.rap)||0)*(Number(item.copies)||1);
+ if(field==="time_owned")return Number(item.timeOwned)||0;
+ if(field==="copies_owned")return Number(item.copies)||1;
+ return 0;
+}
 function render(items){
  if(!inventoryRoot)return;
  const q=($("#inventory_search_textbox")?.value||$("#inventory-search")?.value||"").trim().toLowerCase();
- const sort=$("#sort-type")?.textContent?.toLowerCase()||"rap";
- let list=items.filter(x=>(x.name||"").toLowerCase().includes(q));
- if(sort.includes("name"))list.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
- else if(sort.includes("copy"))list.sort((a,b)=>Number(b.copies||0)-Number(a.copies||0));
- else list.sort((a,b)=>Number(b.rap||0)-Number(a.rap||0));
+ const minRaw=$("#filter-min")?.value??"";
+ const maxRaw=$("#filter-max")?.value??"";
+ const min=minRaw.trim()===""?null:Number(minRaw);
+ const max=maxRaw.trim()===""?null:Number(maxRaw);
+ const category=inventoryFilterCategory;
+ let list=items.filter(x=>{
+  if(!(x.name||"").toLowerCase().includes(q))return false;
+  const metric=inventoryMetric(x,category);
+  if(min!==null&&Number.isFinite(min)&&metric<min)return false;
+  if(max!==null&&Number.isFinite(max)&&metric>max)return false;
+  return true;
+ });
+ const sort=inventorySortField;
+ const descending=sort.endsWith("_descending");
+ const sortMetric=sort.replace(/_(descending|ascending)$/,"");
+ if(sort==="time_owned_descending"||sort==="time_owned_ascending"||
+    sort==="value_descending"||sort==="value_ascending"||
+    sort==="total_value_descending"||sort==="copies_owned_descending"||
+    sort==="serial_ascending"||sort==="rap_descending"||
+    sort==="total_rap_descending"||sort==="rap_ascending"){
+  list.sort((a,b)=>{
+   const av=inventoryMetric(a,sortMetric),bv=inventoryMetric(b,sortMetric);
+   if(av===bv)return (a.name||"").localeCompare(b.name||"");
+   return descending?bv-av:av-bv;
+  });
+ }
  const stack=$("#stackHoardsToggle")?.checked!==false;
  if(!stack)list=list.flatMap(x=>Array.from({length:Math.min(100,Math.max(1,Number(x.copies)||1))},(_,i)=>({...x,copies:1,serials:x.serials?.[i]?[x.serials[i]]:[]})));
  const total=list.length;
@@ -146,7 +181,9 @@ function normalizeInventory(payload){
   const serials=serialSource.map(n=>typeof n==="object"?(n.serialNumber??n.serial??n.number):n).filter(n=>n!==undefined&&n!==null);
   const copies=Math.max(1,serials.length||Number(x.copies)||Number(x.quantity)||1);
   const item=x.item&&typeof x.item==="object"?x.item:x;
-  return {id:item.id??x.id??null,itemId:item.itemId??x.itemId??null,assetId:item.assetId??x.assetId??null,catalogItemId:item.catalogItemId??x.catalogItemId??null,name:String(item.name??x.name??item.itemName??x.itemName??"Unknown item"),image:item.image??x.image??item.thumbnail??x.thumbnail??item.imageUrl??x.imageUrl??null,rap:Number(item.rap??x.rap??item.recentAveragePrice??x.recentAveragePrice)||0,value:Number(item.value??x.value)||0,copies,serials};
+  const ownedRaw=item.timeOwned??item.timeOwnedTimestamp??item.ownedAt??item.purchaseDate??item.createdAt??x.timeOwned??x.timeOwnedTimestamp??x.ownedAt??x.purchaseDate??x.createdAt??0;
+  const ownedTime=typeof ownedRaw==="string"?(Date.parse(ownedRaw)||0):Number(ownedRaw)||0;
+  return {id:item.id??x.id??null,itemId:item.itemId??x.itemId??null,assetId:item.assetId??x.assetId??null,catalogItemId:item.catalogItemId??x.catalogItemId??null,name:String(item.name??x.name??item.itemName??x.itemName??"Unknown item"),image:item.image??x.image??item.thumbnail??x.thumbnail??item.imageUrl??x.imageUrl??null,rap:Number(item.rap??x.rap??item.recentAveragePrice??x.recentAveragePrice)||0,value:Number(item.value??x.value)||0,copies,serials,timeOwned:ownedTime};
  });
 }
 
@@ -428,6 +465,58 @@ function renderHistoryChart(history){
  if(trade){trade.href=SITE+"/users/"+id+"/inventory";trade.textContent=trade.textContent||"Rodix Inventory";}
 })();
 document.querySelectorAll("a[href]").forEach(a=>{if(a.href.startsWith(location.origin)&&!a.closest(".pagination-control")){a.target="_blank";a.rel="noopener noreferrer";}});
+// Populate the inventory controls and wire them to the live renderer.
+const sortOptions=[
+ ["value_descending","Highest Value"],["total_value_descending","Highest Total Value"],
+ ["value_ascending","Lowest Value"],["time_owned_descending","Newest Owned"],
+ ["time_owned_ascending","Oldest Owned"],["copies_owned_descending","Most Copies"],
+ ["serial_ascending","Lowest Serial"],["rap_descending","Highest RAP"],
+ ["total_rap_descending","Highest Total RAP"],["rap_ascending","Lowest RAP"]
+];
+const filterOptions=[["value","Value"],["rap","RAP"],["serial","Serial"]];
+function setupInventoryMenu(labelId,options,attribute){
+ const menu=document.querySelector('[aria-labelledby="'+labelId+'"]');
+ if(!menu)return;
+ menu.replaceChildren();
+ options.forEach(([key,label])=>{
+  const link=document.createElement("a");
+  link.className="dropdown-item";
+  link.href="#";
+  link.dataset.dropdown=labelId==="sort-type-dropdown-text"?"sort_type":"filter_category";
+  link.setAttribute(attribute,key);
+  link.textContent=label;
+  menu.append(link);
+ });
+}
+setupInventoryMenu("sort-type-dropdown-text",sortOptions,"data-field");
+setupInventoryMenu("filter-category-dropdown-text",filterOptions,"data-category");
+document.addEventListener("click",event=>{
+ const option=event.target.closest('.dropdown-item[data-dropdown]');
+ if(option){
+  const type=option.dataset.dropdown;
+  if(type==="sort_type"){
+   inventorySortField=option.getAttribute("data-field")||"value_descending";
+   const label=$("#sort-type-dropdown-text");if(label)label.textContent=option.textContent.trim();
+  }else if(type==="filter_category"){
+   inventoryFilterCategory=option.getAttribute("data-category")||"value";
+   const label=$("#filter-category-dropdown-text");if(label)label.textContent=option.textContent.trim();
+  }else return;
+  event.preventDefault();
+  option.closest(".dropdown-menu")?.classList.remove("show");
+  option.closest(".dropdown")?.querySelector('[data-toggle="dropdown"]')?.setAttribute("aria-expanded","false");
+  inventoryPage=1;render(window.__rodixItems||[]);
+ }
+});
+["#filter-min","#filter-max"].forEach(selector=>{
+ $(selector)?.addEventListener("input",()=>{inventoryPage=1;render(window.__rodixItems||[]);});
+});
+["#filter-min-clear","#filter-max-clear"].forEach(selector=>{
+ $(selector)?.addEventListener("click",()=>{
+  const input=$(selector==="#filter-min-clear"?"#filter-min":"#filter-max");
+  if(input)input.value="";
+  inventoryPage=1;render(window.__rodixItems||[]);
+ });
+});
 $("#stackHoardsToggle")?.addEventListener("change",()=>{inventoryPage=1;render(window.__rodixItems||[]);});
 $("#inventory_search_textbox")?.addEventListener("input",()=>{inventoryPage=1;render(window.__rodixItems||[]);});
 $("#inventory-search")?.addEventListener("input",()=>{inventoryPage=1;render(window.__rodixItems||[]);});

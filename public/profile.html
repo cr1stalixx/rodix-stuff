@@ -206,7 +206,8 @@ function renderHistoryChart(history){
    selected:4,
    allButtonsEnabled:true,
    inputEnabled:true,
-   inputDateFormat:"%Y-%m-%d",
+   inputDateFormat:"%b %e, %Y",
+   inputEditDateFormat:"%Y-%m-%d",
    buttons:[
     {type:"week",count:1,text:"1w"},
     {type:"month",count:1,text:"1m"},
@@ -231,7 +232,8 @@ function renderHistoryChart(history){
    outlineColor:"#4a5057",
    handles:{backgroundColor:"#666",borderColor:"#aaa",width:8,height:16},
    xAxis:{gridLineColor:"#505053",labels:{style:{color:"#999",fontSize:"11px"}}},
-   series:{type:"line",color:"#8b9299",lineColor:"#8b9299",fillOpacity:0.04,lineWidth:1}
+   baseSeries:0,
+   series:{type:"line",color:"#05bde4",lineColor:"#05bde4",fillOpacity:0.04,lineWidth:1}
   },
   scrollbar:{
    enabled:true,
@@ -251,9 +253,9 @@ function renderHistoryChart(history){
    enabled:true,
    align:"center",
    verticalAlign:"bottom",
-   itemDistance:22,
+   itemDistance:20,
    symbolWidth:20,
-   itemStyle:{color:"#e0e0e3",fontWeight:"600",fontSize:"12px"},
+   itemStyle:{color:"#e0e0e3",fontWeight:"bold",fontSize:"12px"},
    itemHoverStyle:{color:"#fff"},
    itemHiddenStyle:{color:"#666"}
   },
@@ -268,7 +270,7 @@ function renderHistoryChart(history){
    {
     title:{text:"R$",style:{color:"#a0a0a3",fontSize:"12px"}},
     min:0,
-    tickAmount:5,
+    tickAmount:4,
     gridLineColor:"#4a5057",
     labels:{style:{color:"#e0e0e3",fontSize:"11px"},formatter:compact}
    },
@@ -316,7 +318,7 @@ function renderHistoryChart(history){
   series:[
    {name:"Value",type:"line",data:seriesData("value"),color:"#05bde4",yAxis:0,lineWidth:2},
    {name:"RAP",type:"line",data:seriesData("rap"),color:"#0da800",yAxis:0,lineWidth:2},
-   {name:"Collectibles",type:"line",data:seriesData("collectibles"),color:"#8b9299",yAxis:1,lineWidth:1.5}
+   {name:"Collectibles",type:"line",data:seriesData("collectibles"),color:"#606063",yAxis:1,lineWidth:2,visible:false}
   ]
  });
  host.style.visibility="visible";

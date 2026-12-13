@@ -477,6 +477,9 @@ const filterOptions=[["value","Value"],["rap","RAP"],["serial","Serial"]];
 function setupInventoryMenu(labelId,options,attribute){
  const menu=document.querySelector('[aria-labelledby="'+labelId+'"]');
  if(!menu)return;
+ // The saved reference HTML marks initially-hidden menus with sf-hidden.
+ // Remove that marker so the live controls can reveal the menu.
+ menu.classList.remove("sf-hidden");
  menu.replaceChildren();
  options.forEach(([key,label])=>{
   const link=document.createElement("a");
@@ -490,7 +493,30 @@ function setupInventoryMenu(labelId,options,attribute){
 }
 setupInventoryMenu("sort-type-dropdown-text",sortOptions,"data-field");
 setupInventoryMenu("filter-category-dropdown-text",filterOptions,"data-category");
+
+// The captured page does not include Bootstrap's dropdown JavaScript, so
+// handle these two inventory dropdowns directly.
 document.addEventListener("click",event=>{
+ const toggle=event.target.closest('button[data-toggle="dropdown"]');
+ if(toggle){
+  const column=toggle.parentElement;
+  const menu=column?.querySelector('.dropdown-menu[aria-labelledby]');
+  if(menu){
+   event.preventDefault();
+   const willOpen=!menu.classList.contains("show");
+   document.querySelectorAll('.dropdown-menu[aria-labelledby].show').forEach(openMenu=>{
+    openMenu.classList.remove("show");
+    const id=openMenu.getAttribute("aria-labelledby");
+    document.getElementById(id)?.closest("button[data-toggle='dropdown']")?.setAttribute("aria-expanded","false");
+   });
+   if(willOpen){
+    menu.classList.remove("sf-hidden");
+    menu.classList.add("show");
+    toggle.setAttribute("aria-expanded","true");
+   }else toggle.setAttribute("aria-expanded","false");
+   return;
+  }
+ }
  const option=event.target.closest('.dropdown-item[data-dropdown]');
  if(option){
   const type=option.dataset.dropdown;
@@ -502,9 +528,20 @@ document.addEventListener("click",event=>{
    const label=$("#filter-category-dropdown-text");if(label)label.textContent=option.textContent.trim();
   }else return;
   event.preventDefault();
-  option.closest(".dropdown-menu")?.classList.remove("show");
-  option.closest(".dropdown")?.querySelector('[data-toggle="dropdown"]')?.setAttribute("aria-expanded","false");
-  inventoryPage=1;render(window.__rodixItems||[]);
+  const menu=option.closest(".dropdown-menu");
+  menu?.classList.remove("show");
+  const labelId=menu?.getAttribute("aria-labelledby");
+  document.getElementById(labelId)?.closest("button[data-toggle='dropdown']")?.setAttribute("aria-expanded","false");
+  inventoryPage=1;
+  render(window.__rodixItems||[]);
+  return;
+ }
+ if(!event.target.closest('.dropdown-menu[aria-labelledby]')){
+  document.querySelectorAll('.dropdown-menu[aria-labelledby].show').forEach(openMenu=>{
+   openMenu.classList.remove("show");
+   const id=openMenu.getAttribute("aria-labelledby");
+   document.getElementById(id)?.closest("button[data-toggle='dropdown']")?.setAttribute("aria-expanded","false");
+  });
  }
 });
 ["#filter-min","#filter-max"].forEach(selector=>{

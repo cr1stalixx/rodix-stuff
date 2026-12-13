@@ -4,7 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 // player page cannot read it from the browser. This relays a fixed allowlist of
 // read-only public paths; anything else is refused.
 const UPSTREAM = "https://www.rodix.lol";
-const JSON_PATHS = [/^api\/users\/\d+\/(profile|inventory)$/, /^api\/catalog\/items\/\d+$/];
+const JSON_PATHS = [/^api\/users\/\d+\/(profile|inventory)$/, /^api\/catalog\/items\/\d+(\/resales)?$/];
 const IMAGE_PATH =
   /^(avatars|avatar-images|catalog-assets|community-images|assets\/avatar-items)\/[A-Za-z0-9_\-/]+\.(png|jpe?g|webp)$/;
 

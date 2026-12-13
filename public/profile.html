@@ -62,6 +62,20 @@ document.querySelector("#scan-your-ugc-button")?.remove();
 const inventoryRoot=$("#mix_container");
 if(inventoryRoot)inventoryRoot.replaceChildren(Object.assign(document.createElement("div"),{className:"text-muted",textContent:"Loading Rodix inventory…"}));
 const imageCache=new Map();
+const priceCache=new Map();
+function itemPrice(item){
+ const itemId=item.catalogItemId??item.assetId??item.itemId??item.id??item.item?.catalogItemId??item.item?.assetId??item.item?.id;
+ if(itemId==null||!/^\d+$/.test(String(itemId)))return Promise.resolve(null);
+ const key=String(itemId);
+ if(!priceCache.has(key)){
+  priceCache.set(key,json(API+"/catalog/items/"+encodeURIComponent(key)+"/resales").then(data=>{
+   const listings=Array.isArray(data?.listings)?data.listings:[];
+   const prices=listings.map(listing=>Number(listing?.price)).filter(price=>Number.isFinite(price)&&price>=0);
+   return prices.length?Math.min(...prices):null;
+  }).catch(error=>{console.warn("Could not load resale price for item",key,error);return null;}));
+ }
+ return priceCache.get(key);
+}
 async function itemImage(item){
  const itemId=item.catalogItemId??item.assetId??item.itemId??item.id??item.item?.catalogItemId??item.item?.assetId??item.item?.id;
  const fallback=url(item.image||item.thumbnail||item.imageUrl);
@@ -86,7 +100,9 @@ function card(item){
  const statsLink=document.createElement("a");statsLink.href=href;statsLink.target="_blank";statsLink.rel="noopener noreferrer";
  const statRow=(labelText,valueText)=>{const row=document.createElement("div");row.className="d-flex justify-content-between";const label=document.createElement("div");label.className="item_card_stat_header";label.textContent=labelText;const value=document.createElement("div");value.className="text-light text-truncate";value.textContent=valueText;row.append(label,value);return row;};
  const displayedRap=inventorySortField==="total_rap_descending"?inventoryMetric(item,"total_rap"):(Number(item.rap)||0);
- statsLink.append(statRow("RAP",fmt(displayedRap)),statRow("Value",fmt(item.rap)));details.append(statsLink);
+ statsLink.append(statRow("RAP",fmt(displayedRap)));
+ const priceRow=statRow("Price","Loading…");statsLink.append(priceRow);details.append(statsLink);
+ itemPrice(item).then(price=>{const value=priceRow.querySelector(".text-light");if(value)value.textContent=price===null?"—":fmt(price);});
  const serials=Array.isArray(item.serials)?item.serials:[];
  const serialRow=document.createElement("div");serialRow.className="d-flex justify-content-between";const serialLabel=document.createElement("div");serialLabel.className="item_card_stat_header";serialLabel.textContent="Serial";const serialValue=document.createElement("div");serialValue.className="text-warning";serialValue.style.textAlign="right";serialValue.style.whiteSpace="normal";serialValue.style.overflowWrap="anywhere";serialValue.textContent=serials.length?serials.map(serial=>"#"+fmt(typeof serial==="object"?(serial.serialNumber??serial.serial??serial.number):serial)).join(", "):"—";serialRow.append(serialLabel,serialValue);details.append(serialRow);
  outer.append(details);return outer;

@@ -6,7 +6,8 @@ on:
       - 'scan.mjs'
       - '.github/workflows/update.yml'
   schedule:
-    - cron: '*/20 * * * *'   # at :00, :20, and :40 every hour
+    # Run every 20 minutes, offset from the busy top-of-hour window.
+    - cron: '7,27,47 * * * *'
   workflow_dispatch:         # lets you run it manually from the Actions tab
 
 permissions:

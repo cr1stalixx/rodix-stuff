@@ -474,12 +474,26 @@ const sortOptions=[
  ["total_rap_descending","Highest Total RAP"],["rap_ascending","Lowest RAP"]
 ];
 const filterOptions=[["value","Value"],["rap","RAP"],["serial","Serial"]];
+// Restore the Bootstrap dropdown presentation for these custom <btn-block> menus.
+if(!document.getElementById("rodix-inventory-dropdown-style")){
+ const style=document.createElement("style");
+ style.id="rodix-inventory-dropdown-style";
+ style.textContent=`
+  .inventory-dropdown-host{position:relative!important}
+  .inventory-dropdown-menu{display:none;position:absolute!important;top:100%!important;left:0!important;right:auto!important;transform:none!important;min-width:100%;width:max-content;max-width:min(280px,calc(100vw - 32px));margin:2px 0 0!important;padding:4px 0!important;z-index:3000!important;float:none!important;overflow:visible!important;background:#3a3f44!important;border:1px solid rgba(0,0,0,.6)!important;box-shadow:0 .5rem 1rem rgba(0,0,0,.25)!important}
+  .inventory-dropdown-menu.show{display:block!important}
+  .inventory-dropdown-menu .dropdown-item{display:block!important;width:100%!important;padding:6px 12px!important;clear:both!important;font-size:.9375rem!important;font-weight:400!important;line-height:1.5!important;color:#e9ecef!important;text-align:left!important;white-space:nowrap!important;background:transparent!important;border:0!important;text-decoration:none!important;cursor:pointer}
+  .inventory-dropdown-menu .dropdown-item:hover,.inventory-dropdown-menu .dropdown-item:focus{color:#fff!important;background:#4b5259!important;text-decoration:none!important;outline:0}
+ `;
+ document.head.append(style);
+}
 function setupInventoryMenu(labelId,options,attribute){
  const menu=document.querySelector('[aria-labelledby="'+labelId+'"]');
  if(!menu)return;
- // The saved reference HTML marks initially-hidden menus with sf-hidden.
- // Remove that marker so the live controls can reveal the menu.
+ const toggle=menu.parentElement?.querySelector('button[data-toggle="dropdown"]');
+ if(toggle)toggle.parentElement.classList.add("inventory-dropdown-host");
  menu.classList.remove("sf-hidden");
+ menu.classList.add("inventory-dropdown-menu");
  menu.replaceChildren();
  options.forEach(([key,label])=>{
   const link=document.createElement("a");

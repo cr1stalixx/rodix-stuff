@@ -119,15 +119,13 @@ function renderPagination(total){
   host.append(ul);
  }
 }
-let inventorySortField="value_descending";
-let inventoryFilterCategory="value";
+let inventorySortField="rap_descending";
+let inventoryFilterCategory="rap";
 function inventoryMetric(item,field){
  const serials=(item.serials||[]).map(x=>Number(typeof x==="object"?(x.serialNumber??x.serial??x.number):x)).filter(Number.isFinite);
  const serial=serials.length?Math.min(...serials):Number.POSITIVE_INFINITY;
- if(field==="value")return Number(item.value)||0;
  if(field==="rap")return Number(item.rap)||0;
  if(field==="serial")return serial;
- if(field==="total_value")return (Number(item.value)||0)*(Number(item.copies)||1);
  if(field==="total_rap")return (Number(item.rap)||0)*(Number(item.copies)||1);
  if(field==="time_owned")return Number(item.timeOwned)||0;
  if(field==="copies_owned")return Number(item.copies)||1;
@@ -152,10 +150,9 @@ function render(items){
  const descending=sort.endsWith("_descending");
  const sortMetric=sort.replace(/_(descending|ascending)$/,"");
  if(sort==="time_owned_descending"||sort==="time_owned_ascending"||
-    sort==="value_descending"||sort==="value_ascending"||
-    sort==="total_value_descending"||sort==="copies_owned_descending"||
-    sort==="serial_ascending"||sort==="rap_descending"||
-    sort==="total_rap_descending"||sort==="rap_ascending"){
+    sort==="copies_owned_descending"||sort==="serial_ascending"||
+    sort==="rap_descending"||sort==="total_rap_descending"||
+    sort==="rap_ascending"){
   list.sort((a,b)=>{
    const av=inventoryMetric(a,sortMetric),bv=inventoryMetric(b,sortMetric);
    if(av===bv)return (a.name||"").localeCompare(b.name||"");
@@ -467,13 +464,12 @@ function renderHistoryChart(history){
 document.querySelectorAll("a[href]").forEach(a=>{if(a.href.startsWith(location.origin)&&!a.closest(".pagination-control")){a.target="_blank";a.rel="noopener noreferrer";}});
 // Populate the inventory controls and wire them to the live renderer.
 const sortOptions=[
- ["value_descending","Highest Value"],["total_value_descending","Highest Total Value"],
- ["value_ascending","Lowest Value"],["time_owned_descending","Newest Owned"],
+ ["rap_descending","Highest RAP"],["total_rap_descending","Highest Total RAP"],
+ ["rap_ascending","Lowest RAP"],["time_owned_descending","Newest Owned"],
  ["time_owned_ascending","Oldest Owned"],["copies_owned_descending","Most Copies"],
- ["serial_ascending","Lowest Serial"],["rap_descending","Highest RAP"],
- ["total_rap_descending","Highest Total RAP"],["rap_ascending","Lowest RAP"]
+ ["serial_ascending","Lowest Serial"]
 ];
-const filterOptions=[["value","Value"],["rap","RAP"],["serial","Serial"]];
+const filterOptions=[["rap","RAP"],["serial","Serial"]];
 // Restore the Bootstrap dropdown presentation for these custom <btn-block> menus.
 if(!document.getElementById("rodix-inventory-dropdown-style")){
  const style=document.createElement("style");

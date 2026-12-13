@@ -187,7 +187,7 @@ function renderHistoryChart(history){
  host.__rodixChart=Highcharts.stockChart(host,{
   chart:{
    backgroundColor:"#32383e",
-   plotBackgroundColor:"#32383e",
+   plotBackgroundColor:"#2a2f35",
    height:468,
    spacing:[10,10,8,10],
    animation:false,
@@ -240,25 +240,25 @@ function renderHistoryChart(history){
    itemHiddenStyle:{color:"#666"}
   },
   xAxis:{
-   lineColor:"#666",
-   tickColor:"#666",
+   lineColor:"#707073",
+   tickColor:"#707073",
    gridLineColor:"#3a3f45",
    gridLineWidth:1,
-   labels:{style:{color:"#caced2",fontSize:"11px"}}
+   labels:{style:{color:"#cacacf",fontSize:"11px"}}
   },
   yAxis:[
    {
-    title:{text:"R$",style:{color:"#caced2",fontSize:"12px"}},
+    title:{text:"R$",style:{color:"#a0a0a3",fontSize:"12px"}},
     min:0,
-    gridLineColor:"#3a3f45",
-    labels:{style:{color:"#caced2",fontSize:"11px"},formatter:compact}
+    gridLineColor:"#4a5057",
+    labels:{style:{color:"#e0e0e3",fontSize:"11px"},formatter:compact}
    },
    {
-    title:{text:null},
+    title:{text:"Collectibles",style:{color:"#a0a0a3",fontSize:"12px"}},
     min:0,
     opposite:true,
     gridLineWidth:0,
-    labels:{style:{color:"#caced2",fontSize:"11px"},formatter:compact}
+    labels:{style:{color:"#e0e0e3",fontSize:"11px"},formatter:compact}
    }
   ],
   tooltip:{

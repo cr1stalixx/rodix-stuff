@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T10:09:24.996Z",
+  "updated": "2026-12-14T01:53:02.835Z",
   "users": [
     {
       "id": 1,
@@ -101,6 +101,15 @@
       "avatarUrl": "/avatars/81ad3c4217521c6ff61c5500f188cf3df9309db9d182dfbc88077e16ef87ec7a.png"
     },
     {
+      "id": 82,
+      "name": "MattDusek",
+      "limiteds": 31,
+      "copies": 34,
+      "rap": 12818,
+      "value": 0,
+      "avatarUrl": "/avatars/7a6825da2f4e22c07c0de9b9e3a6c0d0341053c00e3905332ebaf67f647d8e18.png"
+    },
+    {
       "id": 15,
       "name": "lite",
       "limiteds": 17,
@@ -126,15 +135,6 @@
       "rap": 11285,
       "value": 0,
       "avatarUrl": "/avatars/bfc08e18f747b109f574471e416f7ecc2068aef0046cbe492f98c8a59232b8f2.png"
-    },
-    {
-      "id": 82,
-      "name": "MattDusek",
-      "limiteds": 30,
-      "copies": 34,
-      "rap": 10768,
-      "value": 0,
-      "avatarUrl": "/avatars/7a6825da2f4e22c07c0de9b9e3a6c0d0341053c00e3905332ebaf67f647d8e18.png"
     },
     {
       "id": 37,
@@ -333,15 +333,6 @@
       "rap": 2547,
       "value": 0,
       "avatarUrl": "/avatars/98f865df65ded51fb9cf10d66aac023211b7820c50834d7316f1f8533b02dd48.png"
-    },
-    {
-      "id": 9,
-      "name": "IDC",
-      "limiteds": 3,
-      "copies": 3,
-      "rap": 2265,
-      "value": 0,
-      "avatarUrl": "/avatars/0a0f2ea299478c8e32450ff62220811469cc29a7bfa3fef725537dad6b827c8c.png"
     },
     {
       "id": 313,
@@ -629,7 +620,7 @@
       "copies": 2,
       "rap": 271,
       "value": 0,
-      "avatarUrl": "/avatars/b950be2edc137b00932029cd2bfcba32da69297f496d81d273d0433cc4aaa116.png"
+      "avatarUrl": "/avatars/bd78af4fc68e75666f81c91be9705d1ca6a4a49b0d593ac96d86ae5f0875e303.png"
     },
     {
       "id": 359,
@@ -666,6 +657,15 @@
       "rap": 225,
       "value": 0,
       "avatarUrl": "/avatars/d8e4f65c1b34a817473f8c7b24ba4bfa7eb67028c43c52af55fc9687ebaf42f7.png"
+    },
+    {
+      "id": 9,
+      "name": "IDC",
+      "limiteds": 3,
+      "copies": 3,
+      "rap": 215,
+      "value": 0,
+      "avatarUrl": "/avatars/0a0f2ea299478c8e32450ff62220811469cc29a7bfa3fef725537dad6b827c8c.png"
     },
     {
       "id": 26,

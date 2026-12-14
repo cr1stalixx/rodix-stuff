@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T01:53:02.835Z",
+  "updated": "2026-12-14T16:29:20.499Z",
   "users": [
     {
       "id": 1,
@@ -49,9 +49,9 @@
     {
       "id": 312,
       "name": "crypto",
-      "limiteds": 29,
+      "limiteds": 28,
       "copies": 39,
-      "rap": 16932,
+      "rap": 16864,
       "value": 0,
       "avatarUrl": "/avatars/2cf695a295885d6cecaa78f6e082205fd3a6aa66a866c3e77004ddc5d04fbb73.png"
     },
@@ -398,6 +398,15 @@
       "avatarUrl": "/avatars/13e1a4e9b7f8cc5efd98f209afedf65837e9532f836025942230d50b8238c58a.png"
     },
     {
+      "id": 41,
+      "name": "cat",
+      "limiteds": 4,
+      "copies": 4,
+      "rap": 1612,
+      "value": 0,
+      "avatarUrl": "/avatars/77be08ad392b7b48a2f253d59f1f1cbf12abf11be72d82ce0f3649ad5c7fc6bc.png"
+    },
+    {
       "id": 30,
       "name": "mvp",
       "limiteds": 8,
@@ -414,15 +423,6 @@
       "rap": 1560,
       "value": 0,
       "avatarUrl": "/avatars/5d58eb8a6b36bcb5e10c8cebf7c48321747a31ebf7805b1c8c1598f1baea64fb.png"
-    },
-    {
-      "id": 41,
-      "name": "cat",
-      "limiteds": 4,
-      "copies": 4,
-      "rap": 1544,
-      "value": 0,
-      "avatarUrl": "/avatars/77be08ad392b7b48a2f253d59f1f1cbf12abf11be72d82ce0f3649ad5c7fc6bc.png"
     },
     {
       "id": 360,

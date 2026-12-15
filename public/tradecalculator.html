@@ -405,6 +405,27 @@
     link.target = "_top";
     link.textContent = "Trade Calculator";
     tradingMenu.appendChild(link);
+    const tradingToggle = byId("navbarTradingDropdown");
+    if (tradingToggle) {
+      tradingToggle.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        const open = tradingMenu.classList.toggle("show");
+        tradingToggle.setAttribute("aria-expanded", String(open));
+      });
+      document.addEventListener("click", event => {
+        if (!tradingToggle.contains(event.target) && !tradingMenu.contains(event.target)) {
+          tradingMenu.classList.remove("show");
+          tradingToggle.setAttribute("aria-expanded", "false");
+        }
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+          tradingMenu.classList.remove("show");
+          tradingToggle.setAttribute("aria-expanded", "false");
+        }
+      });
+    }
   }
 
   updateAllSlots();

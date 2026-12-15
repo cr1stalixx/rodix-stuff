@@ -1,4 +1,7 @@
-/* Rodix shared search: navbar "Search" button + search menu, used by the leaderboard, profile and catalog pages.
+/* IMPORTANT NAVBAR RULE: Every site page must include the complete shared navbar in its initial HTML,
+   including Search and all dropdown buttons/icons. Do not rely on this script to inject visible navbar controls
+   after load; this script should only attach behavior and provide fallback support.
+   Rodix shared search: navbar "Search" button + search menu, used by the leaderboard, profile and catalog pages.
    Generated markup/styles below come from the Rolimon's reference page. */
 (function () {
   "use strict";

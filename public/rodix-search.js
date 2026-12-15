@@ -232,44 +232,54 @@
     itemEmpty.classList.toggle("sf-hidden", shown > 0);
   }
 
-  function loadRodixLimiteds() {
+  async function loadRodixLimiteds() {
     itemLoading.classList.remove("sf-hidden");
-    var collected = [];
-    var seen = Object.create(null);
-    var cursor = 0;
-    function loadPage() {
-      var url = cursor === 0 ? RODIX_CATALOG_API : RODIX_CATALOG_API + "&cursor=" + encodeURIComponent(cursor);
-      return fetch(url, { cache: "no-store" }).then(function (response) {
-        if (!response.ok) throw new Error("Rodix catalog request failed (" + response.status + ")");
-        return response.json();
-      }).then(function (payload) {
-        if (!payload || !Array.isArray(payload.items)) throw new Error("Unexpected Rodix catalog response.");
-        var pageItems = payload.items;
-        var addedThisPage = 0;
-        pageItems.forEach(function (item) {
+
+    try {
+      const collectedItems = [];
+      const seenIds = new Set();
+      let cursor = 0;
+
+      while (true) {
+        const pageUrl = cursor === 0
+          ? RODIX_CATALOG_API
+          : RODIX_CATALOG_API + "&cursor=" + encodeURIComponent(cursor);
+        const response = await fetch(pageUrl, { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error("Catalog request failed at cursor " + cursor + " (" + response.status + ")");
+        }
+
+        const payload = await response.json();
+        if (!payload || !Array.isArray(payload.items)) {
+          throw new Error("Unexpected catalog response: expected an items array.");
+        }
+
+        const pageItems = payload.items;
+        let addedThisPage = 0;
+        pageItems.forEach((item) => {
           if (!item) return;
-          var key = item.id != null ? String(item.id) : String(item.name || "");
-          if (seen[key]) return;
-          seen[key] = true;
-          collected.push(item);
+          const key = item.id != null ? String(item.id) : String(item.name ?? "");
+          if (seenIds.has(key)) return;
+          seenIds.add(key);
+          collectedItems.push(item);
           addedThisPage++;
         });
-        if (pageItems.length < CATALOG_PAGE_SIZE || addedThisPage === 0) return;
+
+        if (pageItems.length < CATALOG_PAGE_SIZE || addedThisPage === 0) break;
         cursor += pageItems.length;
-        return loadPage();
-      });
-    }
-    loadPage().then(function () {
-      rodixItems = collected
-        .filter(function (item) { return item && item.isLimited === true; })
-        .sort(function (a, b) { return Number(b.rap || 0) - Number(a.rap || 0); });
+      }
+
+      rodixItems = collectedItems
+        .filter((item) => item && item.isLimited === true)
+        .sort((a, b) => Number(b.rap ?? 0) - Number(a.rap ?? 0));
+
       itemLoading.classList.add("sf-hidden");
       renderRodixLimiteds();
-    }).catch(function (error) {
+    } catch (error) {
       console.error("Failed to load Rodix limiteds in search:", error);
       itemLoading.textContent = "Unable to load Rodix limiteds. Try again later.";
       itemEmpty.classList.add("sf-hidden");
-    });
+    }
   }
 
   itemInput.addEventListener("input", renderRodixLimiteds);

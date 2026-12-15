@@ -59,8 +59,13 @@
 
   function setVisible(element, visible) {
     if (!element) return;
+    element.hidden = !visible;
     element.classList.toggle("d-none", !visible);
     element.classList.toggle("sf-hidden", !visible);
+    if (visible) {
+      element.removeAttribute("data-sf-broken");
+      element.classList.remove("d-none", "sf-hidden");
+    }
   }
 
   function updateSlot(side, index) {
@@ -92,8 +97,12 @@
       image.src = TARGET_IMAGE;
       image.alt = "";
       image.removeAttribute("title");
-      setVisible(image, !(state.selectedSlot === absoluteIndex && state.inputMode === "CLICK_MODE_ITEM_PICK"));
-      setVisible(select, state.selectedSlot === absoluteIndex && state.inputMode === "CLICK_MODE_ITEM_PICK");
+      const isSelected = state.selectedSlot === absoluteIndex && state.inputMode === "CLICK_MODE_ITEM_PICK";
+      setVisible(image, !isSelected);
+      if (select) {
+        select.setAttribute("src", SELECT_IMAGE);
+        setVisible(select, isSelected);
+      }
       setVisible(remove, false);
       delete slot.dataset.itemId;
     }

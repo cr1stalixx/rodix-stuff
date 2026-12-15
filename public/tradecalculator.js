@@ -89,15 +89,13 @@
         "RAP: " + fmt(item.rap) + " · Quantity: " + fmt(item.totalQuantity) + " · Resales: " + fmt(item.resaleCount));
       info.appendChild(stats);
       var actions = el("div", "rodimons-trade-item-actions");
-      ["offer", "request"].forEach(function (side) {
-        var button = el("button", "btn btn-sm " + (side === "offer" ? "btn-flat-light-blue-sm" : "btn-flat-dark-gray-sm"),
-          side === "offer" ? "Add to Offer" : "Add to Request");
-        button.type = "button";
-        button.disabled = alreadyAdded.has(String(item.id)) ||
-          (side === "offer" ? offer.length >= MAX_PER_SIDE : request.length >= MAX_PER_SIDE);
-        button.addEventListener("click", function () { addItem(item, side); });
-        actions.appendChild(button);
-      });
+      var target = activeSide === "offer" ? offer : request;
+      var button = el("button", "btn btn-sm " + (activeSide === "offer" ? "btn-flat-light-blue-sm" : "btn-flat-dark-gray-sm"),
+        activeSide === "offer" ? "Add to Offer" : "Add to Request");
+      button.type = "button";
+      button.disabled = alreadyAdded.has(String(item.id)) || target.length >= MAX_PER_SIDE;
+      button.addEventListener("click", function () { addItem(item, activeSide); });
+      actions.appendChild(button);
       card.append(image, info, actions);
       results.appendChild(card);
     });
@@ -227,13 +225,16 @@
     offerButton.classList.add("active");
     requestButton.classList.remove("active");
     setStatus("Selected side: Offer. Use the item buttons below to add limiteds.");
+    renderResults();
   });
   requestButton.addEventListener("click", function () {
     activeSide = "request";
     requestButton.classList.add("active");
     offerButton.classList.remove("active");
     setStatus("Selected side: Request. Use the item buttons below to add limiteds.");
+    renderResults();
   });
+  offerButton.classList.add("active");
   switcher.append(offerButton, requestButton);
   if (toolbar) {
     var firstRow = toolbar.querySelector("#inventory-controls-container");

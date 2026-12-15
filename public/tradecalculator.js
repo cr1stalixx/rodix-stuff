@@ -99,7 +99,7 @@
       var button = el("button", "btn btn-sm " + (activeSide === "offer" ? "btn-flat-light-blue-sm" : "btn-flat-dark-gray-sm"),
         activeSide === "offer" ? "Add to Offer" : "Add to Request");
       button.type = "button";
-      button.disabled = alreadyAdded.has(String(item.id)) || target.length >= MAX_PER_SIDE;
+      button.disabled = alreadyAdded.has(String(item.id)) || target.filter(Boolean).length >= MAX_PER_SIDE;
       button.addEventListener("click", function (event) { event.stopPropagation(); addItem(item, activeSide); });
       card.addEventListener("click", function (event) {
         if (event.target.closest("a, button")) return;

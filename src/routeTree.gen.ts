@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CatalogRouteImport } from './routes/catalog'
 import { Route as PlayerIdRouteImport } from './routes/player.$id'
 import { Route as ApiRodixSplatRouteImport } from './routes/api/rodix/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CatalogRoute = CatalogRouteImport.update({
+  id: '/catalog',
+  path: '/catalog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlayerIdRoute = PlayerIdRouteImport.update({
@@ -31,30 +37,34 @@ const ApiRodixSplatRoute = ApiRodixSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/catalog': typeof CatalogRoute
   '/player/$id': typeof PlayerIdRoute
   '/api/rodix/$': typeof ApiRodixSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/catalog': typeof CatalogRoute
   '/player/$id': typeof PlayerIdRoute
   '/api/rodix/$': typeof ApiRodixSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/catalog': typeof CatalogRoute
   '/player/$id': typeof PlayerIdRoute
   '/api/rodix/$': typeof ApiRodixSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/player/$id' | '/api/rodix/$'
+  fullPaths: '/' | '/catalog' | '/player/$id' | '/api/rodix/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/player/$id' | '/api/rodix/$'
-  id: '__root__' | '/' | '/player/$id' | '/api/rodix/$'
+  to: '/' | '/catalog' | '/player/$id' | '/api/rodix/$'
+  id: '__root__' | '/' | '/catalog' | '/player/$id' | '/api/rodix/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CatalogRoute: typeof CatalogRoute
   PlayerIdRoute: typeof PlayerIdRoute
   ApiRodixSplatRoute: typeof ApiRodixSplatRoute
 }
@@ -66,6 +76,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/catalog': {
+      id: '/catalog'
+      path: '/catalog'
+      fullPath: '/catalog'
+      preLoaderRoute: typeof CatalogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player/$id': {
@@ -87,6 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CatalogRoute: CatalogRoute,
   PlayerIdRoute: PlayerIdRoute,
   ApiRodixSplatRoute: ApiRodixSplatRoute,
 }

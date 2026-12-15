@@ -81,14 +81,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Rodix RAP Leaderboard" },
-      { name: "description", content: "Public RAP leaderboard for rodix.lol" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Rodix RAP Leaderboard" },
-      { property: "og:description", content: "Public RAP leaderboard for rodix.lol" },
+      { title: "Rodimon's - Rodix Trading Website" },
+      { name: "description", content: "Rodix Trading Website with item values, players, trade calculator, limiteds catalog, leaderboard and much more!" },
+      { name: "author", content: "Crystal" },
+      { property: "og:title", content: "Rodimon's - Rodix Trading Website" },
+      { property: "og:description", content: "Rodix Trading Website with item values, players, trade calculator, limiteds catalog, leaderboard and much more!" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:site", content: "@cr1stalixx" },
     ],
     links: [
       {

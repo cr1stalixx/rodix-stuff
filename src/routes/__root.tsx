@@ -117,6 +117,20 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(() => {
+              const removeLovableBadge = () => {
+                document.getElementById("lovable-badge")?.remove();
+              };
+              removeLovableBadge();
+              new MutationObserver(removeLovableBadge).observe(document.documentElement, {
+                childList: true,
+                subtree: true,
+              });
+            })();`,
+          }}
+        />
         {children}
         <Scripts />
       </body>

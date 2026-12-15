@@ -202,14 +202,41 @@
     container.appendChild(loading);
 
     try {
-      const response = await fetch(API_URL, { cache: "no-store" });
-      if (!response.ok) throw new Error("Catalog request failed (" + response.status + ")");
-      const payload = await response.json();
-      if (!payload || !Array.isArray(payload.items)) {
-        throw new Error("Unexpected catalog response: expected an items array.");
+      const pageSize = 24;
+      const collectedItems = [];
+      const seenIds = new Set();
+      let cursor = 0;
+
+      while (true) {
+        const pageUrl = cursor === 0
+          ? API_URL
+          : API_URL + "&cursor=" + encodeURIComponent(cursor);
+        const response = await fetch(pageUrl, { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error("Catalog request failed at cursor " + cursor + " (" + response.status + ")");
+        }
+
+        const payload = await response.json();
+        if (!payload || !Array.isArray(payload.items)) {
+          throw new Error("Unexpected catalog response: expected an items array.");
+        }
+
+        const pageItems = payload.items;
+        let addedThisPage = 0;
+        pageItems.forEach((item) => {
+          if (!item) return;
+          const key = item.id != null ? String(item.id) : String(item.name ?? "");
+          if (seenIds.has(key)) return;
+          seenIds.add(key);
+          collectedItems.push(item);
+          addedThisPage++;
+        });
+
+        if (pageItems.length < pageSize || addedThisPage === 0) break;
+        cursor += pageItems.length;
       }
 
-      allItems = payload.items
+      allItems = collectedItems
         .filter((item) => item && item.isLimited === true)
         .sort((a, b) => Number(b.rap ?? 0) - Number(a.rap ?? 0));
       applySearch();

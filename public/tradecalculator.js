@@ -84,7 +84,12 @@
       image.src = itemImage(item);
       image.onerror = function () { this.style.visibility = "hidden"; };
       var info = el("div", "rodimons-trade-item-info");
-      info.appendChild(el("div", "rodimons-trade-item-name", item.name || ("Item " + item.id)));
+      var itemName = el("a", "rodimons-trade-item-name", item.name || ("Item " + item.id));
+      itemName.href = "/item/" + encodeURIComponent(item.id);
+      itemName.target = "_top";
+      itemName.style.color = "inherit";
+      itemName.style.textDecoration = "none";
+      info.appendChild(itemName);
       var stats = el("div", "rodimons-trade-item-stats",
         "RAP: " + fmt(item.rap) + " · Quantity: " + fmt(item.totalQuantity) + " · Resales: " + fmt(item.resaleCount));
       info.appendChild(stats);

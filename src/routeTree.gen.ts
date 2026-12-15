@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CatalogRouteImport } from './routes/catalog'
+import { Route as TradecalculatorRouteImport } from './routes/tradecalculator'
 import { Route as PlayerIdRouteImport } from './routes/player.$id'
 import { Route as ApiRodixSplatRouteImport } from './routes/api/rodix/$'
 
@@ -22,6 +23,11 @@ const IndexRoute = IndexRouteImport.update({
 const CatalogRoute = CatalogRouteImport.update({
   id: '/catalog',
   path: '/catalog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TradecalculatorRoute = TradecalculatorRouteImport.update({
+  id: '/tradecalculator',
+  path: '/tradecalculator',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlayerIdRoute = PlayerIdRouteImport.update({
@@ -38,6 +44,9 @@ const ApiRodixSplatRoute = ApiRodixSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/catalog': typeof CatalogRoute
+  '/tradecalculator': typeof TradecalculatorRoute
+  '/tradecalculator': typeof TradecalculatorRoute
+  '/tradecalculator': typeof TradecalculatorRoute
   '/player/$id': typeof PlayerIdRoute
   '/api/rodix/$': typeof ApiRodixSplatRoute
 }
@@ -56,7 +65,461 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/catalog' | '/player/$id' | '/api/rodix/$'
+  fullPaths: '/' | '/catalog' | '/tradecalculator' | '/player/$id' | '/api/rodix/  fileRoutesByTo: FileRoutesByTo
+  to: '/' | '/catalog' | '/tradecalculator' | '/player/$id' | '/api/rodix/  id: '__root__' | '/' | '/catalog' | '/tradecalculator' | '/player/$id' | '/api/rodix/  fileRoutesById: FileRoutesById
+}
+export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
+  CatalogRoute: typeof CatalogRoute
+  TradecalculatorRoute: typeof TradecalculatorRoute
+  PlayerIdRoute: typeof PlayerIdRoute
+  ApiRodixSplatRoute: typeof ApiRodixSplatRoute
+}
+
+declare module '@tanstack/react-router' {
+  interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/catalog': {
+      id: '/catalog'
+      path: '/catalog'
+      fullPath: '/catalog'
+      preLoaderRoute: typeof CatalogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tradecalculator': {
+      id: '/tradecalculator'
+      path: '/tradecalculator'
+      fullPath: '/tradecalculator'
+      preLoaderRoute: typeof TradecalculatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player/$id': {
+      id: '/player/$id'
+      path: '/player/$id'
+      fullPath: '/player/$id'
+      preLoaderRoute: typeof PlayerIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/rodix/$': {
+      id: '/api/rodix/$'
+      path: '/api/rodix/$'
+      fullPath: '/api/rodix/$'
+      preLoaderRoute: typeof ApiRodixSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+  }
+}
+
+const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
+  CatalogRoute: CatalogRoute,
+  TradecalculatorRoute: TradecalculatorRoute,
+  PlayerIdRoute: PlayerIdRoute,
+  ApiRodixSplatRoute: ApiRodixSplatRoute,
+}
+export const routeTree = rootRouteImport
+  ._addFileChildren(rootRouteChildren)
+  ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
+
+  fileRoutesByTo: FileRoutesByTo
+  to: '/' | '/catalog' | '/player/$id' | '/api/rodix/$'
+  id: '__root__' | '/' | '/catalog' | '/player/$id' | '/api/rodix/$'
+  fileRoutesById: FileRoutesById
+}
+export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
+  CatalogRoute: typeof CatalogRoute
+  PlayerIdRoute: typeof PlayerIdRoute
+  ApiRodixSplatRoute: typeof ApiRodixSplatRoute
+}
+
+declare module '@tanstack/react-router' {
+  interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/catalog': {
+      id: '/catalog'
+      path: '/catalog'
+      fullPath: '/catalog'
+      preLoaderRoute: typeof CatalogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player/$id': {
+      id: '/player/$id'
+      path: '/player/$id'
+      fullPath: '/player/$id'
+      preLoaderRoute: typeof PlayerIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/rodix/$': {
+      id: '/api/rodix/$'
+      path: '/api/rodix/$'
+      fullPath: '/api/rodix/$'
+      preLoaderRoute: typeof ApiRodixSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+  }
+}
+
+const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
+  CatalogRoute: CatalogRoute,
+  PlayerIdRoute: PlayerIdRoute,
+  ApiRodixSplatRoute: ApiRodixSplatRoute,
+}
+export const routeTree = rootRouteImport
+  ._addFileChildren(rootRouteChildren)
+  ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
+
+  id: '__root__' | '/' | '/catalog' | '/player/$id' | '/api/rodix/$'
+  fileRoutesById: FileRoutesById
+}
+export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
+  CatalogRoute: typeof CatalogRoute
+  PlayerIdRoute: typeof PlayerIdRoute
+  ApiRodixSplatRoute: typeof ApiRodixSplatRoute
+}
+
+declare module '@tanstack/react-router' {
+  interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/catalog': {
+      id: '/catalog'
+      path: '/catalog'
+      fullPath: '/catalog'
+      preLoaderRoute: typeof CatalogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player/$id': {
+      id: '/player/$id'
+      path: '/player/$id'
+      fullPath: '/player/$id'
+      preLoaderRoute: typeof PlayerIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/rodix/$': {
+      id: '/api/rodix/$'
+      path: '/api/rodix/$'
+      fullPath: '/api/rodix/$'
+      preLoaderRoute: typeof ApiRodixSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+  }
+}
+
+const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
+  CatalogRoute: CatalogRoute,
+  PlayerIdRoute: PlayerIdRoute,
+  ApiRodixSplatRoute: ApiRodixSplatRoute,
+}
+export const routeTree = rootRouteImport
+  ._addFileChildren(rootRouteChildren)
+  ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
+
+  fileRoutesByTo: FileRoutesByTo
+  to: '/' | '/catalog' | '/player/$id' | '/api/rodix/$'
+  id: '__root__' | '/' | '/catalog' | '/player/$id' | '/api/rodix/$'
+  fileRoutesById: FileRoutesById
+}
+export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
+  CatalogRoute: typeof CatalogRoute
+  PlayerIdRoute: typeof PlayerIdRoute
+  ApiRodixSplatRoute: typeof ApiRodixSplatRoute
+}
+
+declare module '@tanstack/react-router' {
+  interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/catalog': {
+      id: '/catalog'
+      path: '/catalog'
+      fullPath: '/catalog'
+      preLoaderRoute: typeof CatalogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player/$id': {
+      id: '/player/$id'
+      path: '/player/$id'
+      fullPath: '/player/$id'
+      preLoaderRoute: typeof PlayerIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/rodix/$': {
+      id: '/api/rodix/$'
+      path: '/api/rodix/$'
+      fullPath: '/api/rodix/$'
+      preLoaderRoute: typeof ApiRodixSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+  }
+}
+
+const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
+  CatalogRoute: CatalogRoute,
+  PlayerIdRoute: PlayerIdRoute,
+  ApiRodixSplatRoute: ApiRodixSplatRoute,
+}
+export const routeTree = rootRouteImport
+  ._addFileChildren(rootRouteChildren)
+  ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
+
+  fileRoutesById: FileRoutesById
+}
+export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
+  CatalogRoute: typeof CatalogRoute
+  PlayerIdRoute: typeof PlayerIdRoute
+  ApiRodixSplatRoute: typeof ApiRodixSplatRoute
+}
+
+declare module '@tanstack/react-router' {
+  interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/catalog': {
+      id: '/catalog'
+      path: '/catalog'
+      fullPath: '/catalog'
+      preLoaderRoute: typeof CatalogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player/$id': {
+      id: '/player/$id'
+      path: '/player/$id'
+      fullPath: '/player/$id'
+      preLoaderRoute: typeof PlayerIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/rodix/$': {
+      id: '/api/rodix/$'
+      path: '/api/rodix/$'
+      fullPath: '/api/rodix/$'
+      preLoaderRoute: typeof ApiRodixSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+  }
+}
+
+const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
+  CatalogRoute: CatalogRoute,
+  PlayerIdRoute: PlayerIdRoute,
+  ApiRodixSplatRoute: ApiRodixSplatRoute,
+}
+export const routeTree = rootRouteImport
+  ._addFileChildren(rootRouteChildren)
+  ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
+
+  fileRoutesByTo: FileRoutesByTo
+  to: '/' | '/catalog' | '/player/$id' | '/api/rodix/$'
+  id: '__root__' | '/' | '/catalog' | '/player/$id' | '/api/rodix/$'
+  fileRoutesById: FileRoutesById
+}
+export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
+  CatalogRoute: typeof CatalogRoute
+  PlayerIdRoute: typeof PlayerIdRoute
+  ApiRodixSplatRoute: typeof ApiRodixSplatRoute
+}
+
+declare module '@tanstack/react-router' {
+  interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/catalog': {
+      id: '/catalog'
+      path: '/catalog'
+      fullPath: '/catalog'
+      preLoaderRoute: typeof CatalogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player/$id': {
+      id: '/player/$id'
+      path: '/player/$id'
+      fullPath: '/player/$id'
+      preLoaderRoute: typeof PlayerIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/rodix/$': {
+      id: '/api/rodix/$'
+      path: '/api/rodix/$'
+      fullPath: '/api/rodix/$'
+      preLoaderRoute: typeof ApiRodixSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+  }
+}
+
+const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
+  CatalogRoute: CatalogRoute,
+  PlayerIdRoute: PlayerIdRoute,
+  ApiRodixSplatRoute: ApiRodixSplatRoute,
+}
+export const routeTree = rootRouteImport
+  ._addFileChildren(rootRouteChildren)
+  ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
+
+  id: '__root__' | '/' | '/catalog' | '/player/$id' | '/api/rodix/$'
+  fileRoutesById: FileRoutesById
+}
+export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
+  CatalogRoute: typeof CatalogRoute
+  PlayerIdRoute: typeof PlayerIdRoute
+  ApiRodixSplatRoute: typeof ApiRodixSplatRoute
+}
+
+declare module '@tanstack/react-router' {
+  interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/catalog': {
+      id: '/catalog'
+      path: '/catalog'
+      fullPath: '/catalog'
+      preLoaderRoute: typeof CatalogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player/$id': {
+      id: '/player/$id'
+      path: '/player/$id'
+      fullPath: '/player/$id'
+      preLoaderRoute: typeof PlayerIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/rodix/$': {
+      id: '/api/rodix/$'
+      path: '/api/rodix/$'
+      fullPath: '/api/rodix/$'
+      preLoaderRoute: typeof ApiRodixSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+  }
+}
+
+const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
+  CatalogRoute: CatalogRoute,
+  PlayerIdRoute: PlayerIdRoute,
+  ApiRodixSplatRoute: ApiRodixSplatRoute,
+}
+export const routeTree = rootRouteImport
+  ._addFileChildren(rootRouteChildren)
+  ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
+
   fileRoutesByTo: FileRoutesByTo
   to: '/' | '/catalog' | '/player/$id' | '/api/rodix/$'
   id: '__root__' | '/' | '/catalog' | '/player/$id' | '/api/rodix/$'

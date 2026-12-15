@@ -10,7 +10,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CatalogRouteImport } from './routes/catalog'
-import { Route as TradecalculatorRouteImport } from './routes/tradecalculator'
 import { Route as ItemIdRouteImport } from './routes/item.$id'
 import { Route as PlayerIdRouteImport } from './routes/player.$id'
 import { Route as ApiRodixSplatRouteImport } from './routes/api/rodix/$'
@@ -23,11 +22,6 @@ const IndexRoute = IndexRouteImport.update({
 const CatalogRoute = CatalogRouteImport.update({
   id: '/catalog',
   path: '/catalog',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TradecalculatorRoute = TradecalculatorRouteImport.update({
-  id: '/tradecalculator',
-  path: '/tradecalculator',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ItemIdRoute = ItemIdRouteImport.update({
@@ -49,7 +43,6 @@ const ApiRodixSplatRoute = ApiRodixSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/catalog': typeof CatalogRoute
-  '/tradecalculator': typeof TradecalculatorRoute
   '/item/$id': typeof ItemIdRoute
   '/player/$id': typeof PlayerIdRoute
   '/api/rodix/$': typeof ApiRodixSplatRoute
@@ -104,13 +97,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CatalogRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/tradecalculator': {
-      id: '/tradecalculator'
-      path: '/tradecalculator'
-      fullPath: '/tradecalculator'
-      preLoaderRoute: typeof TradecalculatorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/item/$id': {
       id: '/item/$id'
       path: '/item/$id'
@@ -138,7 +124,6 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CatalogRoute: CatalogRoute,
-  TradecalculatorRoute: TradecalculatorRoute,
   ItemIdRoute: ItemIdRoute,
   PlayerIdRoute: PlayerIdRoute,
   ApiRodixSplatRoute: ApiRodixSplatRoute,

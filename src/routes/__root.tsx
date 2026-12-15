@@ -75,9 +75,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
+    // Content routes can override these defaults with their own page-specific metadata.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -87,8 +85,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "Rodimon's - Rodix Trading Website" },
       { property: "og:description", content: "Rodix Trading Website with item values, players, trade calculator, limiteds catalog, leaderboard and much more!" },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "https://rodix-stuff.lovable.app/images/d6aa6acb-6a85-4713-ae7b-d8bb07426e1d.webp" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@cr1stalixx" },
+      { name: "twitter:image", content: "https://rodix-stuff.lovable.app/images/d6aa6acb-6a85-4713-ae7b-d8bb07426e1d.webp" },
     ],
     links: [
       {

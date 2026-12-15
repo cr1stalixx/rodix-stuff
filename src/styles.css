@@ -191,6 +191,16 @@
   --nav: #101720;
 }
 html { scroll-behavior: smooth; }
+
+/* Hide the Lovable editor badge even if its injector recreates it. */
+#lovable-badge,
+aside#lovable-badge,
+#lovable-badge-cta,
+#lovable-badge-close {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
 body { background: #0c1118 !important; color: #cbd2da !important; }
 body::before {
   height: 900px !important;

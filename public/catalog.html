@@ -31,7 +31,7 @@
   const resalePriceCache = new Map();
 
   const getResalePrice = (itemId) => {
-    if (itemId == null || !/^\\d+$/.test(String(itemId))) return Promise.resolve(null);
+    if (itemId == null || !/^\d+$/.test(String(itemId))) return Promise.resolve(null);
     const key = String(itemId);
     if (!resalePriceCache.has(key)) {
       resalePriceCache.set(key, fetch("/api/rodix/api/catalog/items/" + encodeURIComponent(key) + "/resales", { cache: "no-store" })

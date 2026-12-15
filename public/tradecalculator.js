@@ -99,7 +99,12 @@
         activeSide === "offer" ? "Add to Offer" : "Add to Request");
       button.type = "button";
       button.disabled = alreadyAdded.has(String(item.id)) || target.length >= MAX_PER_SIDE;
-      button.addEventListener("click", function () { addItem(item, activeSide); });
+      button.addEventListener("click", function (event) { event.stopPropagation(); addItem(item, activeSide); });
+      card.addEventListener("click", function (event) {
+        if (event.target.closest("a, button")) return;
+        addItem(item, activeSide);
+      });
+      card.style.cursor = "pointer";
       actions.appendChild(button);
       card.append(image, info, actions);
       results.appendChild(card);
@@ -204,6 +209,20 @@
   ].join("\n");
   document.head.appendChild(style);
 
+  // Match the compact site navbar shown in the reference: Trading, Catalog, Players only.
+  var navbarItems = document.querySelector("#navbarSupportedContent .main-navbar-ul");
+  if (navbarItems) {
+    Array.from(navbarItems.children).forEach(function (entry) {
+      var keep = entry.querySelector("#navbarTradingDropdown, #navbarCatalogDropdown, #navbarPlayersDropdown");
+      if (!keep) entry.remove();
+    });
+    navbarItems.style.width = "100%";
+    navbarItems.style.justifyContent = "center";
+    navbarItems.style.alignItems = "center";
+    navbarItems.style.gap = "18px";
+    navbarItems.style.flexWrap = "nowrap";
+  }
+
   document.querySelectorAll(".mix_item").forEach(function (node) { node.remove(); });
   [topPagination, bottomPagination].forEach(function (node) { if (node) node.style.display = "none"; });
   var sourceSelect = document.getElementById("inventory-source-select");
@@ -242,6 +261,14 @@
     heading.insertAdjacentElement("afterend", subheading);
     subheading.insertAdjacentElement("afterend", status);
     status.insertAdjacentElement("afterend", switcher);
+  } else {
+    var searchWrap = search.closest(".col-12");
+    if (searchWrap && searchWrap.parentNode) {
+      searchWrap.parentNode.insertBefore(heading, searchWrap);
+      heading.insertAdjacentElement("afterend", subheading);
+      subheading.insertAdjacentElement("afterend", status);
+      status.insertAdjacentElement("afterend", switcher);
+    }
   }
   // Also allow choosing a default side; both per-card add buttons remain available.
   var searchClear = document.getElementById("trade_calculator_page_search_textbox_clear");

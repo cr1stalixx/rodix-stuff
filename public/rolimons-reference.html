@@ -1,15 +1,20 @@
-<!DOCTYPE html> <html lang=en style><style id="rodix-preload-hide">#page_content_body .d-flex.justify-content-between.flex-wrap.px-3.mt-3{visibility:hidden}#pagination_control_top,#pagination_control_bottom{visibility:hidden}</style><style id="rodix-player-only-nav">
+<!DOCTYPE html> <html lang=en style><style id="rodix-preload-hide">#page_content_body .d-flex.justify-content-between.flex-wrap.px-3.mt-3{visibility:hidden}#pagination_control_top,#pagination_control_bottom{visibility:hidden}</style><style id="rodix-catalog-live-nav">
 .main-navbar-ul{justify-content:center!important}
 .main-navbar-ul>.navbar_menu_item_outer{display:none!important}
-.main-navbar-ul>.navbar_menu_item_outer.rodix-nav-players{display:block!important;position:relative}
-.main-navbar-ul>.navbar_menu_item_outer.rodix-nav-players>.dropdown-menu{display:none!important;position:absolute;top:100%;left:0;min-width:170px;margin:0;padding:4px 0;background:#35393e;border:0;border-radius:0;box-shadow:0 4px 10px rgba(0,0,0,.3);z-index:2100}
-.main-navbar-ul>.navbar_menu_item_outer.rodix-nav-players:hover>.dropdown-menu,.main-navbar-ul>.navbar_menu_item_outer.rodix-nav-players:focus-within>.dropdown-menu{display:block!important}
-.rodix-player-menu a,.rodix-player-menu button{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:7px 12px;border:0;border-radius:0;background:transparent;color:#c5c9cc;text-align:left;text-decoration:none;font:inherit;white-space:nowrap;cursor:pointer}
-.rodix-player-menu-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 1.85em;width:1.85em;height:1.85em;color:#fff}
-.rodix-player-menu-icon svg{display:block;width:100%;height:100%;fill:currentColor}
-.rodix-player-menu-title{display:inline-block;color:inherit};font-size:12px
-.rodix-player-menu a:hover,.rodix-player-menu button:hover,.rodix-player-menu a:focus,.rodix-player-menu button:focus{background:#4b5259;color:#fff;outline:0}
-.rodix-player-menu,.rodix-player-menu *{animation:none!important;transition:none!important}
+.main-navbar-ul>.navbar_menu_item_outer.rodix-nav-players,
+.main-navbar-ul>.navbar_menu_item_outer.rodix-nav-catalog{display:block!important;position:relative}
+.main-navbar-ul>.navbar_menu_item_outer.rodix-nav-players>.dropdown-menu,
+.main-navbar-ul>.navbar_menu_item_outer.rodix-nav-catalog>.dropdown-menu{display:none!important;position:absolute;top:100%;left:0;width:160px;min-width:160px;margin:0;padding:4px 0;background:#35393e;border:0;border-radius:0;box-shadow:0 4px 10px rgba(0,0,0,.3);z-index:2100}
+.main-navbar-ul>.navbar_menu_item_outer.rodix-nav-players:hover>.dropdown-menu,
+.main-navbar-ul>.navbar_menu_item_outer.rodix-nav-players:focus-within>.dropdown-menu,
+.main-navbar-ul>.navbar_menu_item_outer.rodix-nav-catalog:hover>.dropdown-menu,
+.main-navbar-ul>.navbar_menu_item_outer.rodix-nav-catalog:focus-within>.dropdown-menu{display:block!important}
+.rodix-player-menu a,.rodix-player-menu button,.rodix-catalog-menu a{display:flex;align-items:center;gap:8px;width:160px;height:41.75px;min-height:41.75px;padding:7px 8px;border:0;border-radius:0;background:transparent;color:#aaa;text-align:left;text-decoration:none;font-size:12px;font-weight:400;line-height:18px;white-space:nowrap;cursor:pointer}
+.rodix-player-menu-icon,.rodix-catalog-menu-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 1.85em;width:1.85em;height:1.85em;color:#fff}
+.rodix-player-menu-icon svg,.rodix-catalog-menu-icon svg{display:block;width:100%;height:100%;fill:currentColor}
+.rodix-player-menu-title,.rodix-catalog-menu-title{display:inline-block;color:inherit;font-size:12px;font-weight:400;line-height:18px}
+.rodix-player-menu a:hover,.rodix-player-menu button:hover,.rodix-player-menu a:focus,.rodix-player-menu button:focus,.rodix-catalog-menu a:hover,.rodix-catalog-menu a:focus{background:#4b5259;color:#fff;outline:0}
+.rodix-player-menu,.rodix-player-menu *,.rodix-catalog-menu,.rodix-catalog-menu *{animation:none!important;transition:none!important}
 </style><!--
  Page saved with SingleFile 
  url: https://www.rolimons.com/leaderboard 
@@ -93,6 +98,16 @@
     if (playersMenu) {
       playersMenu.classList.add("rodix-player-menu");
       playersMenu.innerHTML = '<a href="/" target="_top"><span class="rodix-player-menu-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2v9c0 1 1 2 2 2h2.2c.4 2 1.7 3.7 4.8 4v2.1c-2.2.2-3 1.3-3 2.6v.3h8v-.3c0-1.3-.8-2.4-3-2.6V17c3.1-.3 4.4-2 4.8-4H20c1 0 2-1 2-2V2h-4c-.9 0-2 1-2 2H8c0-1-1.1-2-2-2H2zm2 2h2v7H4V4zm14 0h2v7h-2V4zM8 6h8v5.5c0 1.933-.585 3.5-4 3.5s-4-1.567-4-3.5V6z" fill="currentColor"/></svg></span><span class="rodix-player-menu-title">Leaderboard</span></a><button type="button" id="rodix-player-search"><span class="rodix-player-menu-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><path d="M464 428 340 304a160 160 0 0 0 31-95 162 162 0 1 0-162 162 160 160 0 0 0 95-31l124 124zM209 320a110 110 0 1 1 111-111 111 111 0 0 1-111 111z" fill="currentColor"/></svg></span><span class="rodix-player-menu-title">Search</span></button>';
+    }
+  }
+  if(catalogItem){
+    catalogItem.classList.add("rodix-nav-catalog");
+    var catalogMenu=catalogItem.querySelector(".dropdown-menu");
+    var catalogLabel=catalogNav.querySelector(".navbar_menu_item_title");
+    if(catalogLabel)catalogLabel.textContent="Catalog";
+    if(catalogMenu){
+      catalogMenu.classList.add("rodix-catalog-menu");
+      catalogMenu.innerHTML='<a href="/catalog" target="_top"><span class="rodix-catalog-menu-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 62 62" xml:space="preserve" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2"><path d="M4 19.8c3.6-2.9 8.8.6 8.3 5l-2-.5s-.8-2-2.1-2.8c-.7-.5-1.6-.5-2.6.3-3 2.4.6 5.7 3.4 9.1l5.6 7.2 10 12.6 4.2 6.6L23 52 13 39.3 2.8 26.4A5 5 0 0 1 4 19.8Zm43.4 9.3-1.6-1c-3.7-1.7-8-3.4-12.6-4.9l-.8-.2A106.4 106.4 0 0 0 19.5 19l-.8-.2a5.9 5.9 0 0 0-2-.2c-.4 0-.4.2-.4.2l-.9 2.7s2 2.5 15 7c13.2 4.4 16.2 3.6 16.2 3.6l1-2.7s.2-.1-.3-.5Zm-13.8-8.7a205 205 0 0 1 10.1 3.7l3.3-9.8c1-3-9.4-6.4-9.4-6.4S27.2 4.2 26 7.2L22.8 17l10.7 3.3Zm9 25.4S37 55.2 32.5 56c0 0-1.1.5-3.8-7.7-2.6-8.2-1.4-8.5-1.4-8.5 4.2-1.9 14.3 2.6 14.3 2.6l2.8-1s5.6-9.4 10-10.3c0 0 1.2-.5 3.8 7.7s1.4 8.5 1.4 8.5c-4.2 1.9-14.2-2.5-14.2-2.5l-2.8.9Z" fill="currentColor" fill-rule="nonzero"></path></svg></span><span class="rodix-catalog-menu-title">Rodix Limiteds</span></a>';
     }
   }
   function openSearch(){searchModal.style.display="block";searchModal.classList.add("show");searchModal.setAttribute("aria-hidden","false");search.focus();}

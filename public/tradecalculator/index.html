@@ -357,11 +357,18 @@
 
   if (sourceSelect) {
     sourceSelect.replaceChildren();
-    const option = document.createElement("option");
-    option.value = "all";
-    option.textContent = "Here's what I have";
-    option.selected = true;
-    sourceSelect.appendChild(option);
+    [
+      { value: "all", label: "Here's what I have", selected: true },
+      { value: "all-items", label: "All Items" },
+      { value: "mine", label: "My Inventory" },
+      { value: "other", label: "Other Player" }
+    ].forEach(entry => {
+      const option = document.createElement("option");
+      option.value = entry.value;
+      option.textContent = entry.label;
+      option.selected = Boolean(entry.selected);
+      sourceSelect.appendChild(option);
+    });
   }
 
   // This calculator has no Rodix value data. Keep the original RAP controls

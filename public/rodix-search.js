@@ -155,26 +155,106 @@
     });
   }
 
-  /* ---------- limiteds tab: filter the listed items by name ---------- */
+  /* ---------- limiteds tab: live Rodix limited catalog ---------- */
+  var RODIX_CATALOG_API = "/api/rodix/api/catalog/search?SortType=recent&SalesType=limited&CreatorName=Rodix&IncludeNotForSale=true";
+  var CATALOG_PAGE_SIZE = 24;
   var itemInput = modal.querySelector("#global_item_search_textbox");
   var itemClear = modal.querySelector("#global_item_search_textbox_clear");
   var itemBox = modal.querySelector("[data-ref=global_item_search_mix_container]");
-  var itemCards = Array.prototype.slice.call(itemBox.querySelectorAll(".global_item_search_mix_item"));
+  var rodixItems = [];
+  var itemCards = [];
   var itemEmpty = el("div", "rodix-search-note sf-hidden", "No limiteds found.");
-  itemBox.appendChild(itemEmpty);
-  function filterItems() {
+  var itemLoading = el("div", "rodix-search-note", "Loading Rodix limiteds…");
+  itemBox.replaceChildren(itemLoading, itemEmpty);
+
+  function renderRodixLimiteds() {
     var q = itemInput.value.trim().toLowerCase();
-    var shown = 0;
-    itemCards.forEach(function (card) {
-      var name = (card.querySelector(".global_item_search_title") || card).textContent.toLowerCase();
-      var match = !q || name.indexOf(q) !== -1;
-      card.classList.toggle("sf-hidden", !match);
-      if (match) shown++;
+    itemBox.querySelectorAll(".global_item_search_mix_item").forEach(function (card) {
+      card.remove();
     });
+    var shown = 0;
+    rodixItems.forEach(function (item) {
+      var name = String(item.name || "Unknown item");
+      if (q && name.toLowerCase().indexOf(q) === -1) return;
+      var card = el("div", "shadow_md_35 shift_up_md pb-2 mb-3 global_item_search_mix_item");
+      card.style.backgroundColor = "rgb(48,54,60)";
+      var link = el("a");
+      link.href = "/catalog";
+      link.setAttribute("aria-label", name + " — open Rodix limiteds catalog");
+      var titleWrap = el("div");
+      var title = el("h6", "global_item_search_title px-2 text-light my-1 text-truncate", name);
+      title.title = name;
+      titleWrap.appendChild(title);
+      var imageWrap = el("div", "position-relative std_item_card_img_bkgnd_gradient text-center px-2");
+      var image = el("img", "global_item_search_image");
+      image.width = 100;
+      image.height = 100;
+      image.alt = name + " thumbnail";
+      image.loading = "lazy";
+      if (typeof item.image === "string" && item.image) {
+        image.src = "/api/rodix/" + item.image.replace(/^\\/+/, "");
+      }
+      image.onerror = function () { this.replaceWith(el("span", "rodix-search-avatar-empty")); };
+      imageWrap.appendChild(image);
+      var stats = el("div", "px-2 pt-1");
+      [["RAP", fmt(item.rap)], ["Quantity", fmt(item.totalQuantity)], ["Resales", fmt(item.resaleCount)]].forEach(function (pair) {
+        var row = el("div", "d-flex justify-content-between");
+        row.appendChild(el("div", "global_item_search_stat_header text-muted", pair[0]));
+        row.appendChild(el("div", "global_item_search_stat_data text-light text-truncate", pair[1]));
+        stats.appendChild(row);
+      });
+      link.appendChild(titleWrap);
+      link.appendChild(imageWrap);
+      link.appendChild(stats);
+      card.appendChild(link);
+      itemBox.insertBefore(card, itemEmpty);
+      shown++;
+    });
+    itemEmpty.textContent = q ? "No Rodix limiteds match your search." : "No Rodix limiteds found.";
     itemEmpty.classList.toggle("sf-hidden", shown > 0);
   }
-  itemInput.addEventListener("input", filterItems);
-  itemClear.addEventListener("click", function () { itemInput.value = ""; filterItems(); itemInput.focus(); });
+
+  function loadRodixLimiteds() {
+    itemLoading.classList.remove("sf-hidden");
+    var collected = [];
+    var seen = Object.create(null);
+    var cursor = 0;
+    function loadPage() {
+      var url = cursor === 0 ? RODIX_CATALOG_API : RODIX_CATALOG_API + "&cursor=" + encodeURIComponent(cursor);
+      return fetch(url, { cache: "no-store" }).then(function (response) {
+        if (!response.ok) throw new Error("Rodix catalog request failed (" + response.status + ")");
+        return response.json();
+      }).then(function (payload) {
+        if (!payload || !Array.isArray(payload.items)) throw new Error("Unexpected Rodix catalog response.");
+        var pageItems = payload.items;
+        var added = 0;
+        pageItems.forEach(function (item) {
+          if (!item || item.isLimited !== true) return;
+          var key = item.id != null ? String(item.id) : String(item.name || "");
+          if (seen[key]) return;
+          seen[key] = true;
+          collected.push(item);
+          added++;
+        });
+        if (pageItems.length < CATALOG_PAGE_SIZE || added === 0) return;
+        cursor += pageItems.length;
+        return loadPage();
+      });
+    }
+    loadPage().then(function () {
+      rodixItems = collected.sort(function (a, b) { return Number(b.rap || 0) - Number(a.rap || 0); });
+      itemLoading.classList.add("sf-hidden");
+      renderRodixLimiteds();
+    }).catch(function (error) {
+      console.error("Failed to load Rodix limiteds in search:", error);
+      itemLoading.textContent = "Unable to load Rodix limiteds. Try again later.";
+      itemEmpty.classList.add("sf-hidden");
+    });
+  }
+
+  itemInput.addEventListener("input", renderRodixLimiteds);
+  itemClear.addEventListener("click", function () { itemInput.value = ""; renderRodixLimiteds(); itemInput.focus(); });
+  loadRodixLimiteds();
 
   /* ---------- players tab: live leaderboard search ---------- */
   var playerInput = modal.querySelector("#global_player_search_textbox");

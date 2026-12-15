@@ -8,7 +8,11 @@
   var offer = [];
   var request = [];
   var activeSide = "offer";
+  var CLICK_MODE_IDLE = "CLICK_MODE_IDLE";
+  var CLICK_MODE_ITEM_PICK = "CLICK_MODE_ITEM_PICK";
+  var uiInputMode = CLICK_MODE_IDLE;
   var selectedSlot = null;
+  var lastModifiedSlot = { offer: 0, request: 0 };
   var search = document.getElementById("trade_calculator_page_search_textbox");
   var results = document.querySelector(".mix_container[data-ref='mix_container']");
   var topPagination = document.getElementById("pagination_control_top");
@@ -118,14 +122,18 @@
     var targetSide = side || activeSide;
     var target = targetSide === "offer" ? offer : request;
     var index = Number.isInteger(slotIndex) ? slotIndex : null;
-    if (selectedSlot) {
+    if (uiInputMode === CLICK_MODE_ITEM_PICK && selectedSlot) {
       targetSide = selectedSlot.side;
       target = targetSide === "offer" ? offer : request;
       index = selectedSlot.index;
     }
     if (offer.concat(request).filter(Boolean).some(function (entry) { return String(entry.id) === String(item.id); })) return;
     if (index === null) {
-      index = target.findIndex(function (entry) { return !entry; });
+      var start = lastModifiedSlot[targetSide] % MAX_PER_SIDE;
+      for (var offset = 0; offset < MAX_PER_SIDE; offset++) {
+        var candidate = (start + offset) % MAX_PER_SIDE;
+        if (!target[candidate]) { index = candidate; break; }
+      }
       if (index < 0) {
         setStatus("Each side can hold up to " + MAX_PER_SIDE + " limiteds. Select an empty slot first.");
         return;
@@ -133,7 +141,9 @@
     }
     if (index < 0 || index >= MAX_PER_SIDE) return;
     target[index] = item;
+    lastModifiedSlot[targetSide] = index;
     selectedSlot = null;
+    uiInputMode = CLICK_MODE_IDLE;
     activeSide = targetSide;
     renderSlots();
     renderTotals();
@@ -141,12 +151,18 @@
   }
   function removeItem(side, index) {
     (side === "offer" ? offer : request)[index] = null;
+    lastModifiedSlot[side] = index;
+    if (selectedSlot && selectedSlot.side === side && selectedSlot.index === index) {
+      selectedSlot = null;
+      uiInputMode = CLICK_MODE_IDLE;
+    }
     renderSlots();
     renderTotals();
     renderResults();
   }
   function selectSlot(side, index) {
     selectedSlot = { side: side, index: index };
+    uiInputMode = CLICK_MODE_ITEM_PICK;
     activeSide = side;
     renderSlots();
     renderResults();

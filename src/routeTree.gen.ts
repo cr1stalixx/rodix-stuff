@@ -10,6 +10,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CatalogRouteImport } from './routes/catalog'
+import { Route as TradecalculatorRouteImport } from './routes/tradecalculator'
 import { Route as ItemIdRouteImport } from './routes/item.$id'
 import { Route as PlayerIdRouteImport } from './routes/player.$id'
 import { Route as ApiRodixSplatRouteImport } from './routes/api/rodix/$'
@@ -22,6 +23,11 @@ const IndexRoute = IndexRouteImport.update({
 const CatalogRoute = CatalogRouteImport.update({
   id: '/catalog',
   path: '/catalog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TradecalculatorRoute = TradecalculatorRouteImport.update({
+  id: '/tradecalculator',
+  path: '/tradecalculator',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ItemIdRoute = ItemIdRouteImport.update({
@@ -43,6 +49,7 @@ const ApiRodixSplatRoute = ApiRodixSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/catalog': typeof CatalogRoute
+  '/tradecalculator': typeof TradecalculatorRoute
   '/item/$id': typeof ItemIdRoute
   '/player/$id': typeof PlayerIdRoute
   '/api/rodix/$': typeof ApiRodixSplatRoute
@@ -64,15 +71,16 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/catalog' | '/item/$id' | '/player/$id' | '/api/rodix/$'
+  fullPaths: '/' | '/catalog' | '/tradecalculator' | '/item/$id' | '/player/$id' | '/api/rodix/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/catalog' | '/item/$id' | '/player/$id' | '/api/rodix/$'
-  id: '__root__' | '/' | '/catalog' | '/item/$id' | '/player/$id' | '/api/rodix/$'
+  to: '/' | '/catalog' | '/tradecalculator' | '/item/$id' | '/player/$id' | '/api/rodix/$'
+  id: '__root__' | '/' | '/catalog' | '/tradecalculator' | '/item/$id' | '/player/$id' | '/api/rodix/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CatalogRoute: typeof CatalogRoute
+  TradecalculatorRoute: typeof TradecalculatorRoute
   ItemIdRoute: typeof ItemIdRoute
   PlayerIdRoute: typeof PlayerIdRoute
   ApiRodixSplatRoute: typeof ApiRodixSplatRoute
@@ -92,6 +100,13 @@ declare module '@tanstack/react-router' {
       path: '/catalog'
       fullPath: '/catalog'
       preLoaderRoute: typeof CatalogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tradecalculator': {
+      id: '/tradecalculator'
+      path: '/tradecalculator'
+      fullPath: '/tradecalculator'
+      preLoaderRoute: typeof TradecalculatorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/item/$id': {
@@ -121,6 +136,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CatalogRoute: CatalogRoute,
+  TradecalculatorRoute: TradecalculatorRoute,
   ItemIdRoute: ItemIdRoute,
   PlayerIdRoute: PlayerIdRoute,
   ApiRodixSplatRoute: ApiRodixSplatRoute,

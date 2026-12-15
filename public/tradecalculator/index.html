@@ -304,6 +304,11 @@
     if (!Array.isArray(items)) return;
     state.items = items.filter(item => item && item.isLimited === true && item.id != null);
     state.items.sort((a, b) => rapOf(b) - rapOf(a));
+    const status = byId("inventory-filter-status-message");
+    if (status) {
+      status.textContent = state.items.length ? state.items.length.toLocaleString("en-US") + " Rodix limited items loaded." : "No Rodix limited items are available yet. Visit the Rodix catalog to load them.";
+      setVisible(status, true);
+    }
     applySearch();
   }
 

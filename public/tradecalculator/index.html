@@ -17,8 +17,8 @@
   const CACHE_KEY = "rodix-limiteds-cache";
   const PAGE_SIZE = 24;
   const MAX_PER_SIDE = 4;
-  const SELECT_IMAGE = "https://www.rolimons.com/images/item_select.png";
-  const REMOVE_IMAGE = "https://www.rolimons.com/images/item_remove.png";
+  const SELECT_IMAGE = "/images/item_select.png";
+  const REMOVE_IMAGE = "/images/item_remove.png";
 
   const offerGrid = document.getElementById("offer_items");
   const requestGrid = document.getElementById("request_items");
@@ -70,6 +70,15 @@
     const image = byId("item_img_" + absoluteIndex);
     const select = byId("item_select_" + absoluteIndex);
     const remove = byId("item_remove_" + absoluteIndex);
+    // The SingleFile snapshot leaves placeholder inline styles and empty
+    // data: sources on these image elements. Clear those at runtime so the
+    // original slot CSS can render the real image assets.
+    [image, select, remove].forEach(node => {
+      if (!node) return;
+      node.removeAttribute("style");
+    });
+    if (select) select.src = SELECT_IMAGE;
+    if (remove) remove.src = REMOVE_IMAGE;
     if (item) {
       image.src = imageUrl(item) || "data:,";
       image.alt = item.name || "Rodix item";
@@ -82,7 +91,7 @@
       image.src = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='250' height='250'><rect fill-opacity='0'/></svg>";
       image.alt = "";
       image.removeAttribute("title");
-      setVisible(image, true);
+      setVisible(image, !(state.selectedSlot === absoluteIndex && state.inputMode === "CLICK_MODE_ITEM_PICK"));
       setVisible(select, state.selectedSlot === absoluteIndex && state.inputMode === "CLICK_MODE_ITEM_PICK");
       setVisible(remove, false);
       delete slot.dataset.itemId;
@@ -337,6 +346,7 @@
         if (!item) return;
         const absoluteIndex = side === "offer" ? index : index + 4;
         setVisible(byId("item_img_" + absoluteIndex), false);
+        setVisible(byId("item_select_" + absoluteIndex), false);
         setVisible(byId("item_remove_" + absoluteIndex), true);
       });
       slot.addEventListener("pointerleave", () => {

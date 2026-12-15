@@ -64,7 +64,7 @@
   /* ---------- styles ---------- */
   var style = document.createElement("style");
   style.id = "rodix-search-styles";
-  style.textContent = REF_CSS + "\n" + BASE_CSS + "\n.main-navbar-ul .site_navbar_menu_icon_svg:not(#navbar_player_menu_pfp){width:2.1em;height:2.1em}\n.main-navbar-ul .site_navbar_menu_icon_svg:not(#navbar_player_menu_pfp) svg{display:block;width:100%;height:100%;transform:scale(1.08);transform-origin:center}\n@media (min-width:768px){.main-navbar-ul .site_navbar_menu_icon_svg:not(#navbar_player_menu_pfp){width:2.55em;height:2.55em}}";
+  style.textContent = REF_CSS + "\n" + BASE_CSS + "";
   document.head.appendChild(style);
 
   /* ---------- modal ---------- */

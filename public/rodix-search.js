@@ -172,7 +172,7 @@
   /* ---------- limiteds tab: live Rodix limited catalog ---------- */
   var RODIX_CATALOG_API = "/api/rodix/api/catalog/search?SortType=recent&SalesType=limited&CreatorName=Rodix&IncludeNotForSale=true";
   // Keep pagination in sync with the main catalog loader.
-  var CATALOG_PAGE_SIZE = 30;
+  var CATALOG_PAGE_SIZE = 24;
   var itemInput = modal.querySelector("#global_item_search_textbox");
   var itemClear = modal.querySelector("#global_item_search_textbox_clear");
   var itemBox = modal.querySelector("[data-ref=global_item_search_mix_container]");

@@ -13,21 +13,36 @@
 <script>
 (() => {
   const API_URL = "/api/rodix/api/catalog/search?SortType=recent&SalesType=limited&CreatorName=Rodix&IncludeNotForSale=true";
+  const PAGE_SIZE = 30;
   const container = document.querySelector('.mix_container[data-ref="mix_container"]');
+  const searchInput = document.getElementById("filter-textbox-search");
+  const pagination = [
+    document.getElementById("catpg_pagination_control_top"),
+    document.getElementById("catpg_pagination_control_bottom")
+  ].filter(Boolean);
+
   if (!container) return;
 
+  let allItems = [];
+  let filteredItems = [];
+  let currentPage = 1;
+
   const number = (value) => Number(value ?? 0).toLocaleString("en-US");
+
   const addMetric = (parent, label, value) => {
     const row = document.createElement("div");
     row.className = "d-flex justify-content-between";
+
     const labelWrap = document.createElement("div");
     const small = document.createElement("small");
     small.className = "text-muted";
     small.textContent = label;
     labelWrap.appendChild(small);
+
     const valueWrap = document.createElement("div");
     valueWrap.className = "text-light text-truncate ml-2";
     valueWrap.textContent = value == null ? "—" : number(value);
+
     row.append(labelWrap, valueWrap);
     parent.appendChild(row);
   };
@@ -56,8 +71,7 @@
     image.height = 100;
     image.alt = item.name ? item.name + " thumbnail" : "Item thumbnail";
     if (typeof item.image === "string" && item.image.length) {
-      const imagePath = item.image.replace(/^\/+/, "");
-      image.src = "/api/rodix/" + imagePath;
+      image.src = "/api/rodix/" + item.image.replace(/^\/+/, "");
     }
     imageWrap.appendChild(image);
 
@@ -72,6 +86,115 @@
     card.append(nameWrap, imageWrap, metrics);
     return card;
   };
+
+  const makePageLink = (label, page, options = {}) => {
+    const li = document.createElement("li");
+    if (options.disabled) li.className = "disabled";
+    if (options.active) li.className = "active";
+
+    if (options.ellipsis) {
+      const span = document.createElement("span");
+      span.className = "ellipse";
+      span.textContent = "…";
+      li.appendChild(span);
+      return li;
+    }
+
+    const link = document.createElement("a");
+    link.href = "#page-" + page;
+    link.className = "page-link" + (options.direction ? " " + options.direction : "");
+    link.textContent = label;
+    if (options.active) {
+      link.className = "current";
+      link.removeAttribute("href");
+    }
+    li.appendChild(link);
+    return li;
+  };
+
+  const renderPagination = () => {
+    const pageCount = Math.ceil(filteredItems.length / PAGE_SIZE);
+    pagination.forEach((element) => {
+      element.replaceChildren();
+      if (pageCount <= 1) return;
+
+      const list = document.createElement("ul");
+      list.appendChild(makePageLink("‹", Math.max(1, currentPage - 1), {
+        disabled: currentPage === 1,
+        direction: "prev"
+      }));
+
+      const pages = new Set([1, pageCount]);
+      for (let page = Math.max(2, currentPage - 2); page <= Math.min(pageCount - 1, currentPage + 2); page++) {
+        pages.add(page);
+      }
+
+      let previous = 0;
+      [...pages].sort((a, b) => a - b).forEach((page) => {
+        if (previous && page - previous > 1) {
+          list.appendChild(makePageLink("…", null, { ellipsis: true }));
+        }
+        list.appendChild(makePageLink(String(page), page, { active: page === currentPage }));
+        previous = page;
+      });
+
+      list.appendChild(makePageLink("›", Math.min(pageCount, currentPage + 1), {
+        disabled: currentPage === pageCount,
+        direction: "next"
+      }));
+      element.appendChild(list);
+    });
+  };
+
+  const renderItems = () => {
+    const pageCount = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
+    currentPage = Math.min(Math.max(1, currentPage), pageCount);
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const visibleItems = filteredItems.slice(start, start + PAGE_SIZE);
+
+    container.replaceChildren();
+    if (!visibleItems.length) {
+      const empty = document.createElement("div");
+      empty.className = "text-light px-2";
+      empty.textContent = searchInput && searchInput.value.trim()
+        ? "No items match your search."
+        : "No limited items found.";
+      container.appendChild(empty);
+    } else {
+      const fragment = document.createDocumentFragment();
+      visibleItems.forEach((item) => fragment.appendChild(makeCard(item)));
+      container.appendChild(fragment);
+    }
+
+    renderPagination();
+  };
+
+  const applySearch = () => {
+    const query = searchInput ? searchInput.value.trim().toLocaleLowerCase() : "";
+    filteredItems = query
+      ? allItems.filter((item) => String(item.name ?? "").toLocaleLowerCase().includes(query))
+      : allItems.slice();
+    currentPage = 1;
+    renderItems();
+  };
+
+  pagination.forEach((element) => {
+    element.addEventListener("click", (event) => {
+      const link = event.target.closest("a.page-link");
+      if (!link || link.closest("li")?.classList.contains("disabled")) return;
+      event.preventDefault();
+      const match = link.getAttribute("href")?.match(/^#page-(\d+)$/);
+      if (!match) return;
+      currentPage = Number(match[1]);
+      renderItems();
+      const active = document.querySelector("#catpg_pagination_control_top .active");
+      if (active) active.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    });
+  });
+
+  if (searchInput) {
+    searchInput.addEventListener("input", applySearch);
+  }
 
   const loadCatalog = async () => {
     container.replaceChildren();
@@ -88,21 +211,10 @@
         throw new Error("Unexpected catalog response: expected an items array.");
       }
 
-      const items = payload.items
+      allItems = payload.items
         .filter((item) => item && item.isLimited === true)
         .sort((a, b) => Number(b.rap ?? 0) - Number(a.rap ?? 0));
-
-      container.replaceChildren();
-      if (!items.length) {
-        const empty = document.createElement("div");
-        empty.className = "text-light px-2";
-        empty.textContent = "No limited items found.";
-        container.appendChild(empty);
-        return;
-      }
-      const fragment = document.createDocumentFragment();
-      items.forEach((item) => fragment.appendChild(makeCard(item)));
-      container.appendChild(fragment);
+      applySearch();
     } catch (error) {
       console.error("Failed to load Rodix limited catalog:", error);
       container.replaceChildren();
@@ -110,6 +222,7 @@
       message.className = "text-light px-2";
       message.textContent = "Unable to load limited items. Please try again later.";
       container.appendChild(message);
+      pagination.forEach((element) => element.replaceChildren());
     }
   };
 

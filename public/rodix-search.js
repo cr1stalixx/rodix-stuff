@@ -188,7 +188,10 @@
       card.remove();
     });
     var shown = 0;
-    rodixItems.forEach(function (item) {
+    // Rolimon's search initially shows a short preview (three rows at the
+    // desktop five-column layout). Typing searches the complete loaded list.
+    var itemsToRender = q ? rodixItems : rodixItems.slice(0, 15);
+    itemsToRender.forEach(function (item) {
       var name = String(item.name || "Unknown item");
       if (q && name.toLowerCase().indexOf(q) === -1) return;
       var card = el("div", "shadow_md_35 shift_up_md pb-2 mb-3 global_item_search_mix_item");
@@ -257,7 +260,9 @@
       });
     }
     loadPage().then(function () {
-      rodixItems = collected.sort(function (a, b) { return Number(b.rap || 0) - Number(a.rap || 0); });
+      rodixItems = collected
+        .filter(function (item) { return item && item.isLimited === true; })
+        .sort(function (a, b) { return Number(b.rap || 0) - Number(a.rap || 0); });
       itemLoading.classList.add("sf-hidden");
       renderRodixLimiteds();
     }).catch(function (error) {

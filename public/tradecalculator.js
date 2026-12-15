@@ -1,0 +1,276 @@
+/* Rodimons trade calculator — powered by the limiteds already loaded by /catalog. */
+(function () {
+  "use strict";
+
+  var CACHE_KEY = "rodix-limiteds-cache";
+  var MAX_PER_SIDE = 4;
+  var items = [];
+  var offer = [];
+  var request = [];
+  var activeSide = "offer";
+  var search = document.getElementById("trade_calculator_page_search_textbox");
+  var results = document.querySelector(".mix_container[data-ref='mix_container']");
+  var topPagination = document.getElementById("pagination_control_top");
+  var bottomPagination = document.getElementById("pagination_control_bottom");
+  var offerSlots = document.getElementById("offer_items");
+  var requestSlots = document.getElementById("request_items");
+  var offerRobux = document.getElementById("offer_robux_textbox");
+  var requestRobux = document.getElementById("request_robux_textbox");
+
+  if (!search || !results || !offerSlots || !requestSlots) return;
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function fmt(value) {
+    return (Number(value) || 0).toLocaleString("en-US");
+  }
+  function itemImage(item) {
+    if (!item || typeof item.image !== "string" || !item.image) return "";
+    return "/api/rodix/" + item.image.replace(/^\/+/, "");
+  }
+  function readCache() {
+    try {
+      var cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+      if (cached && Array.isArray(cached.items)) {
+        items = cached.items.filter(function (item) {
+          return item && item.isLimited === true && item.id != null;
+        });
+        renderResults();
+        setStatus(items.length
+          ? "Loaded " + fmt(items.length) + " Rodix limiteds from the catalog."
+          : "No Rodix limiteds were found in the shared catalog yet.");
+        return true;
+      }
+    } catch (error) {
+      console.warn("Could not read the shared Rodix limiteds cache:", error);
+    }
+    items = [];
+    renderResults();
+    setStatus("Visit the Rodix catalog once to load its limiteds here.");
+    return false;
+  }
+  function setStatus(message) {
+    var status = document.getElementById("rodimons-trade-status");
+    if (status) status.textContent = message;
+  }
+  function selectedIds() {
+    return new Set(offer.concat(request).map(function (item) { return String(item.id); }));
+  }
+  function renderResults() {
+    var query = (search.value || "").trim().toLowerCase();
+    results.replaceChildren();
+    results.classList.add("rodimons-trade-results");
+    var visible = items.filter(function (item) {
+      return !query || String(item.name || "").toLowerCase().includes(query);
+    });
+    if (!items.length) {
+      results.appendChild(el("div", "rodimons-trade-empty", "Here's what I have will appear here after the Rodix catalog has loaded."));
+      return;
+    }
+    if (!visible.length) {
+      results.appendChild(el("div", "rodimons-trade-empty", "No Rodix limiteds match your search."));
+      return;
+    }
+    var alreadyAdded = selectedIds();
+    visible.slice(0, 240).forEach(function (item) {
+      var card = el("div", "rodimons-trade-item-card");
+      var image = el("img", "rodimons-trade-item-image");
+      image.alt = item.name || "Rodix limited";
+      image.loading = "lazy";
+      image.src = itemImage(item);
+      image.onerror = function () { this.style.visibility = "hidden"; };
+      var info = el("div", "rodimons-trade-item-info");
+      info.appendChild(el("div", "rodimons-trade-item-name", item.name || ("Item " + item.id)));
+      var stats = el("div", "rodimons-trade-item-stats",
+        "RAP: " + fmt(item.rap) + " · Quantity: " + fmt(item.totalQuantity) + " · Resales: " + fmt(item.resaleCount));
+      info.appendChild(stats);
+      var actions = el("div", "rodimons-trade-item-actions");
+      ["offer", "request"].forEach(function (side) {
+        var button = el("button", "btn btn-sm " + (side === "offer" ? "btn-flat-light-blue-sm" : "btn-flat-dark-gray-sm"),
+          side === "offer" ? "Add to Offer" : "Add to Request");
+        button.type = "button";
+        button.disabled = alreadyAdded.has(String(item.id)) ||
+          (side === "offer" ? offer.length >= MAX_PER_SIDE : request.length >= MAX_PER_SIDE);
+        button.addEventListener("click", function () { addItem(item, side); });
+        actions.appendChild(button);
+      });
+      card.append(image, info, actions);
+      results.appendChild(card);
+    });
+    if (visible.length > 240) {
+      results.appendChild(el("div", "rodimons-trade-empty", "Showing the first 240 matches. Search by name to narrow the list."));
+    }
+  }
+  function addItem(item, side) {
+    var target = side === "offer" ? offer : request;
+    if (target.length >= MAX_PER_SIDE) {
+      setStatus("Each side can hold up to " + MAX_PER_SIDE + " limiteds.");
+      return;
+    }
+    if (offer.concat(request).some(function (entry) { return String(entry.id) === String(item.id); })) return;
+    target.push(item);
+    renderSlots();
+    renderTotals();
+    renderResults();
+  }
+  function removeItem(side, index) {
+    (side === "offer" ? offer : request).splice(index, 1);
+    renderSlots();
+    renderTotals();
+    renderResults();
+  }
+  function renderSlots() {
+    [[offerSlots, offer, "offer"], [requestSlots, request, "request"]].forEach(function (group) {
+      var container = group[0], selected = group[1], side = group[2];
+      Array.from(container.querySelectorAll(".trade-item")).forEach(function (slot, index) {
+        var item = selected[index];
+        slot.classList.add("rodimons-trade-slot");
+        slot.replaceChildren();
+        if (!item) {
+          slot.appendChild(el("div", "rodimons-trade-slot-empty", "+ Add limited"));
+          slot.setAttribute("aria-label", "Empty " + side + " slot");
+          return;
+        }
+        var image = el("img", "trade-item-img shadow-sm m-0");
+        image.src = itemImage(item);
+        image.alt = item.name || "Rodix limited";
+        image.onerror = function () { this.style.visibility = "hidden"; };
+        var name = el("div", "rodimons-trade-slot-name", item.name || ("Item " + item.id));
+        var rap = el("div", "rodimons-trade-slot-rap", "RAP " + fmt(item.rap));
+        var remove = el("button", "rodimons-trade-slot-remove", "×");
+        remove.type = "button";
+        remove.setAttribute("aria-label", "Remove " + (item.name || "item"));
+        remove.addEventListener("click", function (event) {
+          event.stopPropagation();
+          removeItem(side, index);
+        });
+        slot.append(image, name, rap, remove);
+      });
+    });
+  }
+  function renderTotals() {
+    var offerRap = offer.reduce(function (sum, item) { return sum + (Number(item.rap) || 0); }, 0);
+    var requestRap = request.reduce(function (sum, item) { return sum + (Number(item.rap) || 0); }, 0);
+    var offerCash = Math.max(0, Number((offerRobux && offerRobux.value || "0").replace(/[^0-9]/g, "")) || 0);
+    var requestCash = Math.max(0, Number((requestRobux && requestRobux.value || "0").replace(/[^0-9]/g, "")) || 0);
+    var offerTotal = offerRap + offerCash;
+    var requestTotal = requestRap + requestCash;
+    var offerRapNode = document.getElementById("offer_rap_total_textbox");
+    var requestRapNode = document.getElementById("request_rap_total_textbox");
+    if (offerRapNode) offerRapNode.textContent = fmt(offerRap);
+    if (requestRapNode) requestRapNode.textContent = fmt(requestRap);
+    var delta = document.getElementById("trade_delta_card");
+    if (delta) {
+      delta.classList.remove("trade-delta-empty");
+      delta.replaceChildren();
+      var diff = requestTotal - offerTotal;
+      var title = diff > 0 ? "You gain" : diff < 0 ? "You lose" : "Trade is even";
+      delta.appendChild(el("div", "rodimons-trade-delta-title", title));
+      delta.appendChild(el("div", "rodimons-trade-delta-number " + (diff > 0 ? "text-success" : diff < 0 ? "text-danger" : ""), (diff > 0 ? "+" : "") + fmt(diff) + " RAP"));
+      delta.appendChild(el("div", "small text-muted", "Including Robux"));
+    }
+  }
+
+  var style = el("style");
+  style.textContent = [
+    ".rodimons-trade-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;min-height:180px}",
+    ".rodimons-trade-item-card{display:flex;align-items:center;gap:10px;background:#30363c;padding:10px;border:1px solid #444b52;min-width:0}",
+    ".rodimons-trade-item-image{width:64px;height:64px;object-fit:contain;flex:0 0 64px}",
+    ".rodimons-trade-item-info{min-width:0;flex:1}",
+    ".rodimons-trade-item-name{color:#eee;font-weight:600;overflow-wrap:anywhere}",
+    ".rodimons-trade-item-stats{color:#aaa;font-size:11px;margin-top:4px}",
+    ".rodimons-trade-item-actions{display:flex;flex-direction:column;gap:5px}",
+    ".rodimons-trade-item-actions button{font-size:11px;white-space:nowrap}",
+    ".rodimons-trade-empty{color:#bbb;padding:24px;text-align:center;grid-column:1/-1}",
+    ".rodimons-trade-slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:150px;padding:8px;background:#252a2f;border:1px dashed #59616a;overflow:hidden}",
+    ".rodimons-trade-slot .trade-item-img{width:100px;height:100px;object-fit:contain}",
+    ".rodimons-trade-slot-empty{color:#89929b;font-size:12px}",
+    ".rodimons-trade-slot-name{color:#eee;font-size:11px;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+    ".rodimons-trade-slot-rap{color:#aaa;font-size:11px}",
+    ".rodimons-trade-slot-remove{position:absolute;right:4px;top:3px;border:0;border-radius:50%;background:#15191d;color:#fff;width:23px;height:23px;line-height:20px;cursor:pointer}",
+    ".rodimons-trade-side-switch{display:flex;gap:8px;margin:12px 0}",
+    ".rodimons-trade-side-switch button{flex:1}",
+    ".rodimons-trade-delta-title{font-weight:600;color:#ddd}",
+    ".rodimons-trade-delta-number{font-size:20px;font-weight:700}",
+    "@media(max-width:600px){.rodimons-trade-item-card{flex-wrap:wrap}.rodimons-trade-item-actions{width:100%;flex-direction:row}.rodimons-trade-item-actions button{flex:1}}"
+  ].join("\n");
+  document.head.appendChild(style);
+
+  // The reference calculator includes custom values; Rodimons currently has RAP only.
+  document.querySelectorAll("#offer_value_total_textbox,#request_value_total_textbox,#value_delta_row").forEach(function (node) {
+    node.style.display = "none";
+  });
+  document.querySelectorAll(".trade-totals-grid .trade-total-label").forEach(function (node) {
+    if (node.textContent.trim().toLowerCase() === "value") node.style.display = "none";
+  });
+  document.querySelectorAll(".mix_item").forEach(function (node) { node.remove(); });
+  [topPagination, bottomPagination].forEach(function (node) { if (node) node.style.display = "none"; });
+  var sourceSelect = document.getElementById("inventory-source-select");
+  if (sourceSelect) sourceSelect.closest("#inventory-controls-container").style.display = "none";
+
+  var toolbar = document.querySelector(".item-picker-toolbar");
+  var heading = el("div", "text-light font-weight-bold mb-1", "Here's what I have");
+  heading.style.fontSize = "18px";
+  var subheading = el("div", "small text-muted mb-2", "These are the limiteds loaded from the Rodix catalog.");
+  var status = el("div", "small text-muted mb-2");
+  status.id = "rodimons-trade-status";
+  var switcher = el("div", "rodimons-trade-side-switch");
+  var offerButton = el("button", "btn btn-sm btn-flat-light-blue-sm", "Add to Offer");
+  var requestButton = el("button", "btn btn-sm btn-flat-dark-gray-sm", "Add to Request");
+  offerButton.type = requestButton.type = "button";
+  offerButton.addEventListener("click", function () {
+    activeSide = "offer";
+    offerButton.classList.add("active");
+    requestButton.classList.remove("active");
+    setStatus("Selected side: Offer. Use the item buttons below to add limiteds.");
+  });
+  requestButton.addEventListener("click", function () {
+    activeSide = "request";
+    requestButton.classList.add("active");
+    offerButton.classList.remove("active");
+    setStatus("Selected side: Request. Use the item buttons below to add limiteds.");
+  });
+  switcher.append(offerButton, requestButton);
+  if (toolbar) {
+    var firstRow = toolbar.querySelector("#inventory-controls-container");
+    if (firstRow) firstRow.insertAdjacentElement("afterend", heading);
+    else toolbar.prepend(heading);
+    heading.insertAdjacentElement("afterend", subheading);
+    subheading.insertAdjacentElement("afterend", status);
+    status.insertAdjacentElement("afterend", switcher);
+  }
+  // Also allow choosing a default side; both per-card add buttons remain available.
+  var searchClear = document.getElementById("trade_calculator_page_search_textbox_clear");
+  search.addEventListener("input", renderResults);
+  if (searchClear) searchClear.addEventListener("click", function (event) {
+    event.preventDefault();
+    search.value = "";
+    renderResults();
+    search.focus();
+  });
+  [offerRobux, requestRobux].forEach(function (input) {
+    if (!input) return;
+    input.addEventListener("input", function () {
+      this.value = this.value.replace(/[^0-9]/g, "").slice(0, 9);
+      renderTotals();
+    });
+  });
+  window.addEventListener("rodix-limiteds-ready", function (event) {
+    if (event.detail && Array.isArray(event.detail)) {
+      items = event.detail.filter(function (item) { return item && item.isLimited === true; });
+      renderResults();
+      setStatus("Loaded " + fmt(items.length) + " Rodix limiteds from the catalog.");
+    }
+  });
+  window.addEventListener("storage", function (event) {
+    if (event.key === CACHE_KEY) readCache();
+  });
+
+  renderSlots();
+  renderTotals();
+  readCache();
+})();

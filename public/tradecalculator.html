@@ -2,7 +2,7 @@
  Page saved with SingleFile 
  url: /tradecalculator 
  saved date: Tue Dec 15 2026 13:33:52 GMT+0200 (Eastern European Standard Time)
---><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, shrink-to-fit=no"><meta name=msapplication-TileColor content=#242021><meta name=theme-color content=#242021><link rel=canonical href=/tradecalculator><title>Rodix Trade Calculator | Rodimons</title><meta name=description content="Rodimons Rodix Trade Calculator lets you quickly calculate the Value and RAP of any Rodix trade. Check if a deal is a win before trading, and avoid missending by calculating before you send!"><meta property=og:title content="Rodix Trade Calculator"><meta property=og:type content=website><meta property=og:url content=/tradecalculator><meta property=og:image content=/images/rolimons-thumbnail-generic.jpg><meta property=og:site_name content="Rodimons"><meta property=og:description content="Rodimons Rodix Trade Calculator lets you quickly calculate the Value and RAP of any Rodix trade."><style>:root{--sf-img-6: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPoAAAD6AQMAAACyIsh+AAAAA1BMVEVHcEyC+tLSAAAAAXRSTlMAQObYZgAAAB5JREFUaN7twQEBAAAAgiD/r25IQAEAAAAAAAAAvwYgOgAB6msFXwAAAABJRU5ErkJggg==")}</style><style>/*!
+--><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, shrink-to-fit=no"><meta name=msapplication-TileColor content=#242021><meta name=theme-color content=#242021><link rel=canonical href=/tradecalculator><title>Rodix Trade Calculator | Rodimons</title><meta name=description content="Rodimons Rodix Trade Calculator lets you calculate the RAP of Rodix trades. Check if a deal is a win before trading, and avoid missending by calculating before you send!"><meta property=og:title content="Rodix Trade Calculator"><meta property=og:type content=website><meta property=og:url content=/tradecalculator><meta property=og:image content=/images/rolimons-thumbnail-generic.jpg><meta property=og:site_name content="Rodimons"><meta property=og:description content="Rodimons Rodix Trade Calculator lets you quickly calculate the Value and RAP of any Rodix trade."><style>:root{--sf-img-6: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPoAAAD6AQMAAACyIsh+AAAAA1BMVEVHcEyC+tLSAAAAAXRSTlMAQObYZgAAAB5JREFUaN7twQEBAAAAgiD/r25IQAEAAAAAAAAAvwYgOgAB6msFXwAAAABJRU5ErkJggg==")}</style><style>/*!
  * Bootstrap v4.6.0 (https://getbootstrap.com/)
  * Copyright 2011-2021 The Bootstrap Authors
  * Copyright 2011-2021 Twitter, Inc.
@@ -404,6 +404,12 @@
 
   updateAllSlots();
   totals();
+  renderItems();
+  const statusMessage = byId("inventory-filter-status-message");
+  if (statusMessage) {
+    statusMessage.textContent = "Visit the Rodix catalog once to load its limited items.";
+    setVisible(statusMessage, true);
+  }
   readCache();
 })();
 </script>

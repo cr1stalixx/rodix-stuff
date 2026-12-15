@@ -139,6 +139,17 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
+  useEffect(() => {
+    const removeLovableBadge = () => {
+      document.querySelectorAll("#lovable-badge").forEach((badge) => badge.remove());
+    };
+
+    removeLovableBadge();
+    const observer = new MutationObserver(removeLovableBadge);
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
+
   const { queryClient } = Route.useRouteContext();
 
   return (

@@ -169,17 +169,13 @@
     });
   }
 
-  /* ---------- limiteds tab: live Rodix limited catalog ---------- */
-  var RODIX_CATALOG_API = "/api/rodix/api/catalog/search?SortType=recent&SalesType=limited&CreatorName=Rodix&IncludeNotForSale=true";
-  // Keep pagination in sync with the main catalog loader.
-  var CATALOG_PAGE_SIZE = 24;
+  /* ---------- limiteds tab: reuse the main catalog's loaded data ---------- */
   var itemInput = modal.querySelector("#global_item_search_textbox");
   var itemClear = modal.querySelector("#global_item_search_textbox_clear");
   var itemBox = modal.querySelector("[data-ref=global_item_search_mix_container]");
   var rodixItems = [];
-  var itemCards = [];
-  var itemEmpty = el("div", "rodix-search-note sf-hidden", "No limiteds found.");
-  var itemLoading = el("div", "rodix-search-note", "Loading Rodix limiteds…");
+  var itemEmpty = el("div", "rodix-search-note sf-hidden", "No Rodix limiteds match your search.");
+  var itemLoading = el("div", "rodix-search-note", "Visit the catalog to load Rodix limiteds.");
   itemBox.replaceChildren(itemLoading, itemEmpty);
 
   function renderRodixLimiteds() {
@@ -188,8 +184,6 @@
       card.remove();
     });
     var shown = 0;
-    // Rolimon's search initially shows a short preview (three rows at the
-    // desktop five-column layout). Typing searches the complete loaded list.
     var itemsToRender = q ? rodixItems : rodixItems.slice(0, 15);
     itemsToRender.forEach(function (item) {
       var name = String(item.name || "Unknown item");
@@ -210,7 +204,7 @@
       image.alt = name + " thumbnail";
       image.loading = "lazy";
       if (typeof item.image === "string" && item.image) {
-        image.src = "/api/rodix/" + item.image.replace(/^\/+/, "");
+        image.src = "/api/rodix/" + item.image.replace(/^\\/+/, "");
       }
       image.onerror = function () { this.replaceWith(el("span", "rodix-search-avatar-empty")); };
       imageWrap.appendChild(image);
@@ -232,59 +226,43 @@
     itemEmpty.classList.toggle("sf-hidden", shown > 0);
   }
 
-  async function loadRodixLimiteds() {
-    itemLoading.classList.remove("sf-hidden");
-
-    try {
-      const collectedItems = [];
-      const seenIds = new Set();
-      let cursor = 0;
-
-      while (true) {
-        const pageUrl = cursor === 0
-          ? RODIX_CATALOG_API
-          : RODIX_CATALOG_API + "&cursor=" + encodeURIComponent(cursor);
-        const response = await fetch(pageUrl, { cache: "no-store" });
-        if (!response.ok) {
-          throw new Error("Catalog request failed at cursor " + cursor + " (" + response.status + ")");
-        }
-
-        const payload = await response.json();
-        if (!payload || !Array.isArray(payload.items)) {
-          throw new Error("Unexpected catalog response: expected an items array.");
-        }
-
-        const pageItems = payload.items;
-        let addedThisPage = 0;
-        pageItems.forEach((item) => {
-          if (!item) return;
-          const key = item.id != null ? String(item.id) : String(item.name ?? "");
-          if (seenIds.has(key)) return;
-          seenIds.add(key);
-          collectedItems.push(item);
-          addedThisPage++;
-        });
-
-        if (pageItems.length < CATALOG_PAGE_SIZE || addedThisPage === 0) break;
-        cursor += pageItems.length;
-      }
-
-      rodixItems = collectedItems
-        .filter((item) => item && item.isLimited === true)
-        .sort((a, b) => Number(b.rap ?? 0) - Number(a.rap ?? 0));
-
-      itemLoading.classList.add("sf-hidden");
-      renderRodixLimiteds();
-    } catch (error) {
-      console.error("Failed to load Rodix limiteds in search:", error);
-      itemLoading.textContent = "Unable to load Rodix limiteds. Try again later.";
-      itemEmpty.classList.add("sf-hidden");
-    }
+  function useRodixLimiteds(items) {
+    if (!Array.isArray(items)) return;
+    rodixItems = items.filter(function (item) { return item && item.isLimited === true; });
+    itemLoading.classList.add("sf-hidden");
+    renderRodixLimiteds();
   }
 
+  // First use the shared cache saved by /catalog. If this page is open in
+  // another tab, the storage event updates the modal when the catalog saves.
+  try {
+    var cachedCatalog = JSON.parse(localStorage.getItem("rodix-limiteds-cache") || "null");
+    if (cachedCatalog && Array.isArray(cachedCatalog.items)) {
+      useRodixLimiteds(cachedCatalog.items);
+    }
+  } catch (cacheError) {
+    console.warn("Could not read cached Rodix limiteds:", cacheError);
+  }
+
+  window.addEventListener("rodix-limiteds-ready", function (event) {
+    useRodixLimiteds(event.detail);
+  });
+  window.addEventListener("storage", function (event) {
+    if (event.key !== "rodix-limiteds-cache" || !event.newValue) return;
+    try {
+      var updatedCache = JSON.parse(event.newValue);
+      useRodixLimiteds(updatedCache.items);
+    } catch (cacheError) {
+      console.warn("Could not update cached Rodix limiteds:", cacheError);
+    }
+  });
+
   itemInput.addEventListener("input", renderRodixLimiteds);
-  itemClear.addEventListener("click", function () { itemInput.value = ""; renderRodixLimiteds(); itemInput.focus(); });
-  loadRodixLimiteds();
+  itemClear.addEventListener("click", function () {
+    itemInput.value = "";
+    renderRodixLimiteds();
+    itemInput.focus();
+  });
 
   /* ---------- players tab: live leaderboard search ---------- */
   var playerInput = modal.querySelector("#global_player_search_textbox");

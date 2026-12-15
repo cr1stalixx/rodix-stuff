@@ -130,10 +130,14 @@
   };
 
   const makeCard = (item) => {
-    const card = document.createElement("div");
+    const card = document.createElement("a");
+    card.href = "/item/" + encodeURIComponent(item.id);
     card.className = "shadow_md_35 shift_up_md pb-2 mb-3 mix_item";
     card.dataset.ref = "item";
     card.style.backgroundColor = "rgb(48,54,60)";
+    card.style.display = "block";
+    card.style.color = "inherit";
+    card.style.textDecoration = "none";
 
     const nameWrap = document.createElement("div");
     const heading = document.createElement("h6");

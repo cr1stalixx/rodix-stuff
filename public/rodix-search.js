@@ -144,11 +144,25 @@
       break;
     }
   }
+  // Some pages no longer include the original Search navbar item. Create it
+  // when missing so the shared search remains available everywhere.
+  if (!navButton) {
+    var navContainer = document.querySelector(".main-navbar-ul");
+    if (navContainer) {
+      var searchOuter = el("div", "nav-item navbar_menu_item_outer align-self-center rodix-nav-search");
+      var searchInner = el("div", "nav-link navbar_menu_item_inner");
+      searchInner.innerHTML = '<div class="site_navbar_menu_icon_svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M464 428 340 304a160 160 0 0 0 31-95 162 162 0 1 0-162 162 160 160 0 0 0 95-31l124 124zM209 320a110 110 0 1 1 111-111 111 111 0 0 1-111 111z" fill="currentColor"></path></svg></div><div class="navbar_menu_item_title">Search</div>';
+      searchOuter.appendChild(searchInner);
+      navContainer.appendChild(searchOuter);
+      navButton = searchInner;
+    }
+  }
   if (navButton) {
     navButton.id = "rodix-nav-search-button";
     navButton.setAttribute("role", "button");
     navButton.setAttribute("tabindex", "0");
     navButton.setAttribute("aria-haspopup", "dialog");
+    navButton.setAttribute("aria-label", "Open search");
     navButton.addEventListener("click", openSearch);
     navButton.addEventListener("keydown", function (event) {
       if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openSearch(); }

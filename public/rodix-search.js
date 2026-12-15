@@ -206,7 +206,7 @@
       image.alt = name + " thumbnail";
       image.loading = "lazy";
       if (typeof item.image === "string" && item.image) {
-        image.src = "/api/rodix/" + item.image.replace(/^\\/+/, "");
+        image.src = "/api/rodix/" + item.image.replace(/^\/+/, "");
       }
       image.onerror = function () { this.replaceWith(el("span", "rodix-search-avatar-empty")); };
       imageWrap.appendChild(image);

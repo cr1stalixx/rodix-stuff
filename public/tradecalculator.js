@@ -166,8 +166,8 @@
         if (!item) {
           if (isSelected) {
             var target = el("img", "rodimons-trade-select-overlay");
-            target.src = "https://www.rolimons.com/images/item_target.png";
-            target.alt = "Selected item slot";
+            target.src = "https://www.rolimons.com/images/item_select.png";
+            target.alt = "Select item";
             slot.appendChild(target);
           } else {
             slot.appendChild(el("div", "rodimons-trade-slot-empty", "+ Select slot"));
@@ -180,12 +180,22 @@
         image.onerror = function () { this.style.visibility = "hidden"; };
         var name = el("div", "rodimons-trade-slot-name", item.name || ("Item " + item.id));
         var rap = el("div", "rodimons-trade-slot-rap", "RAP " + fmt(item.rap));
-        var remove = el("button", "rodimons-trade-slot-remove", "×");
-        remove.type = "button";
+        var remove = el("img", "rodimons-trade-slot-remove");
+        remove.src = "https://www.rolimons.com/images/item_remove.png";
+        remove.alt = "Remove item";
+        remove.setAttribute("role", "button");
+        remove.setAttribute("tabindex", "0");
         remove.setAttribute("aria-label", "Remove " + (item.name || "item"));
         remove.addEventListener("click", function (event) {
           event.stopPropagation();
           removeItem(side, index);
+        });
+        remove.addEventListener("keydown", function (event) {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            event.stopPropagation();
+            removeItem(side, index);
+          }
         });
         slot.append(image, name, rap, remove);
       });
@@ -246,13 +256,16 @@
     ".rodimons-trade-item-actions{display:flex;flex-direction:column;gap:5px}",
     ".rodimons-trade-item-actions button{font-size:11px;white-space:nowrap}",
     ".rodimons-trade-empty{color:#bbb;padding:24px;text-align:center;grid-column:1/-1}",
-    ".rodimons-trade-slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:150px;padding:8px;background:#252a2f;border:1px dashed #59616a;overflow:hidden}",
+    ".rodimons-trade-slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:150px;padding:8px;background:#252a2f;border:1px dashed #59616a;overflow:hidden;cursor:pointer;transition:all .15s ease}",
+    ".rodimons-trade-slot:hover{background:#343a40;border-color:#87939e}",
     ".rodimons-trade-slot .trade-item-img{width:100px;height:100px;object-fit:contain}",
     ".rodimons-trade-slot-empty{color:#89929b;font-size:12px}",
     ".rodimons-trade-select-overlay{display:block;width:100%;height:100%;min-height:110px;object-fit:contain;pointer-events:none}",
     ".rodimons-trade-slot-name{color:#eee;font-size:11px;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
     ".rodimons-trade-slot-rap{color:#aaa;font-size:11px}",
-    ".rodimons-trade-slot-remove{position:absolute;right:4px;top:3px;border:0;border-radius:50%;background:#15191d;color:#fff;width:23px;height:23px;line-height:20px;cursor:pointer}",
+    ".rodimons-trade-slot-remove{display:none;position:absolute;inset:0;width:100%;height:100%;padding:12px;object-fit:contain;cursor:pointer}",
+    ".rodimons-trade-slot:has(.trade-item-img):hover .trade-item-img,.rodimons-trade-slot:has(.trade-item-img):hover .rodimons-trade-slot-name,.rodimons-trade-slot:has(.trade-item-img):hover .rodimons-trade-slot-rap{display:none}",
+    ".rodimons-trade-slot:has(.trade-item-img):hover .rodimons-trade-slot-remove{display:block}",
     ".rodimons-trade-side-switch{display:flex;gap:8px;margin:12px 0}",
     ".rodimons-trade-side-switch button{flex:1}",
     ".rodimons-trade-delta-title{font-weight:600;color:#ddd}",

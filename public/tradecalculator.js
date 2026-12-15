@@ -180,6 +180,7 @@
     ".rodimons-trade-item-image{width:64px;height:64px;object-fit:contain;flex:0 0 64px}",
     ".rodimons-trade-item-info{min-width:0;flex:1}",
     ".rodimons-trade-item-name{color:#eee;font-weight:600;overflow-wrap:anywhere}",
+    ".rodimons-trade-item-name:hover{text-decoration:underline!important;color:#fff!important}",
     ".rodimons-trade-item-stats{color:#aaa;font-size:11px;margin-top:4px}",
     ".rodimons-trade-item-actions{display:flex;flex-direction:column;gap:5px}",
     ".rodimons-trade-item-actions button{font-size:11px;white-space:nowrap}",
@@ -198,13 +199,6 @@
   ].join("\n");
   document.head.appendChild(style);
 
-  // The reference calculator includes custom values; Rodimons currently has RAP only.
-  document.querySelectorAll("#offer_value_total_textbox,#request_value_total_textbox,#value_delta_row").forEach(function (node) {
-    node.style.display = "none";
-  });
-  document.querySelectorAll(".trade-totals-grid .trade-total-label").forEach(function (node) {
-    if (node.textContent.trim().toLowerCase() === "value") node.style.display = "none";
-  });
   document.querySelectorAll(".mix_item").forEach(function (node) { node.remove(); });
   [topPagination, bottomPagination].forEach(function (node) { if (node) node.style.display = "none"; });
   var sourceSelect = document.getElementById("inventory-source-select");

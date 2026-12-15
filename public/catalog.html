@@ -187,8 +187,6 @@
       if (!match) return;
       currentPage = Number(match[1]);
       renderItems();
-      const active = document.querySelector("#catpg_pagination_control_top .active");
-      if (active) active.scrollIntoView?.({ block: "nearest", inline: "nearest" });
     });
   });
 

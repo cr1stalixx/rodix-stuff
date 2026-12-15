@@ -96,13 +96,16 @@
     } else {
       const isSelected = state.selectedSlot === absoluteIndex && state.inputMode === "CLICK_MODE_ITEM_PICK";
       const isHovered = Boolean(slot.dataset.hovered);
-      image.src = isSelected ? TARGET_IMAGE : "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='250' height='250'><rect fill-opacity='0'/></svg>";
+      // Use the existing overlay element for both hover and selected states.
+      // This keeps the slot image visible after a click instead of swapping
+      // to the thumbnail element, whose snapshot placeholder can cover it.
+      image.src = "data:,";
       image.alt = "";
       image.removeAttribute("title");
-      setVisible(image, isSelected);
+      setVisible(image, false);
       if (select) {
-        select.setAttribute("src", SELECT_IMAGE);
-        setVisible(select, isHovered && !isSelected);
+        select.setAttribute("src", isSelected ? TARGET_IMAGE : SELECT_IMAGE);
+        setVisible(select, isSelected || isHovered);
       }
       setVisible(remove, false);
       delete slot.dataset.itemId;

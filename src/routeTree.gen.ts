@@ -50,7 +50,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/catalog': typeof CatalogRoute
-  '/tradecalculator': typeof TradecalculatorRoute
   '/item/$id': typeof ItemIdRoute
   '/player/$id': typeof PlayerIdRoute
   '/api/rodix/$': typeof ApiRodixSplatRoute
@@ -59,23 +58,21 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/catalog': typeof CatalogRoute
-  '/tradecalculator': typeof TradecalculatorRoute
   '/item/$id': typeof ItemIdRoute
   '/player/$id': typeof PlayerIdRoute
   '/api/rodix/$': typeof ApiRodixSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/catalog' | '/tradecalculator' | '/item/$id' | '/player/$id' | '/api/rodix/$'
+  fullPaths: '/' | '/catalog' | '/item/$id' | '/player/$id' | '/api/rodix/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/catalog' | '/tradecalculator' | '/item/$id' | '/player/$id' | '/api/rodix/$'
-  id: '__root__' | '/' | '/catalog' | '/tradecalculator' | '/item/$id' | '/player/$id' | '/api/rodix/$'
+  to: '/' | '/catalog' | '/item/$id' | '/player/$id' | '/api/rodix/$'
+  id: '__root__' | '/' | '/catalog' | '/item/$id' | '/player/$id' | '/api/rodix/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CatalogRoute: typeof CatalogRoute
-  TradecalculatorRoute: typeof TradecalculatorRoute
   ItemIdRoute: typeof ItemIdRoute
   PlayerIdRoute: typeof PlayerIdRoute
   ApiRodixSplatRoute: typeof ApiRodixSplatRoute

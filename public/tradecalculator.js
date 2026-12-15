@@ -8,6 +8,7 @@
   var offer = [];
   var request = [];
   var activeSide = "offer";
+  var selectedSlot = null;
   var search = document.getElementById("trade_calculator_page_search_textbox");
   var results = document.querySelector(".mix_container[data-ref='mix_container']");
   var topPagination = document.getElementById("pagination_control_top");
@@ -58,7 +59,7 @@
     if (status) status.textContent = message;
   }
   function selectedIds() {
-    return new Set(offer.concat(request).map(function (item) { return String(item.id); }));
+    return new Set(offer.concat(request).filter(Boolean).map(function (item) { return String(item.id); }));
   }
   function renderResults() {
     var query = (search.value || "").trim().toLowerCase();
@@ -113,34 +114,64 @@
       results.appendChild(el("div", "rodimons-trade-empty", "Showing the first 240 matches. Search by name to narrow the list."));
     }
   }
-  function addItem(item, side) {
-    var target = side === "offer" ? offer : request;
-    if (target.length >= MAX_PER_SIDE) {
-      setStatus("Each side can hold up to " + MAX_PER_SIDE + " limiteds.");
-      return;
+  function addItem(item, side, slotIndex) {
+    var targetSide = side || activeSide;
+    var target = targetSide === "offer" ? offer : request;
+    var index = Number.isInteger(slotIndex) ? slotIndex : null;
+    if (selectedSlot) {
+      targetSide = selectedSlot.side;
+      target = targetSide === "offer" ? offer : request;
+      index = selectedSlot.index;
     }
-    if (offer.concat(request).some(function (entry) { return String(entry.id) === String(item.id); })) return;
-    target.push(item);
+    if (offer.concat(request).filter(Boolean).some(function (entry) { return String(entry.id) === String(item.id); })) return;
+    if (index === null) {
+      index = target.findIndex(function (entry) { return !entry; });
+      if (index < 0) {
+        setStatus("Each side can hold up to " + MAX_PER_SIDE + " limiteds. Select an empty slot first.");
+        return;
+      }
+    }
+    if (index < 0 || index >= MAX_PER_SIDE) return;
+    target[index] = item;
+    selectedSlot = null;
+    activeSide = targetSide;
     renderSlots();
     renderTotals();
     renderResults();
   }
   function removeItem(side, index) {
-    (side === "offer" ? offer : request).splice(index, 1);
+    (side === "offer" ? offer : request)[index] = null;
     renderSlots();
     renderTotals();
     renderResults();
+  }
+  function selectSlot(side, index) {
+    selectedSlot = { side: side, index: index };
+    activeSide = side;
+    renderSlots();
+    renderResults();
+    setStatus("Choose a Rodix limited below for the highlighted " + (side === "offer" ? "Offer" : "Request") + " slot.");
   }
   function renderSlots() {
     [[offerSlots, offer, "offer"], [requestSlots, request, "request"]].forEach(function (group) {
       var container = group[0], selected = group[1], side = group[2];
       Array.from(container.querySelectorAll(".trade-item")).forEach(function (slot, index) {
         var item = selected[index];
+        var isSelected = selectedSlot && selectedSlot.side === side && selectedSlot.index === index;
         slot.classList.add("rodimons-trade-slot");
         slot.replaceChildren();
+        slot.setAttribute("role", "button");
+        slot.setAttribute("tabindex", "0");
+        slot.setAttribute("aria-label", item ? item.name : (isSelected ? "Selecting item for " + side : "Select empty " + side + " slot"));
         if (!item) {
-          slot.appendChild(el("div", "rodimons-trade-slot-empty", "+ Add limited"));
-          slot.setAttribute("aria-label", "Empty " + side + " slot");
+          if (isSelected) {
+            var selectImage = el("img", "rodimons-trade-select-overlay");
+            selectImage.src = "/images/item_select.png";
+            selectImage.alt = "SELECT";
+            slot.appendChild(selectImage);
+          } else {
+            slot.appendChild(el("div", "rodimons-trade-slot-empty", "+ Select slot"));
+          }
           return;
         }
         var image = el("img", "trade-item-img shadow-sm m-0");
@@ -160,9 +191,29 @@
       });
     });
   }
+  [offerSlots, requestSlots].forEach(function (container, sideIndex) {
+    var side = sideIndex === 0 ? "offer" : "request";
+    container.addEventListener("click", function (event) {
+      if (event.target.closest(".rodimons-trade-slot-remove")) return;
+      var slot = event.target.closest(".trade-item");
+      if (!slot) return;
+      var absoluteIndex = Number(slot.getAttribute("data-item-slot"));
+      var index = Number.isFinite(absoluteIndex)
+        ? (side === "offer" ? absoluteIndex : absoluteIndex - 4)
+        : Array.prototype.indexOf.call(container.querySelectorAll(".trade-item"), slot);
+      if (index >= 0 && index < MAX_PER_SIDE) selectSlot(side, index);
+    });
+    container.addEventListener("keydown", function (event) {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      var slot = event.target.closest(".trade-item");
+      if (!slot) return;
+      event.preventDefault();
+      slot.click();
+    });
+  });
   function renderTotals() {
-    var offerRap = offer.reduce(function (sum, item) { return sum + (Number(item.rap) || 0); }, 0);
-    var requestRap = request.reduce(function (sum, item) { return sum + (Number(item.rap) || 0); }, 0);
+    var offerRap = offer.filter(Boolean).reduce(function (sum, item) { return sum + (Number(item.rap) || 0); }, 0);
+    var requestRap = request.filter(Boolean).reduce(function (sum, item) { return sum + (Number(item.rap) || 0); }, 0);
     var offerCash = Math.max(0, Number((offerRobux && offerRobux.value || "0").replace(/[^0-9]/g, "")) || 0);
     var requestCash = Math.max(0, Number((requestRobux && requestRobux.value || "0").replace(/[^0-9]/g, "")) || 0);
     var offerTotal = offerRap + offerCash;
@@ -198,6 +249,7 @@
     ".rodimons-trade-slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:150px;padding:8px;background:#252a2f;border:1px dashed #59616a;overflow:hidden}",
     ".rodimons-trade-slot .trade-item-img{width:100px;height:100px;object-fit:contain}",
     ".rodimons-trade-slot-empty{color:#89929b;font-size:12px}",
+    ".rodimons-trade-select-overlay{width:100%;height:100%;max-width:150px;max-height:150px;object-fit:contain}",
     ".rodimons-trade-slot-name{color:#eee;font-size:11px;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
     ".rodimons-trade-slot-rap{color:#aaa;font-size:11px}",
     ".rodimons-trade-slot-remove{position:absolute;right:4px;top:3px;border:0;border-radius:50%;background:#15191d;color:#fff;width:23px;height:23px;line-height:20px;cursor:pointer}",

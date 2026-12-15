@@ -165,10 +165,7 @@
         slot.setAttribute("aria-label", item ? item.name : (isSelected ? "Selecting item for " + side : "Select empty " + side + " slot"));
         if (!item) {
           if (isSelected) {
-            var selectImage = el("img", "rodimons-trade-select-overlay");
-            selectImage.src = "/images/item_select.png";
-            selectImage.alt = "SELECT";
-            slot.appendChild(selectImage);
+            slot.appendChild(el("div", "rodimons-trade-select-overlay", "SELECT"));
           } else {
             slot.appendChild(el("div", "rodimons-trade-slot-empty", "+ Select slot"));
           }
@@ -249,7 +246,7 @@
     ".rodimons-trade-slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:150px;padding:8px;background:#252a2f;border:1px dashed #59616a;overflow:hidden}",
     ".rodimons-trade-slot .trade-item-img{width:100px;height:100px;object-fit:contain}",
     ".rodimons-trade-slot-empty{color:#89929b;font-size:12px}",
-    ".rodimons-trade-select-overlay{width:100%;height:100%;max-width:150px;max-height:150px;object-fit:contain}",
+    ".rodimons-trade-select-overlay{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:110px;color:#f1f3f5;font-size:21px;font-weight:700;letter-spacing:1px;text-shadow:0 2px 5px #000; background:rgba(85,145,185,.16);border:2px solid rgba(160,205,235,.7);box-sizing:border-box}",
     ".rodimons-trade-slot-name{color:#eee;font-size:11px;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
     ".rodimons-trade-slot-rap{color:#aaa;font-size:11px}",
     ".rodimons-trade-slot-remove{position:absolute;right:4px;top:3px;border:0;border-radius:50%;background:#15191d;color:#fff;width:23px;height:23px;line-height:20px;cursor:pointer}",

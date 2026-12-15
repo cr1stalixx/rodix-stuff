@@ -28,6 +28,31 @@
   let currentPage = 1;
 
   const number = (value) => Number(value ?? 0).toLocaleString("en-US");
+  const resalePriceCache = new Map();
+
+  const getResalePrice = (itemId) => {
+    if (itemId == null || !/^\\d+$/.test(String(itemId))) return Promise.resolve(null);
+    const key = String(itemId);
+    if (!resalePriceCache.has(key)) {
+      resalePriceCache.set(key, fetch("/api/rodix/api/catalog/items/" + encodeURIComponent(key) + "/resales", { cache: "no-store" })
+        .then((response) => {
+          if (!response.ok) throw new Error("Resales request failed (" + response.status + ")");
+          return response.json();
+        })
+        .then((data) => {
+          const listings = Array.isArray(data?.listings) ? data.listings : [];
+          const prices = listings
+            .map((listing) => Number(listing?.price))
+            .filter((price) => Number.isFinite(price) && price >= 0);
+          return prices.length ? Math.min(...prices) : null;
+        })
+        .catch((error) => {
+          console.warn("Could not load resale price for item", key, error);
+          return null;
+        }));
+    }
+    return resalePriceCache.get(key);
+  };
 
   const addMetric = (parent, label, value) => {
     const row = document.createElement("div");
@@ -41,10 +66,11 @@
 
     const valueWrap = document.createElement("div");
     valueWrap.className = "text-light text-truncate ml-2";
-    valueWrap.textContent = value == null ? "—" : number(value);
+    valueWrap.textContent = value == null ? "—" : (typeof value === "number" ? number(value) : String(value));
 
     row.append(labelWrap, valueWrap);
     parent.appendChild(row);
+    return valueWrap;
   };
 
   const makeCard = (item) => {
@@ -77,10 +103,12 @@
 
     const metrics = document.createElement("div");
     metrics.className = "px-2 pt-1";
-    addMetric(metrics, "Price", item.price);
+    const priceValue = addMetric(metrics, "Price", "Loading...");
+    getResalePrice(item.id).then((price) => {
+      priceValue.textContent = price === null ? "No Sellers" : number(price);
+    });
     addMetric(metrics, "RAP", item.rap);
     addMetric(metrics, "Quantity", item.totalQuantity);
-    addMetric(metrics, "Remaining Stock", item.remainingStock);
     addMetric(metrics, "Resales", item.resaleCount);
 
     card.append(nameWrap, imageWrap, metrics);

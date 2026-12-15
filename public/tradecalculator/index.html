@@ -89,19 +89,20 @@
       image.src = imageUrl(item) || "data:,";
       image.alt = item.name || "Rodix item";
       image.title = item.name || "";
-      setVisible(image, true);
+      setVisible(image, !slot.dataset.hovered);
       setVisible(select, false);
-      setVisible(remove, false);
+      setVisible(remove, Boolean(slot.dataset.hovered));
       slot.dataset.itemId = String(item.id);
     } else {
-      image.src = TARGET_IMAGE;
+      const isSelected = state.selectedSlot === absoluteIndex && state.inputMode === "CLICK_MODE_ITEM_PICK";
+      const isHovered = Boolean(slot.dataset.hovered);
+      image.src = isSelected ? TARGET_IMAGE : "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='250' height='250'><rect fill-opacity='0'/></svg>";
       image.alt = "";
       image.removeAttribute("title");
-      const isSelected = state.selectedSlot === absoluteIndex && state.inputMode === "CLICK_MODE_ITEM_PICK";
-      setVisible(image, !isSelected);
+      setVisible(image, isSelected);
       if (select) {
         select.setAttribute("src", SELECT_IMAGE);
-        setVisible(select, isSelected);
+        setVisible(select, isHovered && !isSelected);
       }
       setVisible(remove, false);
       delete slot.dataset.itemId;
@@ -350,16 +351,11 @@
     });
     grid.querySelectorAll(".trade-item").forEach(slot => {
       slot.addEventListener("pointerenter", () => {
-        const raw = Number(slot.dataset.itemSlot);
-        const index = side === "offer" ? raw : raw - 4;
-        const item = state[side][index];
-        if (!item) return;
-        const absoluteIndex = side === "offer" ? index : index + 4;
-        setVisible(byId("item_img_" + absoluteIndex), false);
-        setVisible(byId("item_select_" + absoluteIndex), false);
-        setVisible(byId("item_remove_" + absoluteIndex), true);
+        slot.dataset.hovered = "true";
+        updateSlot(side, Number(slot.dataset.itemSlot) - (side === "offer" ? 0 : 4));
       });
       slot.addEventListener("pointerleave", () => {
+        delete slot.dataset.hovered;
         updateSlot(side, Number(slot.dataset.itemSlot) - (side === "offer" ? 0 : 4));
       });
     });

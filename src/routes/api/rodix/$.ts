@@ -1,17 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// rodix.lol sends no CORS headers and marks its images same-origin only, so the
-// player page cannot read it from the browser. This relays a fixed allowlist of
-// read-only public paths; anything else is refused.
+// rodix.lol sends no CORS headers and marks its images same-origin only, so
+// browser pages read its public API and images through this read-only relay.
 const UPSTREAM = "https://www.rodix.lol";
-const JSON_PATHS = [/^api\/users\/\d+\/(profile|inventory)$/, /^api\/catalog\/items\/\d+$/, /^api\/catalog\/items\/\d+\/resales$/];
+const JSON_PATHS = [
+  /^api\/users\/\d+\/(profile|inventory)$/,
+  /^api\/catalog\/items\/\d+$/,
+  /^api\/catalog\/items\/\d+\/resales$/,
+  /^api\/catalog\/search$/,
+];
 const IMAGE_PATH =
   /^(avatars|avatar-images|catalog-assets|community-images|assets\/avatar-items)\/[A-Za-z0-9_\-/]+\.(png|jpe?g|webp)$/;
 
 export const Route = createFileRoute("/api/rodix/$")({
   server: {
     handlers: {
-      GET: async ({ params }) => {
+      GET: async ({ params, request }) => {
         const path = params._splat ?? "";
         const isJson = JSON_PATHS.some((re) => re.test(path));
         const isImage = !isJson && IMAGE_PATH.test(path);
@@ -19,9 +23,10 @@ export const Route = createFileRoute("/api/rodix/$")({
 
         let upstream: Response;
         try {
-          upstream = await fetch(`${UPSTREAM}/${path}`, {
+          const incomingUrl = new URL(request.url);
+          const query = isJson ? incomingUrl.search : "";
+          upstream = await fetch(`${UPSTREAM}/${path}${query}`, {
             headers: { accept: isJson ? "application/json" : "image/*" },
-            // Presence changes frequently; never serve a cached profile response.
             cache: "no-store",
           });
         } catch {

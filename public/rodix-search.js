@@ -171,7 +171,8 @@
 
   /* ---------- limiteds tab: live Rodix limited catalog ---------- */
   var RODIX_CATALOG_API = "/api/rodix/api/catalog/search?SortType=recent&SalesType=limited&CreatorName=Rodix&IncludeNotForSale=true";
-  var CATALOG_PAGE_SIZE = 24;
+  // Keep pagination in sync with the main catalog loader.
+  var CATALOG_PAGE_SIZE = 30;
   var itemInput = modal.querySelector("#global_item_search_textbox");
   var itemClear = modal.querySelector("#global_item_search_textbox_clear");
   var itemBox = modal.querySelector("[data-ref=global_item_search_mix_container]");
@@ -241,16 +242,16 @@
       }).then(function (payload) {
         if (!payload || !Array.isArray(payload.items)) throw new Error("Unexpected Rodix catalog response.");
         var pageItems = payload.items;
-        var added = 0;
+        var addedThisPage = 0;
         pageItems.forEach(function (item) {
-          if (!item || item.isLimited !== true) return;
+          if (!item) return;
           var key = item.id != null ? String(item.id) : String(item.name || "");
           if (seen[key]) return;
           seen[key] = true;
           collected.push(item);
-          added++;
+          addedThisPage++;
         });
-        if (pageItems.length < CATALOG_PAGE_SIZE || added === 0) return;
+        if (pageItems.length < CATALOG_PAGE_SIZE || addedThisPage === 0) return;
         cursor += pageItems.length;
         return loadPage();
       });

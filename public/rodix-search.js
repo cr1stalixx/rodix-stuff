@@ -358,5 +358,20 @@
   playerInput.addEventListener("input", renderPlayers);
   playerClear.addEventListener("click", function () { playerInput.value = ""; renderPlayers(); playerInput.focus(); });
 
+
+  (function setupTradingDropdown() {
+    var style = document.createElement("style");
+    style.textContent = ".main-navbar-ul>.navbar_menu_item_outer.rodix-nav-trading{display:block!important;position:relative}.main-navbar-ul>.navbar_menu_item_outer.rodix-nav-trading>.dropdown-menu{display:none!important;position:absolute;top:100%;left:0;width:160px;min-width:160px;margin:0;padding:4px 0;background:#35393e;border:0;border-radius:0;box-shadow:0 4px 10px rgba(0,0,0,.3);z-index:2100}.main-navbar-ul>.navbar_menu_item_outer.rodix-nav-trading:hover>.dropdown-menu,.main-navbar-ul>.navbar_menu_item_outer.rodix-nav-trading:focus-within>.dropdown-menu{display:block!important}.rodix-trading-menu a{display:flex;align-items:center;gap:8px;width:160px;height:41.75px;min-height:41.75px;padding:7px 8px;color:#aaa;text-decoration:none;font-size:12px;font-weight:400;line-height:18px;white-space:nowrap}.rodix-trading-menu a:hover,.rodix-trading-menu a:focus{background:#4b5259;color:#fff}.rodix-trading-menu-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 2.35em;width:2.35em;height:2.35em;color:#fff}.rodix-trading-menu-icon svg{width:100%;height:100%;fill:currentColor}";
+    document.head.appendChild(style);
+    var nav = document.getElementById("navbarTradingDropdown");
+    var item = nav && nav.closest(".navbar_menu_item_outer");
+    if (!item) return;
+    item.classList.add("rodix-nav-trading");
+    var menu = item.querySelector(".dropdown-menu");
+    if (!menu) return;
+    menu.classList.add("rodix-trading-menu");
+    menu.innerHTML = '<a href="/tradecalculator" target="_top"><span class="rodix-trading-menu-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm2 3v3h3V6H6zm0 5v3h3v-3H6zm0 5v3h3v-3H6zm5-10v3h7V6h-7zm0 5v3h7v-3h-7zm0 5v3h7v-3h-7z" fill="currentColor"/></svg></span><span>Trade Calculator</span></a>';
+  })();
+
   window.RodixSearch = { open: openSearch, close: closeSearch, rankPlayers: rankPlayers, matchPlayers: matchPlayers };
 })();

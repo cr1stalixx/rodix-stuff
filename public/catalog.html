@@ -309,6 +309,28 @@
       allItems = collectedItems
         .filter((item) => item && item.isLimited === true)
         .sort((a, b) => Number(b.rap ?? 0) - Number(a.rap ?? 0));
+
+      // Publish the catalog's successfully loaded limiteds for the global
+      // search modal. Search pages read this cache instead of making their
+      // own API request (which may be blocked by their page CSP).
+      const sharedItems = allItems.map((item) => ({
+        id: item.id,
+        name: item.name,
+        image: item.image,
+        rap: item.rap,
+        totalQuantity: item.totalQuantity,
+        resaleCount: item.resaleCount,
+        isLimited: item.isLimited
+      }));
+      try {
+        localStorage.setItem("rodix-limiteds-cache", JSON.stringify({
+          savedAt: Date.now(),
+          items: sharedItems
+        }));
+      } catch (cacheError) {
+        console.warn("Could not save Rodix limiteds for global search:", cacheError);
+      }
+      window.dispatchEvent(new CustomEvent("rodix-limiteds-ready", { detail: sharedItems }));
       applySearch();
     } catch (error) {
       console.error("Failed to load Rodix limited catalog:", error);

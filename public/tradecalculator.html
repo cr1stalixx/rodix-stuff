@@ -242,6 +242,9 @@
 
       const amount = document.createElement("span");
       amount.className = "trade-delta-amount";
+      // Apply the win/loss color directly to the amount so the number itself
+      // always reflects the result, regardless of inherited stylesheet rules.
+      amount.style.color = difference > 0 ? "#65c993" : difference < 0 ? "#e88787" : "#e1e6e9";
       const arrow = document.createElement("span");
       arrow.className = "trade-delta-arrow";
       arrow.setAttribute("aria-hidden", "true");

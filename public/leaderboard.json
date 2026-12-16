@@ -1,129 +1,138 @@
 {
-  "updated": "2026-12-16T18:33:15.158Z",
+  "updated": "2026-12-16T23:41:28.897Z",
   "users": [
     {
       "id": 1012,
       "name": "hit",
       "limiteds": 38,
       "copies": 82,
-      "rap": 139932,
+      "rap": 252921,
       "value": 0,
       "avatarUrl": "/avatars/6df9ba3446614b040f9264812f1183a174e8a14a6fd89b43ead9a20ec9294834.png"
-    },
-    {
-      "id": 312,
-      "name": "crypto",
-      "limiteds": 44,
-      "copies": 72,
-      "rap": 105866,
-      "value": 0,
-      "avatarUrl": "/avatars/ea065814d6c9f2c660ee67b9a2286a25919d56de5d50006f491811871b93bfff.png"
-    },
-    {
-      "id": 376,
-      "name": "0_0",
-      "limiteds": 38,
-      "copies": 63,
-      "rap": 101443,
-      "value": 0,
-      "avatarUrl": "/avatars/508935b2e45e493750ff198538dff104ce7301e7a48fa03171b3da8117133842.png"
-    },
-    {
-      "id": 344,
-      "name": "CvC",
-      "limiteds": 36,
-      "copies": 59,
-      "rap": 68328,
-      "value": 0,
-      "avatarUrl": "/avatars/fa004a2600142e23b75e04ae37ff8fa1414d38b6a1c8394591bf18478c9ecf93.png"
-    },
-    {
-      "id": 1,
-      "name": "Rodix",
-      "limiteds": 65,
-      "copies": 85,
-      "rap": 68158,
-      "value": 0,
-      "avatarUrl": "/avatars/6417821718ce21603fb0e3e94d8994a4598717a1857486de5a1e38874b4ce5c3.png"
     },
     {
       "id": 82,
       "name": "MattDusek",
       "limiteds": 46,
       "copies": 62,
-      "rap": 64402,
+      "rap": 156620,
       "value": 0,
       "avatarUrl": "/avatars/ae319a4864fd17809a0686ed8a0f5662d8cea3717a258cc4a3069bfaa9984434.png"
     },
     {
-      "id": 23,
-      "name": "Azuma",
-      "limiteds": 53,
-      "copies": 53,
-      "rap": 62789,
+      "id": 376,
+      "name": "0_0",
+      "limiteds": 38,
+      "copies": 63,
+      "rap": 134370,
       "value": 0,
-      "avatarUrl": "/avatars/6922986314f01a89635e79f2d1ef0eb42f262a248c70719bf505a86d3bb051b7.png"
+      "avatarUrl": "/avatars/508935b2e45e493750ff198538dff104ce7301e7a48fa03171b3da8117133842.png"
+    },
+    {
+      "id": 312,
+      "name": "crypto",
+      "limiteds": 44,
+      "copies": 72,
+      "rap": 124754,
+      "value": 0,
+      "avatarUrl": "/avatars/ea065814d6c9f2c660ee67b9a2286a25919d56de5d50006f491811871b93bfff.png"
+    },
+    {
+      "id": 1,
+      "name": "Rodix",
+      "limiteds": 65,
+      "copies": 85,
+      "rap": 119160,
+      "value": 0,
+      "avatarUrl": "/avatars/6417821718ce21603fb0e3e94d8994a4598717a1857486de5a1e38874b4ce5c3.png"
     },
     {
       "id": 37,
       "name": "okey",
       "limiteds": 31,
       "copies": 49,
-      "rap": 49793,
+      "rap": 118203,
       "value": 0,
       "avatarUrl": "/avatars/9df018cf25ef0c5c54822a0d38ef72de7cd04daad1b116605303d365742aae8a.png"
     },
     {
-      "id": 38,
-      "name": "tf2chel",
-      "limiteds": 38,
-      "copies": 67,
-      "rap": 49540,
+      "id": 344,
+      "name": "CvC",
+      "limiteds": 36,
+      "copies": 59,
+      "rap": 88800,
       "value": 0,
-      "avatarUrl": "/avatars/d4690a79a977b63ed63c327a7b556a761eb0dd73ff5ec54fe2e89be1b829fa5c.png"
-    },
-    {
-      "id": 345,
-      "name": "you",
-      "limiteds": 25,
-      "copies": 53,
-      "rap": 41963,
-      "value": 0,
-      "avatarUrl": "/avatars/60fb2d85d9607a263537e8b5ba59b60ef25a078af824775ac24ff8294520ac85.png"
+      "avatarUrl": "/avatars/fa004a2600142e23b75e04ae37ff8fa1414d38b6a1c8394591bf18478c9ecf93.png"
     },
     {
       "id": 279,
       "name": "RyaCast",
       "limiteds": 41,
       "copies": 45,
-      "rap": 39956,
+      "rap": 75847,
       "value": 0,
       "avatarUrl": "/avatars/77d659fec71f124525a01b7466af3e5f36c22434e8e27a9c8169172e2a28fc20.png"
     },
     {
-      "id": 1084,
-      "name": "ltc",
-      "limiteds": 15,
-      "copies": 29,
-      "rap": 31433,
+      "id": 38,
+      "name": "tf2chel",
+      "limiteds": 38,
+      "copies": 67,
+      "rap": 71152,
       "value": 0,
-      "avatarUrl": "/avatars/dcc8f04d3d8fc976beb19b4e5fa3e339e2727a36fc8c22e18e6b80232379f8fe.png"
+      "avatarUrl": "/avatars/d4690a79a977b63ed63c327a7b556a761eb0dd73ff5ec54fe2e89be1b829fa5c.png"
+    },
+    {
+      "id": 15,
+      "name": "lite",
+      "limiteds": 23,
+      "copies": 43,
+      "rap": 68446,
+      "value": 0,
+      "avatarUrl": "/avatars/a26ce00d350c946a39d41d14e92399a9d0ade3f500b1f8305bbcfd85434acf60.png"
+    },
+    {
+      "id": 484,
+      "name": "GGSLOL",
+      "limiteds": 20,
+      "copies": 20,
+      "rap": 49471,
+      "value": 0,
+      "avatarUrl": "/avatars/4507d09f7b2e79afa303864bd54b939a54fb082aefb507d28328eadc61539838.png"
+    },
+    {
+      "id": 345,
+      "name": "you",
+      "limiteds": 25,
+      "copies": 53,
+      "rap": 47840,
+      "value": 0,
+      "avatarUrl": "/avatars/60fb2d85d9607a263537e8b5ba59b60ef25a078af824775ac24ff8294520ac85.png"
     },
     {
       "id": 356,
       "name": "dlc",
       "limiteds": 23,
       "copies": 24,
-      "rap": 29962,
+      "rap": 43026,
       "value": 0,
       "avatarUrl": "/avatars/574e5654398bc32cfe506296ed63b787e5ac4ce37f3f230b458bf743904d8eaf.png"
+    },
+    {
+      "id": 1084,
+      "name": "ltc",
+      "limiteds": 15,
+      "copies": 29,
+      "rap": 41206,
+      "value": 0,
+      "avatarUrl": "/avatars/dcc8f04d3d8fc976beb19b4e5fa3e339e2727a36fc8c22e18e6b80232379f8fe.png"
     },
     {
       "id": 14,
       "name": "tap",
       "limiteds": 22,
       "copies": 38,
-      "rap": 28062,
+      "rap": 39966,
       "value": 0,
       "avatarUrl": "/avatars/b6ddd178924ad5857c5f1a6f34bbb4a172b1ecad1181084371e2e6335ee7a7c4.png"
     },
@@ -132,63 +141,135 @@
       "name": "MrDoomBringer",
       "limiteds": 19,
       "copies": 25,
-      "rap": 27935,
+      "rap": 33062,
       "value": 0,
       "avatarUrl": "/avatars/3cde98fdad8dd6f1b5f59f6c603ac63d3d6d6deacb8f8ea0942c143ce9fb4615.png"
-    },
-    {
-      "id": 15,
-      "name": "lite",
-      "limiteds": 23,
-      "copies": 43,
-      "rap": 24446,
-      "value": 0,
-      "avatarUrl": "/avatars/a26ce00d350c946a39d41d14e92399a9d0ade3f500b1f8305bbcfd85434acf60.png"
-    },
-    {
-      "id": 21,
-      "name": "Chitra",
-      "limiteds": 29,
-      "copies": 34,
-      "rap": 20347,
-      "value": 0,
-      "avatarUrl": "/avatars/79b6178e4d391ac511fa63fc80f69e6b597a9ac582a21fc90a62a2b563b7f5a8.png"
-    },
-    {
-      "id": 334,
-      "name": "die",
-      "limiteds": 15,
-      "copies": 38,
-      "rap": 20347,
-      "value": 0,
-      "avatarUrl": "/avatars/264bcb177efc975bbc7341fd71905bc68f5edf2c83b505bcb4a4c98e8c2043fe.png"
-    },
-    {
-      "id": 3,
-      "name": "Kiklip_Offical",
-      "limiteds": 12,
-      "copies": 14,
-      "rap": 19887,
-      "value": 0,
-      "avatarUrl": "/avatars/90890f733d8e4e69a3cf15981bd2abded58eec0dc4b0b59006fecf23c9ab0b02.png"
-    },
-    {
-      "id": 484,
-      "name": "GGSLOL",
-      "limiteds": 20,
-      "copies": 20,
-      "rap": 19657,
-      "value": 0,
-      "avatarUrl": "/avatars/4507d09f7b2e79afa303864bd54b939a54fb082aefb507d28328eadc61539838.png"
     },
     {
       "id": 1134,
       "name": "owner",
       "limiteds": 8,
       "copies": 10,
-      "rap": 19175,
+      "rap": 32375,
       "value": 0,
       "avatarUrl": "/avatars/da1e3483d38f06b6830a7a6e7e4345c0addac3bdcc7da1c2513cfc458e796cb7.png"
+    },
+    {
+      "id": 3,
+      "name": "Kiklip_Offical",
+      "limiteds": 12,
+      "copies": 14,
+      "rap": 32052,
+      "value": 0,
+      "avatarUrl": "/avatars/90890f733d8e4e69a3cf15981bd2abded58eec0dc4b0b59006fecf23c9ab0b02.png"
+    },
+    {
+      "id": 45,
+      "name": "gum",
+      "limiteds": 11,
+      "copies": 12,
+      "rap": 31411,
+      "value": 0,
+      "avatarUrl": "/avatars/a8eff372496da31223d51be8dbe4c4cf59256bff7f2909bdfe34d1300f641a07.png"
+    },
+    {
+      "id": 198,
+      "name": "Ino",
+      "limiteds": 5,
+      "copies": 9,
+      "rap": 29031,
+      "value": 0,
+      "avatarUrl": "/avatars/5eacd2c17d75aa81dcbea5b39bdcecb69f1d8379a9f64cbb5712b7f1bb13d0f2.png"
+    },
+    {
+      "id": 290,
+      "name": "scp",
+      "limiteds": 22,
+      "copies": 31,
+      "rap": 27366,
+      "value": 0,
+      "avatarUrl": "/avatars/1c4dd150084333a7431c7d7c5293ccf1113394e5e7aadcfbe7e44f931987ba6a.png"
+    },
+    {
+      "id": 622,
+      "name": "supra",
+      "limiteds": 4,
+      "copies": 4,
+      "rap": 26048,
+      "value": 0,
+      "avatarUrl": "/avatars/f7e843e7820da239d51f9a80ffcc86e418227707c8c99895189adbd3125a13ab.png"
+    },
+    {
+      "id": 334,
+      "name": "die",
+      "limiteds": 15,
+      "copies": 38,
+      "rap": 24870,
+      "value": 0,
+      "avatarUrl": "/avatars/264bcb177efc975bbc7341fd71905bc68f5edf2c83b505bcb4a4c98e8c2043fe.png"
+    },
+    {
+      "id": 30,
+      "name": "mvp",
+      "limiteds": 15,
+      "copies": 19,
+      "rap": 24640,
+      "value": 0,
+      "avatarUrl": "/avatars/976c82bf7d7455a8cc384c5132c47d4831cf7124427a2e58e2fd81bb7b819398.png"
+    },
+    {
+      "id": 35,
+      "name": "sxxxnei",
+      "limiteds": 7,
+      "copies": 7,
+      "rap": 22892,
+      "value": 0,
+      "avatarUrl": "/avatars/1f1aef4762aa08aa37d3fcd488d4f46a6b0dac76fbc6f2e51d7d9377335ca241.png"
+    },
+    {
+      "id": 21,
+      "name": "Chitra",
+      "limiteds": 29,
+      "copies": 34,
+      "rap": 22681,
+      "value": 0,
+      "avatarUrl": "/avatars/79b6178e4d391ac511fa63fc80f69e6b597a9ac582a21fc90a62a2b563b7f5a8.png"
+    },
+    {
+      "id": 64,
+      "name": "Dignity",
+      "limiteds": 5,
+      "copies": 6,
+      "rap": 21545,
+      "value": 0,
+      "avatarUrl": "/avatars/f691484474f1dc41685f76ecc4c36ed0c3139a32c8b3ab4ff0b93fa5ad3b8db4.png"
+    },
+    {
+      "id": 10,
+      "name": "azx",
+      "limiteds": 25,
+      "copies": 27,
+      "rap": 21185,
+      "value": 0,
+      "avatarUrl": "/avatars/a36b0d625c72653915248a60b417ce6f1661f62c8565b3c8863e548e91b9fd47.png"
+    },
+    {
+      "id": 1080,
+      "name": "NaN",
+      "limiteds": 8,
+      "copies": 9,
+      "rap": 20894,
+      "value": 0,
+      "avatarUrl": "/avatars/3919adb8515e6942a7b9827c58b0bae2255b864d89ce8f75cc1ce8161d8bb5b0.png"
+    },
+    {
+      "id": 353,
+      "name": "kitan",
+      "limiteds": 13,
+      "copies": 14,
+      "rap": 20088,
+      "value": 0,
+      "avatarUrl": "/avatars/05dcb3c45e30acd8cd52564e5318016b94083e0e3512c5fb4b453eac073503b3.png"
     },
     {
       "id": 1554,
@@ -199,56 +280,20 @@
       "value": 0
     },
     {
-      "id": 30,
-      "name": "mvp",
-      "limiteds": 15,
-      "copies": 19,
-      "rap": 14640,
-      "value": 0,
-      "avatarUrl": "/avatars/976c82bf7d7455a8cc384c5132c47d4831cf7124427a2e58e2fd81bb7b819398.png"
-    },
-    {
-      "id": 10,
-      "name": "azx",
-      "limiteds": 25,
-      "copies": 27,
-      "rap": 14141,
-      "value": 0,
-      "avatarUrl": "/avatars/a36b0d625c72653915248a60b417ce6f1661f62c8565b3c8863e548e91b9fd47.png"
-    },
-    {
       "id": 548,
       "name": "1000",
       "limiteds": 13,
       "copies": 13,
-      "rap": 13958,
+      "rap": 16384,
       "value": 0,
       "avatarUrl": "/avatars/27a6d3ed20ee206a45e00427ea70200373106a58e3a8845d680cf9915d3b0dcc.png"
-    },
-    {
-      "id": 290,
-      "name": "scp",
-      "limiteds": 22,
-      "copies": 31,
-      "rap": 11486,
-      "value": 0,
-      "avatarUrl": "/avatars/1c4dd150084333a7431c7d7c5293ccf1113394e5e7aadcfbe7e44f931987ba6a.png"
-    },
-    {
-      "id": 1080,
-      "name": "NaN",
-      "limiteds": 8,
-      "copies": 9,
-      "rap": 10240,
-      "value": 0,
-      "avatarUrl": "/avatars/3919adb8515e6942a7b9827c58b0bae2255b864d89ce8f75cc1ce8161d8bb5b0.png"
     },
     {
       "id": 13,
       "name": "1x1",
       "limiteds": 26,
       "copies": 30,
-      "rap": 10158,
+      "rap": 14587,
       "value": 0,
       "avatarUrl": "/avatars/608dc353e800eea487b8f198e968d76e82ce111bb224deb54f0b8c418c9af332.png"
     },
@@ -257,70 +302,61 @@
       "name": "Torlyu",
       "limiteds": 7,
       "copies": 7,
-      "rap": 9862,
+      "rap": 12630,
       "value": 0,
       "avatarUrl": "/avatars/31e61a7648f5837c5e319fb1fcbfd6a78eb43d2f17a75b319ad2d97cf71da389.png"
-    },
-    {
-      "id": 64,
-      "name": "Dignity",
-      "limiteds": 5,
-      "copies": 6,
-      "rap": 9545,
-      "value": 0,
-      "avatarUrl": "/avatars/f691484474f1dc41685f76ecc4c36ed0c3139a32c8b3ab4ff0b93fa5ad3b8db4.png"
     },
     {
       "id": 252,
       "name": "park",
       "limiteds": 14,
       "copies": 15,
-      "rap": 8728,
+      "rap": 11424,
       "value": 0,
       "avatarUrl": "/avatars/0c7c29dd734ac95dcc1bb87eef806f52bfb840db55498a23c255dd869f6aaaf8.png"
-    },
-    {
-      "id": 24,
-      "name": "josh",
-      "limiteds": 8,
-      "copies": 8,
-      "rap": 7894,
-      "value": 0,
-      "avatarUrl": "/avatars/0c8c731a74a4f67e02528cf09caf4a97e1ba5f24ee07cfa35b2e4d64419506f9.png"
-    },
-    {
-      "id": 41,
-      "name": "cat",
-      "limiteds": 6,
-      "copies": 6,
-      "rap": 7837,
-      "value": 0,
-      "avatarUrl": "/avatars/eb9d25dd30eb5e547c6ff5a7b854aea033f29da13538de354791a01d66b9687d.png"
-    },
-    {
-      "id": 32,
-      "name": "847",
-      "limiteds": 15,
-      "copies": 15,
-      "rap": 6913,
-      "value": 0,
-      "avatarUrl": "/avatars/4093f002253ac346b8d8624fc8972a311eb92f890fff37c1a944ac03c438e01c.png"
     },
     {
       "id": 62,
       "name": "xya",
       "limiteds": 12,
       "copies": 13,
-      "rap": 6858,
+      "rap": 10488,
       "value": 0,
       "avatarUrl": "/avatars/2fbe08db4b6aea945ff3ee2c2be702c248e19278077efb811170b60b0f5bfff3.png"
+    },
+    {
+      "id": 32,
+      "name": "847",
+      "limiteds": 15,
+      "copies": 15,
+      "rap": 10441,
+      "value": 0,
+      "avatarUrl": "/avatars/4093f002253ac346b8d8624fc8972a311eb92f890fff37c1a944ac03c438e01c.png"
+    },
+    {
+      "id": 41,
+      "name": "cat",
+      "limiteds": 6,
+      "copies": 6,
+      "rap": 9846,
+      "value": 0,
+      "avatarUrl": "/avatars/eb9d25dd30eb5e547c6ff5a7b854aea033f29da13538de354791a01d66b9687d.png"
+    },
+    {
+      "id": 24,
+      "name": "josh",
+      "limiteds": 8,
+      "copies": 8,
+      "rap": 9834,
+      "value": 0,
+      "avatarUrl": "/avatars/0c8c731a74a4f67e02528cf09caf4a97e1ba5f24ee07cfa35b2e4d64419506f9.png"
     },
     {
       "id": 68,
       "name": "ara",
       "limiteds": 8,
       "copies": 10,
-      "rap": 6300,
+      "rap": 9115,
       "value": 0,
       "avatarUrl": "/avatars/6ae9f94e2e2ad731d4b953038afb2f940bdb3602a0231ea34bed42d990f2411a.png"
     },
@@ -329,45 +365,71 @@
       "name": "pip",
       "limiteds": 10,
       "copies": 10,
-      "rap": 6005,
+      "rap": 7057,
       "value": 0,
       "avatarUrl": "/avatars/da6ee7c4aa09c1165d63c061762dfcbfff40502545f8211336624902edebec52.png"
-    },
-    {
-      "id": 35,
-      "name": "sxxxnei",
-      "limiteds": 7,
-      "copies": 7,
-      "rap": 5692,
-      "value": 0,
-      "avatarUrl": "/avatars/1f1aef4762aa08aa37d3fcd488d4f46a6b0dac76fbc6f2e51d7d9377335ca241.png"
-    },
-    {
-      "id": 353,
-      "name": "kitan",
-      "limiteds": 13,
-      "copies": 14,
-      "rap": 5603,
-      "value": 0,
-      "avatarUrl": "/avatars/05dcb3c45e30acd8cd52564e5318016b94083e0e3512c5fb4b453eac073503b3.png"
     },
     {
       "id": 33,
       "name": "Ban",
       "limiteds": 15,
       "copies": 16,
-      "rap": 5305,
+      "rap": 6114,
       "value": 0,
       "avatarUrl": "/avatars/0dee7b87db8b3dc6ba4291bc897d99e9134913c1879221e8c693e9d2554b89c3.png"
     },
     {
-      "id": 198,
-      "name": "Ino",
-      "limiteds": 5,
-      "copies": 9,
-      "rap": 5031,
+      "id": 289,
+      "name": "God",
+      "limiteds": 6,
+      "copies": 6,
+      "rap": 6114,
       "value": 0,
-      "avatarUrl": "/avatars/5eacd2c17d75aa81dcbea5b39bdcecb69f1d8379a9f64cbb5712b7f1bb13d0f2.png"
+      "avatarUrl": "/avatars/8c7c572378a4e1cd48c040ff8022249ce9c919b60a20b0412e447266f7c2cce6.png"
+    },
+    {
+      "id": 1603,
+      "name": "0_v",
+      "limiteds": 0,
+      "copies": 0,
+      "rap": 6000,
+      "value": 0
+    },
+    {
+      "id": 313,
+      "name": "nil",
+      "limiteds": 5,
+      "copies": 7,
+      "rap": 5804,
+      "value": 0,
+      "avatarUrl": "/avatars/cef3e6b683f84b62c82980d060bd950ee43b1c605c336e8dfcb6ec3098aaedf2.png"
+    },
+    {
+      "id": 868,
+      "name": "vip",
+      "limiteds": 3,
+      "copies": 3,
+      "rap": 5677,
+      "value": 0,
+      "avatarUrl": "/avatars/c66e69e1054035de363d87af4b795b84100311abffcca5f21094e6d206a2c7b1.png"
+    },
+    {
+      "id": 375,
+      "name": "555",
+      "limiteds": 5,
+      "copies": 5,
+      "rap": 5355,
+      "value": 0,
+      "avatarUrl": "/avatars/3208cb56ac3f327c9fb3fdaadd06d69083c59b0bae6df23988a0d7ecfda3a647.png"
+    },
+    {
+      "id": 1458,
+      "name": "Ahmed_7827395",
+      "limiteds": 2,
+      "copies": 2,
+      "rap": 5029,
+      "value": 0,
+      "avatarUrl": "/avatars/1082acb783b8e82e58d9cce302cc81a8fb4b6e3e4e9f03634401124b05e810fa.png"
     },
     {
       "id": 813,
@@ -388,139 +450,112 @@
       "avatarUrl": "/avatars/158a9aded07f16eb93b160d8fcd19357ffda7d130d14444dae5c4cd46760b706.png"
     },
     {
-      "id": 375,
-      "name": "555",
-      "limiteds": 5,
-      "copies": 5,
-      "rap": 4155,
+      "id": 36,
+      "name": "666",
+      "limiteds": 10,
+      "copies": 10,
+      "rap": 4638,
       "value": 0,
-      "avatarUrl": "/avatars/3208cb56ac3f327c9fb3fdaadd06d69083c59b0bae6df23988a0d7ecfda3a647.png"
-    },
-    {
-      "id": 868,
-      "name": "vip",
-      "limiteds": 3,
-      "copies": 3,
-      "rap": 4147,
-      "value": 0,
-      "avatarUrl": "/avatars/c66e69e1054035de363d87af4b795b84100311abffcca5f21094e6d206a2c7b1.png"
-    },
-    {
-      "id": 289,
-      "name": "God",
-      "limiteds": 6,
-      "copies": 6,
-      "rap": 4079,
-      "value": 0,
-      "avatarUrl": "/avatars/8c7c572378a4e1cd48c040ff8022249ce9c919b60a20b0412e447266f7c2cce6.png"
-    },
-    {
-      "id": 622,
-      "name": "supra",
-      "limiteds": 4,
-      "copies": 4,
-      "rap": 4048,
-      "value": 0,
-      "avatarUrl": "/avatars/f7e843e7820da239d51f9a80ffcc86e418227707c8c99895189adbd3125a13ab.png"
+      "avatarUrl": "/avatars/d1ccac03f91a560a3b9a8d73b8bc9da8bb2ee612f43fb6b45cca774750d3681d.png"
     },
     {
       "id": 1203,
       "name": "zell",
       "limiteds": 4,
       "copies": 4,
-      "rap": 3789,
+      "rap": 4598,
       "value": 0,
       "avatarUrl": "/avatars/a7003e74161add16c26de28a352128214acca07dc1e726575841d9d59872a4db.png"
-    },
-    {
-      "id": 140,
-      "name": "TH3R0BL0X1AN",
-      "limiteds": 7,
-      "copies": 7,
-      "rap": 3395,
-      "value": 0,
-      "avatarUrl": "/avatars/88118bcedb8b18a551a821d1102297680d4112dd3859b6c35ce0f3a39da80496.png"
     },
     {
       "id": 1313,
       "name": "mutt",
       "limiteds": 1,
       "copies": 1,
-      "rap": 3000,
+      "rap": 4200,
       "value": 0,
       "avatarUrl": "/avatars/ea0f11936f0815706bd2dab8f98244e86bde9c971764d0ebc1d39989eb8d2bd9.png"
-    },
-    {
-      "id": 1136,
-      "name": "headshoot",
-      "limiteds": 2,
-      "copies": 2,
-      "rap": 2970,
-      "value": 0,
-      "avatarUrl": "/avatars/6d814d42859d0c165cc8a60a06f368b0ac907b8ffcb69620cf1add701f1357ea.png"
-    },
-    {
-      "id": 36,
-      "name": "666",
-      "limiteds": 10,
-      "copies": 10,
-      "rap": 2962,
-      "value": 0,
-      "avatarUrl": "/avatars/d1ccac03f91a560a3b9a8d73b8bc9da8bb2ee612f43fb6b45cca774750d3681d.png"
-    },
-    {
-      "id": 12,
-      "name": "C4rrlosvr",
-      "limiteds": 8,
-      "copies": 8,
-      "rap": 2761,
-      "value": 0,
-      "avatarUrl": "/avatars/aa6476b9f711e7482ac2bb6c1562db1fcf036dc8d36bcab4326ac655ea8c1607.png"
     },
     {
       "id": 894,
       "name": "the",
       "limiteds": 4,
       "copies": 5,
-      "rap": 2474,
+      "rap": 4079,
       "value": 0,
       "avatarUrl": "/avatars/a9b97e584d265dbc12c1c623f6043bd823db929349095e8fbd371277c8c05859.png"
     },
     {
-      "id": 313,
-      "name": "nil",
-      "limiteds": 5,
+      "id": 140,
+      "name": "TH3R0BL0X1AN",
+      "limiteds": 7,
       "copies": 7,
-      "rap": 2457,
+      "rap": 4049,
       "value": 0,
-      "avatarUrl": "/avatars/cef3e6b683f84b62c82980d060bd950ee43b1c605c336e8dfcb6ec3098aaedf2.png"
+      "avatarUrl": "/avatars/88118bcedb8b18a551a821d1102297680d4112dd3859b6c35ce0f3a39da80496.png"
     },
     {
       "id": 371,
       "name": "llx",
       "limiteds": 2,
       "copies": 2,
-      "rap": 2370,
+      "rap": 3833,
       "value": 0,
       "avatarUrl": "/avatars/4869b080bf7de0221730cb30796a018ddd30a7e2c72afd27f1cc21fea2877afc.png"
     },
     {
-      "id": 45,
-      "name": "gum",
-      "limiteds": 11,
-      "copies": 12,
-      "rap": 2280,
+      "id": 12,
+      "name": "C4rrlosvr",
+      "limiteds": 8,
+      "copies": 8,
+      "rap": 3570,
       "value": 0,
-      "avatarUrl": "/avatars/a8eff372496da31223d51be8dbe4c4cf59256bff7f2909bdfe34d1300f641a07.png"
+      "avatarUrl": "/avatars/aa6476b9f711e7482ac2bb6c1562db1fcf036dc8d36bcab4326ac655ea8c1607.png"
     },
     {
       "id": 360,
       "name": "dead",
       "limiteds": 2,
       "copies": 2,
-      "rap": 1978,
+      "rap": 2787,
       "value": 0,
       "avatarUrl": "/avatars/af60ff594528440dfea50494ce3c17f67dcf2cc431afc012e95d9831a4b12dfc.png"
+    },
+    {
+      "id": 1136,
+      "name": "headshoot",
+      "limiteds": 2,
+      "copies": 2,
+      "rap": 2509,
+      "value": 0,
+      "avatarUrl": "/avatars/6d814d42859d0c165cc8a60a06f368b0ac907b8ffcb69620cf1add701f1357ea.png"
+    },
+    {
+      "id": 330,
+      "name": "one",
+      "limiteds": 2,
+      "copies": 2,
+      "rap": 1926,
+      "value": 0,
+      "avatarUrl": "/avatars/ff79b974e06f440b239f074cc5e6520b6179810bcef268c745bc712b916afe7f.png"
+    },
+    {
+      "id": 164,
+      "name": "Shedletsky",
+      "limiteds": 2,
+      "copies": 2,
+      "rap": 1912,
+      "value": 0,
+      "avatarUrl": "/avatars/1f37aba88710be8cba1186e73b3764f2025969f9120622e19f4f4596a7c3d01a.png"
+    },
+    {
+      "id": 1322,
+      "name": "iTrapped",
+      "limiteds": 1,
+      "copies": 1,
+      "rap": 1857,
+      "value": 0,
+      "avatarUrl": "/avatars/c279b9bba5de27f0844adacc4b69de3bd0a575f7ea3090436ac18d4674f6fd17.png"
     },
     {
       "id": 17,
@@ -530,15 +565,6 @@
       "rap": 1713,
       "value": 0,
       "avatarUrl": "/avatars/1b9a77f66972e546994dd3132f65caeed687f247ef1bea530f6cf9f8fc95a66e.png"
-    },
-    {
-      "id": 420,
-      "name": "war",
-      "limiteds": 2,
-      "copies": 3,
-      "rap": 1660,
-      "value": 0,
-      "avatarUrl": "/avatars/7aa90f1c50cf2d713877e96308dd21a7c00877d03c0589d3ca00a04f65cd9c9c.png"
     },
     {
       "id": 442,
@@ -586,22 +612,22 @@
       "avatarUrl": "/avatars/560c6baad28a29306e7bde9d1ce2cb2fb5533be26cd812a015f94eef58860d37.png"
     },
     {
+      "id": 1158,
+      "name": "Axes",
+      "limiteds": 1,
+      "copies": 2,
+      "rap": 1032,
+      "value": 0,
+      "avatarUrl": "/avatars/e8e8153d73fe493b095c480255e5de915a664497164711cab2bba91a79e036e3.png"
+    },
+    {
       "id": 860,
       "name": "khoi",
       "limiteds": 2,
       "copies": 2,
-      "rap": 1010,
+      "rap": 1029,
       "value": 0,
       "avatarUrl": "/avatars/2711dd5f9452f9e9da5ff6ef0ff5d9b978b27f642bec83352906bed382ab3933.png"
-    },
-    {
-      "id": 1458,
-      "name": "Ahmed_7827395",
-      "limiteds": 2,
-      "copies": 2,
-      "rap": 1010,
-      "value": 0,
-      "avatarUrl": "/avatars/1082acb783b8e82e58d9cce302cc81a8fb4b6e3e4e9f03634401124b05e810fa.png"
     },
     {
       "id": 1044,
@@ -631,6 +657,15 @@
       "avatarUrl": "/avatars/91cbbf36ba27eb82e667bc51ef34e1df5b1cb9c64eff6e81e30a61d089e9d296.png"
     },
     {
+      "id": 72,
+      "name": "qez0j",
+      "limiteds": 3,
+      "copies": 3,
+      "rap": 959,
+      "value": 0,
+      "avatarUrl": "/avatars/c0fcad4c9578dc250fbbc7cd9fad5573586ac2d57923bdde4634e37adc87025c.png"
+    },
+    {
       "id": 431,
       "name": "nexosisgoat",
       "limiteds": 3,
@@ -640,13 +675,22 @@
       "avatarUrl": "/avatars/4a9a72cce529575e85add4c6e98d78abff286b33b370a0efa0df3ecde6266b95.png"
     },
     {
-      "id": 72,
-      "name": "qez0j",
+      "id": 343,
+      "name": "cute",
       "limiteds": 3,
       "copies": 3,
-      "rap": 743,
+      "rap": 828,
       "value": 0,
-      "avatarUrl": "/avatars/c0fcad4c9578dc250fbbc7cd9fad5573586ac2d57923bdde4634e37adc87025c.png"
+      "avatarUrl": "/avatars/ca065be2b771e2aa16037266df9605517001507fe7bb6b200f523b1b9ec5213f.png"
+    },
+    {
+      "id": 274,
+      "name": "Juhoon",
+      "limiteds": 5,
+      "copies": 5,
+      "rap": 777,
+      "value": 0,
+      "avatarUrl": "/avatars/132c5dddcda7fd1fa2098a5d4db690251cf547c9a00c42eca74cda9af0724ec9.png"
     },
     {
       "id": 11,
@@ -694,15 +738,6 @@
       "avatarUrl": "/avatars/bab04cc68fb187c4a5b1c7075c7b6acf529320b66f8604b6f7912a4eb2f833e7.png"
     },
     {
-      "id": 343,
-      "name": "cute",
-      "limiteds": 3,
-      "copies": 3,
-      "rap": 555,
-      "value": 0,
-      "avatarUrl": "/avatars/ca065be2b771e2aa16037266df9605517001507fe7bb6b200f523b1b9ec5213f.png"
-    },
-    {
       "id": 468,
       "name": "1dev2",
       "limiteds": 1,
@@ -721,15 +756,6 @@
       "avatarUrl": "/avatars/3b7c07569a974e0995dca73a9c167bd445b9fb6c5a5d16861c836226dbd5947b.png"
     },
     {
-      "id": 330,
-      "name": "one",
-      "limiteds": 2,
-      "copies": 2,
-      "rap": 466,
-      "value": 0,
-      "avatarUrl": "/avatars/ff79b974e06f440b239f074cc5e6520b6179810bcef268c745bc712b916afe7f.png"
-    },
-    {
       "id": 184,
       "name": "BadDecisions",
       "limiteds": 1,
@@ -739,31 +765,13 @@
       "avatarUrl": "/avatars/340e2c19004b2383eb25babd482f830c075720be8791ee4c02c7efa2b668975f.png"
     },
     {
-      "id": 164,
-      "name": "Shedletsky",
+      "id": 420,
+      "name": "war",
       "limiteds": 2,
-      "copies": 2,
-      "rap": 452,
+      "copies": 3,
+      "rap": 420,
       "value": 0,
-      "avatarUrl": "/avatars/1f37aba88710be8cba1186e73b3764f2025969f9120622e19f4f4596a7c3d01a.png"
-    },
-    {
-      "id": 1322,
-      "name": "iTrapped",
-      "limiteds": 1,
-      "copies": 1,
-      "rap": 397,
-      "value": 0,
-      "avatarUrl": "/avatars/c279b9bba5de27f0844adacc4b69de3bd0a575f7ea3090436ac18d4674f6fd17.png"
-    },
-    {
-      "id": 274,
-      "name": "Juhoon",
-      "limiteds": 5,
-      "copies": 5,
-      "rap": 379,
-      "value": 0,
-      "avatarUrl": "/avatars/132c5dddcda7fd1fa2098a5d4db690251cf547c9a00c42eca74cda9af0724ec9.png"
+      "avatarUrl": "/avatars/7aa90f1c50cf2d713877e96308dd21a7c00877d03c0589d3ca00a04f65cd9c9c.png"
     },
     {
       "id": 354,
@@ -845,15 +853,6 @@
       "rap": 241,
       "value": 0,
       "avatarUrl": "/avatars/b0de886b779a0598992a20fd45e9771a1041d3e7fa7d8ffc0ce744467dc5ffe8.png"
-    },
-    {
-      "id": 1158,
-      "name": "Axes",
-      "limiteds": 1,
-      "copies": 2,
-      "rap": 236,
-      "value": 0,
-      "avatarUrl": "/avatars/e8e8153d73fe493b095c480255e5de915a664497164711cab2bba91a79e036e3.png"
     },
     {
       "id": 9,

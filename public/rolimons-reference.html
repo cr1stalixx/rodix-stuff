@@ -237,6 +237,35 @@
     showUpdated(isFallback);
     render();
   }
+  // Refresh Top 100 RAP directly from Rodix, independently of the scheduled inventory scan.
+  function refreshLiveRap(){
+    fetch(BASE+"/api/items/players?live_rap="+Date.now(),{cache:"no-store"})
+      .then(function(response){if(!response.ok)throw new Error("Live RAP request failed");return response.json();})
+      .then(function(data){
+        if(!data||!Array.isArray(data.players))throw new Error("Invalid live RAP response");
+        var rapById=new Map();
+        data.players.forEach(function(player){
+          var id=Number(player.id),rap=Number(player.rap);
+          if(Number.isInteger(id)&&Number.isFinite(rap))rapById.set(id,rap);
+        });
+        if(!rapById.size)return;
+        var changed=false;
+        users=users.map(function(user){
+          if(!rapById.has(Number(user.id)))return user;
+          var rap=rapById.get(Number(user.id));
+          if(Number(user.rap)!==rap)changed=true;
+          return Object.assign({},user,{rap:rap});
+        });
+        if(changed){
+          updated=new Date().toISOString();
+          showUpdated(false);
+          users.sort(function(a,b){return Number(b.rap||0)-Number(a.rap||0)||Number(a.id||0)-Number(b.id||0);});
+          users=users.map(function(user,index){return Object.assign({},user,{rank:index+1});});
+          render();
+        }
+      })
+      .catch(function(error){console.warn("Could not refresh live Rodix RAP:",error);});
+  }
   var hasLoadedLeaderboard=false;
   var refreshInProgress=false;
   function refreshLeaderboard(){
@@ -274,7 +303,13 @@
       .then(function(){refreshInProgress=false;},function(){refreshInProgress=false;});
   }
   refreshLeaderboard();
-  // Refresh live leaderboard data every 20 minutes without reloading the page.
+  // Top 100 RAP is live and does not wait for GitHub Actions inventory scans.
+  window.setInterval(refreshLiveRap,2*60*1000);
+  // Refresh immediately after the saved leaderboard has loaded.
+  var liveRapTimer=window.setInterval(function(){
+    if(hasLoadedLeaderboard){window.clearInterval(liveRapTimer);refreshLiveRap();}
+  },250);
+  // Refresh saved inventory/limited counts every 20 minutes.
   window.setInterval(refreshLeaderboard,20*60*1000);
 })();
 </script>

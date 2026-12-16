@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-16T18:00:15.662Z",
+  "updated": "2026-12-16T18:33:15.158Z",
   "users": [
     {
       "id": 1012,
       "name": "hit",
       "limiteds": 38,
       "copies": 82,
-      "rap": 135792,
+      "rap": 139932,
       "value": 0,
       "avatarUrl": "/avatars/6df9ba3446614b040f9264812f1183a174e8a14a6fd89b43ead9a20ec9294834.png"
     },
@@ -15,7 +15,7 @@
       "name": "crypto",
       "limiteds": 44,
       "copies": 72,
-      "rap": 103796,
+      "rap": 105866,
       "value": 0,
       "avatarUrl": "/avatars/ea065814d6c9f2c660ee67b9a2286a25919d56de5d50006f491811871b93bfff.png"
     },
@@ -24,9 +24,18 @@
       "name": "0_0",
       "limiteds": 38,
       "copies": 63,
-      "rap": 97303,
+      "rap": 101443,
       "value": 0,
       "avatarUrl": "/avatars/508935b2e45e493750ff198538dff104ce7301e7a48fa03171b3da8117133842.png"
+    },
+    {
+      "id": 344,
+      "name": "CvC",
+      "limiteds": 36,
+      "copies": 59,
+      "rap": 68328,
+      "value": 0,
+      "avatarUrl": "/avatars/fa004a2600142e23b75e04ae37ff8fa1414d38b6a1c8394591bf18478c9ecf93.png"
     },
     {
       "id": 1,
@@ -38,20 +47,11 @@
       "avatarUrl": "/avatars/6417821718ce21603fb0e3e94d8994a4598717a1857486de5a1e38874b4ce5c3.png"
     },
     {
-      "id": 344,
-      "name": "CvC",
-      "limiteds": 36,
-      "copies": 59,
-      "rap": 65223,
-      "value": 0,
-      "avatarUrl": "/avatars/fa004a2600142e23b75e04ae37ff8fa1414d38b6a1c8394591bf18478c9ecf93.png"
-    },
-    {
       "id": 82,
       "name": "MattDusek",
       "limiteds": 46,
       "copies": 62,
-      "rap": 63367,
+      "rap": 64402,
       "value": 0,
       "avatarUrl": "/avatars/ae319a4864fd17809a0686ed8a0f5662d8cea3717a258cc4a3069bfaa9984434.png"
     },
@@ -60,7 +60,7 @@
       "name": "Azuma",
       "limiteds": 53,
       "copies": 53,
-      "rap": 57104,
+      "rap": 62789,
       "value": 0,
       "avatarUrl": "/avatars/6922986314f01a89635e79f2d1ef0eb42f262a248c70719bf505a86d3bb051b7.png"
     },
@@ -87,7 +87,7 @@
       "name": "you",
       "limiteds": 25,
       "copies": 53,
-      "rap": 45578,
+      "rap": 41963,
       "value": 0,
       "avatarUrl": "/avatars/60fb2d85d9607a263537e8b5ba59b60ef25a078af824775ac24ff8294520ac85.png"
     },
@@ -105,7 +105,7 @@
       "name": "ltc",
       "limiteds": 15,
       "copies": 29,
-      "rap": 30398,
+      "rap": 31433,
       "value": 0,
       "avatarUrl": "/avatars/dcc8f04d3d8fc976beb19b4e5fa3e339e2727a36fc8c22e18e6b80232379f8fe.png"
     },
@@ -164,6 +164,15 @@
       "avatarUrl": "/avatars/264bcb177efc975bbc7341fd71905bc68f5edf2c83b505bcb4a4c98e8c2043fe.png"
     },
     {
+      "id": 3,
+      "name": "Kiklip_Offical",
+      "limiteds": 12,
+      "copies": 14,
+      "rap": 19887,
+      "value": 0,
+      "avatarUrl": "/avatars/90890f733d8e4e69a3cf15981bd2abded58eec0dc4b0b59006fecf23c9ab0b02.png"
+    },
+    {
       "id": 484,
       "name": "GGSLOL",
       "limiteds": 20,
@@ -182,21 +191,21 @@
       "avatarUrl": "/avatars/da1e3483d38f06b6830a7a6e7e4345c0addac3bdcc7da1c2513cfc458e796cb7.png"
     },
     {
-      "id": 3,
-      "name": "Kiklip_Offical",
-      "limiteds": 12,
-      "copies": 14,
-      "rap": 18852,
-      "value": 0,
-      "avatarUrl": "/avatars/90890f733d8e4e69a3cf15981bd2abded58eec0dc4b0b59006fecf23c9ab0b02.png"
-    },
-    {
       "id": 1554,
       "name": "forth",
       "limiteds": 0,
       "copies": 0,
       "rap": 17000,
       "value": 0
+    },
+    {
+      "id": 30,
+      "name": "mvp",
+      "limiteds": 15,
+      "copies": 19,
+      "rap": 14640,
+      "value": 0,
+      "avatarUrl": "/avatars/976c82bf7d7455a8cc384c5132c47d4831cf7124427a2e58e2fd81bb7b819398.png"
     },
     {
       "id": 10,
@@ -215,15 +224,6 @@
       "rap": 13958,
       "value": 0,
       "avatarUrl": "/avatars/27a6d3ed20ee206a45e00427ea70200373106a58e3a8845d680cf9915d3b0dcc.png"
-    },
-    {
-      "id": 30,
-      "name": "mvp",
-      "limiteds": 15,
-      "copies": 19,
-      "rap": 13605,
-      "value": 0,
-      "avatarUrl": "/avatars/976c82bf7d7455a8cc384c5132c47d4831cf7124427a2e58e2fd81bb7b819398.png"
     },
     {
       "id": 290,

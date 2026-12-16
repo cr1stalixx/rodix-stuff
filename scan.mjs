@@ -5,8 +5,42 @@ const FIRST_ID = 1, LAST_ID = 1550, WORKERS = 5, DELAY_MS = 100;
 const COOKIE = process.env.RODIX_COOKIE || '';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-let pauseUntil = 0, next = FIRST_ID, done = 0, failed = 0, rateHits = 0;
-const results = [];
+let pauseUntil = 0, next = FIRST_ID, done = 0, scanned = 0, skippedTop100 = 0, failed = 0, rateHits = 0;
+
+// Keep the previous snapshot's extra fields (limiteds, copies, avatars) for
+// API-supplied Top 100 users. Their RAP/name are refreshed from Rodix directly.
+const previousUsers = await readFile('public/leaderboard.json', 'utf8')
+  .then(s => JSON.parse(s).users ?? [])
+  .catch(() => []);
+const previousById = new Map(previousUsers.map(u => [Number(u.id), u]));
+
+const topData = await fetchJson('/api/items/players');
+const topPlayers = Array.isArray(topData?.players) ? topData.players : [];
+const validTopPlayers = topPlayers.filter(p => Number.isInteger(Number(p.id)) && Number.isFinite(Number(p.rap)));
+
+if (validTopPlayers.length < 100) {
+  console.warn(`Rodix Top 100 API unavailable/incomplete (${validTopPlayers.length} players); running the full scan without skips.`);
+}
+
+const skipIds = new Set(validTopPlayers.length >= 100
+  ? validTopPlayers.map(p => Number(p.id))
+  : []);
+
+const results = validTopPlayers.length >= 100
+  ? validTopPlayers.filter(p => Number(p.rap) > 0).map(p => {
+      const id = Number(p.id);
+      const previous = previousById.get(id) ?? {};
+      return {
+        id,
+        name: String(p.username ?? p.displayName ?? previous.name ?? `User ${id}`),
+        limiteds: Number(previous.limiteds) || 0,
+        copies: Number(previous.copies) || 0,
+        rap: Number(p.rap),
+        value: Number(previous.value) || 0,
+        avatarUrl: previous.avatarUrl,
+      };
+    })
+  : [];
 
 // GET a path with a timeout and rate-limit (429) handling; returns the Response or null
 async function fetchRes(path) {
@@ -71,10 +105,26 @@ async function scanUser(id) {
 
 async function worker() {
   while (next <= LAST_ID) {
-    const r = await scanUser(next++);
+    const id = next++;
+
+    // These players already have fresh RAP from the Rodix Top 100 API.
+    // Skip before making any per-user inventory request.
+    if (skipIds.has(id)) {
+      skippedTop100++;
+      done++;
+      if (done % 50 === 0) {
+        console.log(`${done}/${LAST_ID - FIRST_ID + 1} IDs checked, ${skippedTop100} Top 100 skipped, ${scanned} scanned, ${failed} failed, ${rateHits} rate limits`);
+      }
+      continue;
+    }
+
+    const r = await scanUser(id);
     if (r) results.push(r); else failed++;
+    scanned++;
     done++;
-    if (done % 50 === 0) console.log(`${done}/${LAST_ID - FIRST_ID + 1} scanned, ${failed} skipped, ${rateHits} rate limits`);
+    if (done % 50 === 0) {
+      console.log(`${done}/${LAST_ID - FIRST_ID + 1} IDs checked, ${skippedTop100} Top 100 skipped, ${scanned} scanned, ${failed} failed, ${rateHits} rate limits`);
+    }
     await sleep(DELAY_MS);
   }
 }
@@ -134,11 +184,16 @@ async function getAvatar(path) {
   return file;
 }
 
-const prev = new Map(await readFile('public/leaderboard.json', 'utf8')
-  .then(s => JSON.parse(s).users.map(u => [u.id, u.avatarUrl]))
-  .catch(() => []));
+const prev = new Map(previousUsers.map(u => [Number(u.id), u.avatarUrl]));
 
-let queue = [...users], found = 0;
+// Top 100 avatars are kept from the previous snapshot; don't spend profile
+// requests refreshing users that were deliberately skipped above.
+for (const u of users) {
+  if (skipIds.has(u.id) && u.avatarUrl) used.add(u.avatarUrl.split('/').pop());
+}
+
+let queue = users.filter(u => !skipIds.has(u.id)), found = 0;
+const avatarCandidates = queue.length;
 await Promise.all(Array.from({ length: WORKERS }, async () => {
   while (queue.length) {
     const u = queue.shift();
@@ -164,11 +219,13 @@ await Promise.all(Array.from({ length: WORKERS }, async () => {
 }));
 // remove avatar files nobody uses any more
 for (const f of await readdir('avatars')) if (!used.has(f)) await unlink(`avatars/${f}`);
-console.log(`Avatars saved for ${found}/${users.length} users (${used.size} unique images)`);
+console.log(`Avatars saved for ${found}/${avatarCandidates} scanned users (${used.size} unique images)`);
 
-// one inventory file per player for the profile page
+// one inventory file per scanned player for the profile page.
+// Keep existing inventory files for API-supplied Top 100 players untouched.
 await mkdir('public/inventories', { recursive: true });
 for (const u of users) {
+  if (skipIds.has(u.id)) continue;
   await writeFile(`public/inventories/${u.id}.json`, JSON.stringify(u.items));
   delete u.items;
 }

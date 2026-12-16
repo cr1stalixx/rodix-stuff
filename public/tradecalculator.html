@@ -180,8 +180,10 @@
     const requestRap = state.request.reduce((sum, item) => sum + rapOf(item), 0);
     const offerRobux = number(byId("offer_robux_textbox")?.value);
     const requestRobux = number(byId("request_robux_textbox")?.value);
-    const offerTotal = offerRap + offerRobux;
-    const requestTotal = requestRap + requestRobux;
+    // RAP is calculated from limited items only. Robux is a separate
+    // currency and must not be added to (or labeled as) RAP.
+    const offerTotal = offerRap;
+    const requestTotal = requestRap;
 
     const offerRapNode = byId("offer_rap_total_textbox");
     const requestRapNode = byId("request_rap_total_textbox");
@@ -194,15 +196,15 @@
     if (!row || !card) return;
 
     const difference = requestTotal - offerTotal;
-    const active = offerTotal > 0 || requestTotal > 0;
+    const active = offerRap > 0 || requestRap > 0;
     setVisible(placeholder, !active);
     setVisible(row, active);
     card.classList.toggle("trade-delta-empty", !active);
-    row.className = "trade-delta-segment " + (difference > 0 ? "trade-delta-even" : difference < 0 ? "trade-delta-even" : "trade-delta-even");
+    row.className = "trade-delta-segment " + (difference > 0 ? "trade-delta-underpay" : difference < 0 ? "trade-delta-overpay" : "trade-delta-even");
     row.textContent = "";
     if (active) {
       const label = document.createElement("span");
-      label.textContent = difference > 0 ? "You gain" : difference < 0 ? "You lose" : "Even";
+      label.textContent = difference > 0 ? "You Win" : difference < 0 ? "You Lose" : "Even";
       const amount = document.createElement("strong");
       amount.textContent = format(Math.abs(difference)) + " RAP";
       row.append(label, amount);

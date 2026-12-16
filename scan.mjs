@@ -14,9 +14,12 @@ const previousUsers = await readFile('public/leaderboard.json', 'utf8')
   .catch(() => []);
 const previousById = new Map(previousUsers.map(u => [Number(u.id), u]));
 
-const topData = await fetchJson('/api/items/players');
+// Bypass intermediary caches: this endpoint can otherwise return an older Top 100 snapshot.
+const topData = await fetchJson(`/api/items/players?_=${Date.now()}`, { fresh: true });
 const topPlayers = Array.isArray(topData?.players) ? topData.players : [];
 const validTopPlayers = topPlayers.filter(p => Number.isInteger(Number(p.id)) && Number.isFinite(Number(p.rap)));
+const trackedTopPlayer = validTopPlayers.find(p => Number(p.id) === 376);
+console.log(`Top 100 API snapshot: ${validTopPlayers.length} valid players; 0_0 (376) RAP=${trackedTopPlayer ? Number(trackedTopPlayer.rap) : 'NOT FOUND'}`);
 
 if (validTopPlayers.length < 100) {
   console.warn(`Rodix Top 100 API unavailable/incomplete (${validTopPlayers.length} players); running the full scan without skips.`);
@@ -43,12 +46,18 @@ const results = validTopPlayers.length >= 100
   : [];
 
 // GET a path with a timeout and rate-limit (429) handling; returns the Response or null
-async function fetchRes(path) {
+async function fetchRes(path, { fresh = false } = {}) {
   for (let attempt = 0; attempt < 6; attempt++) {
     try {
       while (Date.now() < pauseUntil) await sleep(pauseUntil - Date.now());
+      const headers = COOKIE ? { cookie: COOKIE } : {};
+      if (fresh) {
+        headers['cache-control'] = 'no-cache, no-store, max-age=0';
+        headers.pragma = 'no-cache';
+      }
       const res = await fetch(`${BASE}${path}`, {
-        headers: COOKIE ? { cookie: COOKIE } : {},
+        headers,
+        cache: fresh ? 'no-store' : 'default',
         signal: AbortSignal.timeout(15000),
       });
       if (res.status === 429) {
@@ -67,8 +76,8 @@ async function fetchRes(path) {
   return null;
 }
 
-async function fetchJson(path) {
-  const res = await fetchRes(path);
+async function fetchJson(path, options) {
+  const res = await fetchRes(path, options);
   try { return res ? await res.json() : null; } catch { return null; }
 }
 

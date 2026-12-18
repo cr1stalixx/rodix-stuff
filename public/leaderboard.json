@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-18T12:34:37.530Z",
+  "updated": "2026-12-18T18:00:20.602Z",
   "users": [
     {
       "id": 1012,
       "name": "hit",
       "limiteds": 38,
       "copies": 82,
-      "rap": 255413,
+      "rap": 266257,
       "value": 0,
       "avatarUrl": "/avatars/6df9ba3446614b040f9264812f1183a174e8a14a6fd89b43ead9a20ec9294834.png"
     },
@@ -191,15 +191,6 @@
       "avatarUrl": "/avatars/a7cf27cc2e01cfb05b053785598419f037064eb3cd3ffafbaabb75dfcc686142.png"
     },
     {
-      "id": 622,
-      "name": "supra",
-      "limiteds": 4,
-      "copies": 4,
-      "rap": 26648,
-      "value": 0,
-      "avatarUrl": "/avatars/f7e843e7820da239d51f9a80ffcc86e418227707c8c99895189adbd3125a13ab.png"
-    },
-    {
       "id": 334,
       "name": "die",
       "limiteds": 15,
@@ -270,6 +261,15 @@
       "rap": 16762,
       "value": 0,
       "avatarUrl": "/avatars/27a6d3ed20ee206a45e00427ea70200373106a58e3a8845d680cf9915d3b0dcc.png"
+    },
+    {
+      "id": 622,
+      "name": "supra",
+      "limiteds": 4,
+      "copies": 4,
+      "rap": 15804,
+      "value": 0,
+      "avatarUrl": "/avatars/f7e843e7820da239d51f9a80ffcc86e418227707c8c99895189adbd3125a13ab.png"
     },
     {
       "id": 64,
@@ -985,14 +985,6 @@
       "id": 28,
       "name": "cry",
       "limiteds": 1,
-      "copies": 2,
-      "rap": 60,
-      "value": 0
-    },
-    {
-      "id": 77,
-      "name": "Red",
-      "limiteds": 2,
       "copies": 2,
       "rap": 60,
       "value": 0

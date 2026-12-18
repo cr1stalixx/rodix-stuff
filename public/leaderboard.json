@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T00:33:10.073Z",
+  "updated": "2026-12-18T06:01:18.378Z",
   "users": [
     {
       "id": 1012,
@@ -939,7 +939,7 @@
       "copies": 1,
       "rap": 110,
       "value": 0,
-      "avatarUrl": "/avatars/d494352ac8e665acf844c4a936a691770a2bdd8558adfd8a47557be4805bf8f7.png"
+      "avatarUrl": "/avatars/8858fcaacc7447fb04547dabc86f53d5b3ed90f3499c721693680b6e6a97f8f7.png"
     },
     {
       "id": 1010,
@@ -1039,16 +1039,16 @@
       "value": 0
     },
     {
-      "id": 29,
-      "name": "rafkaagreat",
+      "id": 27,
+      "name": "DarkNever777Fashion",
       "limiteds": 1,
       "copies": 1,
       "rap": 30,
       "value": 0
     },
     {
-      "id": 27,
-      "name": "DarkNever777Fashion",
+      "id": 29,
+      "name": "rafkaagreat",
       "limiteds": 1,
       "copies": 1,
       "rap": 30,

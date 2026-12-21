@@ -81,12 +81,37 @@ async function getJson(url: string): Promise<any> {
   if (!response.ok) {
     const error = new Error(`Upstream returned HTTP ${response.status}`);
     (error as any).status = response.status;
+    (error as any).retryAfter = response.headers.get("retry-after");
     throw error;
   }
   if (!(response.headers.get("content-type") ?? "").includes("json")) {
     throw new Error("Upstream returned a non-JSON response");
   }
   return response.json();
+}
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function getJsonWithRetry(url: string, attempts = 5): Promise<any> {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await getJson(url);
+    } catch (error) {
+      const status = (error as any)?.status;
+      // A missing user is not transient. Retry rate limits, server errors,
+      // timeouts, and network failures; do not silently skip real API errors.
+      if (status === 404 || (status && status !== 408 && status !== 429 && status < 500)) {
+        throw error;
+      }
+      if (attempt >= attempts - 1) throw error;
+
+      const retryAfter = Number((error as any)?.retryAfter);
+      const delay = Number.isFinite(retryAfter) && retryAfter > 0
+        ? Math.min(retryAfter * 1000, 15000)
+        : Math.min(750 * 2 ** attempt, 12000);
+      await wait(delay);
+    }
+  }
 }
 
 export const Route = createFileRoute("/api/catalog/owners")({
@@ -159,7 +184,7 @@ export const Route = createFileRoute("/api/catalog/owners")({
             let inventory: any;
 
             try {
-              inventory = await getJson(
+              inventory = await getJsonWithRetry(
                 `${UPSTREAM}/api/users/${userId}/inventory`
               );
             } catch (error) {
@@ -171,7 +196,9 @@ export const Route = createFileRoute("/api/catalog/owners")({
 
               return Response.json(
                 {
-                  error: "A live inventory request failed; scan stopped before completion.",
+                  error: "A live inventory request failed after retries; scan stopped before completion.",
+                  upstreamStatus: (error as any)?.status ?? null,
+                  upstreamError: error instanceof Error ? error.message : String(error),
                   itemId: requestedItemId,
                   stock,
                   copiesFound,

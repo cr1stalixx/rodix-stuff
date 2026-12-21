@@ -91,6 +91,7 @@ export const Route = createFileRoute("/api/catalog/owners")({
         const url = new URL(request.url);
         const itemIdParam = Number(url.searchParams.get("id"));
         const startUserId = Number(url.searchParams.get("nextUserId") ?? 1);
+        const previousCopiesFound = Number(url.searchParams.get("copiesFound") ?? 0);
         const requestedBatch = Number(url.searchParams.get("batchSize") ?? DEFAULT_BATCH_SIZE);
 
         if (!Number.isSafeInteger(itemIdParam) || itemIdParam <= 0) {
@@ -98,6 +99,9 @@ export const Route = createFileRoute("/api/catalog/owners")({
         }
         if (!Number.isSafeInteger(startUserId) || startUserId <= 0) {
           return Response.json({ error: "nextUserId must be a positive integer." }, { status: 400 });
+        }
+        if (!Number.isSafeInteger(previousCopiesFound) || previousCopiesFound < 0) {
+          return Response.json({ error: "copiesFound must be a non-negative integer." }, { status: 400 });
         }
 
         const batchSize = Number.isFinite(requestedBatch)
@@ -119,17 +123,17 @@ export const Route = createFileRoute("/api/catalog/owners")({
             );
           }
 
-          if (stock === 0) {
+          if (stock === 0 || previousCopiesFound >= stock) {
             return Response.json({
               itemId: itemIdParam,
               stock,
-              copiesFound: 0,
-              remaining: 0,
+              copiesFound: Math.min(previousCopiesFound, stock),
+              remaining: Math.max(0, stock - previousCopiesFound),
               scanned: 0,
-              nextUserId: startUserId,
+              nextUserId: null,
               done: true,
               owners: [],
-            });
+            }, { headers: { "cache-control": "no-store" } });
           }
 
           const owners: Array<{
@@ -138,7 +142,7 @@ export const Route = createFileRoute("/api/catalog/owners")({
             copies: number;
             serials: number[];
           }> = [];
-          let copiesFound = 0;
+          let copiesFound = previousCopiesFound;
           let scanned = 0;
           let nextUserId = startUserId;
 
@@ -152,8 +156,6 @@ export const Route = createFileRoute("/api/catalog/owners")({
               );
             } catch (error) {
               const status = (error as any)?.status;
-              // Missing IDs are normal in a sequential scan. Other upstream
-              // failures stop here so the caller can retry this exact ID.
               if (status === 404) {
                 scanned += 1;
                 nextUserId += 1;
@@ -174,7 +176,11 @@ export const Route = createFileRoute("/api/catalog/owners")({
               );
             }
 
-            const matches = inventoryItems(payload).filter(
+            let entries = inventoryItems(payload);
+            if (entries.some((entry) => typeof entry?.isLimited === "boolean")) {
+              entries = entries.filter((entry) => entry.isLimited === true);
+            }
+            const matches = entries.filter(
               (entry) => entry && typeof entry === "object" && itemId(entry) === itemIdParam
             );
 
@@ -227,6 +233,7 @@ export const Route = createFileRoute("/api/catalog/owners")({
             itemId: itemIdParam,
             stock,
             copiesFound,
+            copiesFoundThisBatch: copiesFound - previousCopiesFound,
             remaining: Math.max(0, stock - copiesFound),
             scanned,
             startUserId,

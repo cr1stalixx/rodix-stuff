@@ -82,6 +82,11 @@ async function getJson(url: string): Promise<any> {
     const error = new Error(`Upstream returned HTTP ${response.status}`);
     (error as any).status = response.status;
     (error as any).retryAfter = response.headers.get("retry-after");
+    try {
+      (error as any).payload = await response.json();
+    } catch {
+      // The upstream may return a non-JSON error body.
+    }
     throw error;
   }
   if (!(response.headers.get("content-type") ?? "").includes("json")) {
@@ -176,6 +181,7 @@ export const Route = createFileRoute("/api/catalog/owners")({
 
           let copiesFound = 0;
           let scanned = 0;
+          let privateInventoriesSkipped = 0;
           let userId = 1;
 
           // Keep scanning automatically until every catalog copy has been located.
@@ -188,7 +194,14 @@ export const Route = createFileRoute("/api/catalog/owners")({
                 `${UPSTREAM}/api/users/${userId}/inventory`
               );
             } catch (error) {
-              if ((error as any)?.status === 404) {
+              if (
+                (error as any)?.status === 404 ||
+                ((error as any)?.status === 403 &&
+                  (error as any)?.payload?.canViewInventory === false)
+              ) {
+                if ((error as any)?.status === 403) {
+                  privateInventoriesSkipped += 1;
+                }
                 scanned += 1;
                 userId += 1;
                 continue;
@@ -204,6 +217,7 @@ export const Route = createFileRoute("/api/catalog/owners")({
                   copiesFound,
                   remaining: Math.max(0, stock - copiesFound),
                   scanned,
+                  privateInventoriesSkipped,
                   nextUserId: userId,
                   retryable: true,
                   owners,
@@ -285,6 +299,7 @@ export const Route = createFileRoute("/api/catalog/owners")({
               copiesFound,
               remaining: Math.max(0, stock - copiesFound),
               scanned,
+              privateInventoriesSkipped,
               startUserId: 1,
               nextUserId: null,
               done: true,

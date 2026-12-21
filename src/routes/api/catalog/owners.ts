@@ -1,8 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 const UPSTREAM = "https://www.rodix.lol";
-const DEFAULT_BATCH_SIZE = 30;
-const MAX_BATCH_SIZE = 75;
 
 type InventoryEntry = Record<string, any>;
 
@@ -15,7 +13,7 @@ function inventoryItems(payload: any): InventoryEntry[] {
   return [];
 }
 
-function itemId(entry: InventoryEntry): number {
+function getItemId(entry: InventoryEntry): number {
   const item = entry?.item && typeof entry.item === "object" ? entry.item : entry;
   return Number(
     item?.catalogItemId ??
@@ -29,8 +27,8 @@ function itemId(entry: InventoryEntry): number {
   );
 }
 
-function copyCount(entry: InventoryEntry): { copies: number; serials: number[] } {
-  const serialSource = Array.isArray(entry.serialNumbers)
+function getCopies(entry: InventoryEntry): { copies: number; serials: number[] } {
+  const source = Array.isArray(entry.serialNumbers)
     ? entry.serialNumbers
     : Array.isArray(entry.serials)
       ? entry.serials
@@ -40,7 +38,7 @@ function copyCount(entry: InventoryEntry): { copies: number; serials: number[] }
           ? entry.instances
           : null;
 
-  const fallbackSerial =
+  const fallback =
     entry.serialNumber ??
     entry.serial ??
     entry.serial_number ??
@@ -48,8 +46,7 @@ function copyCount(entry: InventoryEntry): { copies: number; serials: number[] }
     entry.item?.serial ??
     null;
 
-  const rawSerials = serialSource ?? [fallbackSerial];
-  const serials = rawSerials
+  const serials = (source ?? [fallback])
     .map((serial: any) =>
       serial && typeof serial === "object"
         ? serial.serialNumber ??
@@ -58,14 +55,21 @@ function copyCount(entry: InventoryEntry): { copies: number; serials: number[] }
           serial.collectibleItemSerialNumber
         : serial
     )
-    .filter((serial: any) => serial !== null && serial !== undefined && Number.isFinite(Number(serial)))
+    .filter(
+      (serial: any) =>
+        serial !== null &&
+        serial !== undefined &&
+        Number.isFinite(Number(serial))
+    )
     .map(Number);
 
-  const copies = Math.max(
-    1,
-    serials.length || Number(entry.copies) || Number(entry.quantity) || 1
-  );
-  return { copies, serials };
+  return {
+    copies: Math.max(
+      1,
+      serials.length || Number(entry.copies) || Number(entry.quantity) || 1
+    ),
+    serials,
+  };
 }
 
 async function getJson(url: string): Promise<any> {
@@ -79,8 +83,9 @@ async function getJson(url: string): Promise<any> {
     (error as any).status = response.status;
     throw error;
   }
-  const type = response.headers.get("content-type") ?? "";
-  if (!type.includes("json")) throw new Error("Upstream returned a non-JSON response");
+  if (!(response.headers.get("content-type") ?? "").includes("json")) {
+    throw new Error("Upstream returned a non-JSON response");
+  }
   return response.json();
 }
 
@@ -89,51 +94,52 @@ export const Route = createFileRoute("/api/catalog/owners")({
     handlers: {
       GET: async ({ request }) => {
         const url = new URL(request.url);
-        const itemIdParam = Number(url.searchParams.get("id"));
-        const startUserId = Number(url.searchParams.get("nextUserId") ?? 1);
-        const previousCopiesFound = Number(url.searchParams.get("copiesFound") ?? 0);
-        const requestedBatch = Number(url.searchParams.get("batchSize") ?? DEFAULT_BATCH_SIZE);
+        const requestedItemId = Number(url.searchParams.get("id"));
 
-        if (!Number.isSafeInteger(itemIdParam) || itemIdParam <= 0) {
-          return Response.json({ error: "A valid item id is required." }, { status: 400 });
+        if (!Number.isSafeInteger(requestedItemId) || requestedItemId <= 0) {
+          return Response.json(
+            { error: "A valid item id is required." },
+            { status: 400 }
+          );
         }
-        if (!Number.isSafeInteger(startUserId) || startUserId <= 0) {
-          return Response.json({ error: "nextUserId must be a positive integer." }, { status: 400 });
-        }
-        if (!Number.isSafeInteger(previousCopiesFound) || previousCopiesFound < 0) {
-          return Response.json({ error: "copiesFound must be a non-negative integer." }, { status: 400 });
-        }
-
-        const batchSize = Number.isFinite(requestedBatch)
-          ? Math.min(MAX_BATCH_SIZE, Math.max(1, Math.floor(requestedBatch)))
-          : DEFAULT_BATCH_SIZE;
 
         try {
+          // Read stock first so the scan knows exactly how many copies to find.
           const itemPayload = await getJson(
-            `${UPSTREAM}/api/catalog/items/${itemIdParam}`
+            `${UPSTREAM}/api/catalog/items/${requestedItemId}`
           );
           const catalogItem =
-            itemPayload?.item ?? itemPayload?.data?.item ?? itemPayload?.data ?? itemPayload;
+            itemPayload?.item ??
+            itemPayload?.data?.item ??
+            itemPayload?.data ??
+            itemPayload;
           const stock = Number(catalogItem?.totalQuantity);
 
-          if (!Number.isFinite(stock) || stock < 0) {
+          if (!Number.isSafeInteger(stock) || stock < 0) {
             return Response.json(
-              { error: "The catalog response did not contain a valid totalQuantity.", itemId: itemIdParam },
+              {
+                error: "The catalog response did not contain a valid totalQuantity.",
+                itemId: requestedItemId,
+              },
               { status: 502 }
             );
           }
 
-          if (stock === 0 || previousCopiesFound >= stock) {
-            return Response.json({
-              itemId: itemIdParam,
-              stock,
-              copiesFound: Math.min(previousCopiesFound, stock),
-              remaining: Math.max(0, stock - previousCopiesFound),
-              scanned: 0,
-              nextUserId: null,
-              done: true,
-              owners: [],
-            }, { headers: { "cache-control": "no-store" } });
+          if (stock === 0) {
+            return Response.json(
+              {
+                itemId: requestedItemId,
+                stock,
+                copiesFound: 0,
+                remaining: 0,
+                scanned: 0,
+                startUserId: 1,
+                nextUserId: null,
+                done: true,
+                owners: [],
+              },
+              { headers: { "cache-control": "no-store" } }
+            );
           }
 
           const owners: Array<{
@@ -142,53 +148,64 @@ export const Route = createFileRoute("/api/catalog/owners")({
             copies: number;
             serials: number[];
           }> = [];
-          let copiesFound = previousCopiesFound;
-          let scanned = 0;
-          let nextUserId = startUserId;
 
-          while (scanned < batchSize && copiesFound < stock) {
-            const currentUserId = nextUserId;
-            let payload: any;
+          let copiesFound = 0;
+          let scanned = 0;
+          let userId = 1;
+
+          // Keep scanning automatically until every catalog copy has been located.
+          // There is deliberately no arbitrary player-ID or batch-size ceiling.
+          while (copiesFound < stock) {
+            let inventory: any;
 
             try {
-              payload = await getJson(
-                `${UPSTREAM}/api/users/${currentUserId}/inventory`
+              inventory = await getJson(
+                `${UPSTREAM}/api/users/${userId}/inventory`
               );
             } catch (error) {
-              const status = (error as any)?.status;
-              if (status === 404) {
+              if ((error as any)?.status === 404) {
                 scanned += 1;
-                nextUserId += 1;
+                userId += 1;
                 continue;
               }
+
               return Response.json(
                 {
-                  error: "Could not fetch a live inventory; retry from the returned nextUserId.",
-                  itemId: itemIdParam,
+                  error: "A live inventory request failed; scan stopped before completion.",
+                  itemId: requestedItemId,
                   stock,
                   copiesFound,
+                  remaining: Math.max(0, stock - copiesFound),
                   scanned,
-                  nextUserId: currentUserId,
+                  nextUserId: userId,
                   retryable: true,
                   owners,
                 },
-                { status: 502 }
+                {
+                  status: 502,
+                  headers: { "cache-control": "no-store" },
+                }
               );
             }
 
-            let entries = inventoryItems(payload);
+            let entries = inventoryItems(inventory);
             if (entries.some((entry) => typeof entry?.isLimited === "boolean")) {
               entries = entries.filter((entry) => entry.isLimited === true);
             }
+
             const matches = entries.filter(
-              (entry) => entry && typeof entry === "object" && itemId(entry) === itemIdParam
+              (entry) =>
+                entry &&
+                typeof entry === "object" &&
+                getItemId(entry) === requestedItemId
             );
 
-            if (matches.length) {
+            if (matches.length > 0) {
               let userCopies = 0;
               const serials: number[] = [];
+
               for (const match of matches) {
-                const details = copyCount(match);
+                const details = getCopies(match);
                 userCopies += details.copies;
                 serials.push(...details.serials);
               }
@@ -197,7 +214,7 @@ export const Route = createFileRoute("/api/catalog/owners")({
                 let username: string | null = null;
                 try {
                   const profile = await getJson(
-                    `${UPSTREAM}/api/users/${currentUserId}/profile`
+                    `${UPSTREAM}/api/users/${userId}/profile`
                   );
                   const data =
                     profile?.profile ??
@@ -207,47 +224,55 @@ export const Route = createFileRoute("/api/catalog/owners")({
                     profile?.data ??
                     profile;
                   const name =
-                    data?.username ?? data?.userName ?? data?.name ??
-                    profile?.username ?? profile?.userName;
-                  if (typeof name === "string" && name.trim()) username = name.trim();
+                    data?.username ??
+                    data?.userName ??
+                    data?.name ??
+                    profile?.username ??
+                    profile?.userName;
+                  if (typeof name === "string" && name.trim()) {
+                    username = name.trim();
+                  }
                 } catch {
-                  // The live inventory is authoritative; username is optional.
+                  // Username is optional; inventory data remains authoritative.
                 }
 
+                const countedCopies = Math.min(userCopies, stock - copiesFound);
                 owners.push({
-                  userId: currentUserId,
+                  userId,
                   username,
-                  copies: userCopies,
-                  serials: [...new Set(serials)],
+                  copies: countedCopies,
+                  serials: [...new Set(serials)].slice(0, countedCopies),
                 });
-                copiesFound += userCopies;
+                copiesFound += countedCopies;
               }
             }
 
             scanned += 1;
-            nextUserId += 1;
+            userId += 1;
           }
 
-          const done = copiesFound >= stock;
-          return Response.json({
-            itemId: itemIdParam,
-            stock,
-            copiesFound,
-            copiesFoundThisBatch: copiesFound - previousCopiesFound,
-            remaining: Math.max(0, stock - copiesFound),
-            scanned,
-            startUserId,
-            nextUserId: done ? null : nextUserId,
-            done,
-            owners,
-          }, {
-            headers: { "cache-control": "no-store" },
-          });
+          return Response.json(
+            {
+              itemId: requestedItemId,
+              stock,
+              copiesFound,
+              remaining: Math.max(0, stock - copiesFound),
+              scanned,
+              startUserId: 1,
+              nextUserId: null,
+              done: true,
+              owners,
+            },
+            { headers: { "cache-control": "no-store" } }
+          );
         } catch (error) {
           return Response.json(
             {
-              error: error instanceof Error ? error.message : "Could not read the catalog item.",
-              itemId: itemIdParam,
+              error:
+                error instanceof Error
+                  ? error.message
+                  : "Could not read the catalog item.",
+              itemId: requestedItemId,
             },
             { status: 502 }
           );

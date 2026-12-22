@@ -119,6 +119,152 @@ async function getJsonWithRetry(url: string, attempts = 5): Promise<any> {
   }
 }
 
+
+function livePage(itemId: number): Response {
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const send = (html: string) => controller.enqueue(encoder.encode(html));
+      const update = (data: Record<string, any>) => {
+        const json = JSON.stringify(data).replace(/</g, "\\u003c");
+        send(`<script>window.render(JSON.parse(${JSON.stringify(json)}));</script>`);
+      };
+
+      send(`<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Item ${itemId} · Owner scan</title>
+<style>
+:root{color-scheme:dark;font:14px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;background:#0b0e14;color:#d7deea}
+*{box-sizing:border-box}body{margin:0;padding:32px 18px;display:grid;place-items:start center}
+main{width:min(900px,100%);border:1px solid #252d3b;border-radius:12px;background:#101620;overflow:hidden;box-shadow:0 18px 60px #0006}
+header{padding:18px 22px;border-bottom:1px solid #252d3b;display:flex;align-items:center;gap:12px}
+.dot{width:9px;height:9px;border-radius:50%;background:#56d69a;box-shadow:0 0 14px #56d69a88}
+h1{font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin:0;color:#e8edf5}
+#status{margin-left:auto;color:#8da0b8}.pulse::after{content:"";display:inline-block;width:1.5em;text-align:left;animation:dots 1.2s steps(4,end) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%,100%{content:"..."}}
+section{padding:18px 22px}#summary{display:flex;gap:22px;flex-wrap:wrap;color:#94a3b8;margin-bottom:16px}
+#summary b{color:#e6edf7;font-weight:600}pre{margin:0;padding:18px;background:#090d13;border:1px solid #202938;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;color:#b9c8da;min-height:180px}
+footer{padding:12px 22px;border-top:1px solid #252d3b;color:#68788e;font-size:12px}
+</style></head><body><main><header><span class="dot"></span><h1>Rodimons · Live owner scan</h1><span id="status" class="pulse">Searching</span></header>
+<section><div id="summary">Connecting to catalog…</div><pre id="output">{
+  "status": "Searching..."
+}</pre></section><footer>Live scan · Fresh public inventories · Private inventories are skipped</footer></main>
+<script>
+window.render=function(data){
+ const status=document.getElementById('status');
+ status.textContent=data.done?'Complete':data.error?'Stopped':'Searching';
+ status.className=data.done||data.error?'':'pulse';
+ const fields=['scanned','copiesFound','remaining','privateInventoriesSkipped'];
+ document.getElementById('summary').innerHTML=fields.filter(k=>data[k]!==undefined).map(k=>'<span>'+k+': <b>'+data[k]+'</b></span>').join('')+(data.currentUserId?'<span>checking user: <b>'+data.currentUserId+'</b></span>':'');
+ document.getElementById('output').textContent=JSON.stringify(data,null,2);
+};
+</script>`);
+
+      const state: Record<string, any> = {
+        status: "Searching...",
+        itemId,
+        stock: null,
+        copiesFound: 0,
+        remaining: null,
+        scanned: 0,
+        privateInventoriesSkipped: 0,
+        startUserId: 1,
+        nextUserId: 1,
+        done: false,
+        owners: [],
+      };
+      try {
+        const itemPayload = await getJson(`${UPSTREAM}/api/catalog/items/${itemId}`);
+        const catalogItem = itemPayload?.item ?? itemPayload?.data?.item ?? itemPayload?.data ?? itemPayload;
+        const stock = Number(catalogItem?.totalQuantity);
+        if (!Number.isSafeInteger(stock) || stock < 0) throw new Error("The catalog response did not contain a valid totalQuantity.");
+        state.stock = stock;
+        state.remaining = stock;
+        if (stock === 0) {
+          state.status = "Complete";
+          state.done = true;
+          state.nextUserId = null;
+          update(state);
+          send("</body></html>");
+          controller.close();
+          return;
+        }
+        update(state);
+
+        let userId = 1;
+        while (state.copiesFound < stock) {
+          state.currentUserId = userId;
+          let inventory: any;
+          try {
+            inventory = await getJsonWithRetry(`${UPSTREAM}/api/users/${userId}/inventory`);
+          } catch (error) {
+            if ((error as any)?.status === 404 || ((error as any)?.status === 403 && (error as any)?.payload?.canViewInventory === false)) {
+              if ((error as any)?.status === 403) state.privateInventoriesSkipped += 1;
+              state.scanned += 1;
+              userId += 1;
+              state.nextUserId = userId;
+              if (state.scanned % 10 === 0) update(state);
+              continue;
+            }
+            throw new Error(`Inventory request failed for user ${userId}: ${error instanceof Error ? error.message : String(error)}`);
+          }
+
+          let entries = inventoryItems(inventory);
+          if (entries.some((entry) => typeof entry?.isLimited === "boolean")) entries = entries.filter((entry) => entry.isLimited === true);
+          const matches = entries.filter((entry) => entry && typeof entry === "object" && getItemId(entry) === itemId);
+          if (matches.length) {
+            let userCopies = 0;
+            const serials: number[] = [];
+            for (const match of matches) {
+              const details = getCopies(match);
+              userCopies += details.copies;
+              serials.push(...details.serials);
+            }
+            if (userCopies > 0) {
+              let username: string | null = null;
+              try {
+                const profile = await getJson(`${UPSTREAM}/api/users/${userId}/profile`);
+                const data = profile?.profile ?? profile?.user ?? profile?.data?.profile ?? profile?.data?.user ?? profile?.data ?? profile;
+                const name = data?.username ?? data?.userName ?? data?.name ?? profile?.username ?? profile?.userName;
+                if (typeof name === "string" && name.trim()) username = name.trim();
+              } catch {}
+              const countedCopies = Math.min(userCopies, stock - state.copiesFound);
+              state.owners.push({ userId, username, copies: countedCopies, serials: [...new Set(serials)].slice(0, countedCopies) });
+              state.copiesFound += countedCopies;
+              state.remaining = Math.max(0, stock - state.copiesFound);
+              update(state);
+            }
+          }
+          state.scanned += 1;
+          userId += 1;
+          state.nextUserId = userId;
+          if (state.scanned % 10 === 0) update(state);
+        }
+        state.status = "Complete";
+        state.done = true;
+        state.nextUserId = null;
+        delete state.currentUserId;
+        update(state);
+      } catch (error) {
+        state.status = "Stopped";
+        state.error = error instanceof Error ? error.message : String(error);
+        state.retryable = true;
+        update(state);
+      }
+      send("</body></html>");
+      controller.close();
+    },
+  });
+  return new Response(stream, {
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store, no-transform",
+      "x-content-type-options": "nosniff",
+      "x-accel-buffering": "no",
+    },
+  });
+}
+
 export const Route = createFileRoute("/api/catalog/owners")({
   server: {
     handlers: {
@@ -131,6 +277,10 @@ export const Route = createFileRoute("/api/catalog/owners")({
             { error: "A valid item id is required." },
             { status: 400 }
           );
+        }
+
+        if ((request.headers.get("accept") ?? "").includes("text/html")) {
+          return livePage(requestedItemId);
         }
 
         try {

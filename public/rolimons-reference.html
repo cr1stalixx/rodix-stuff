@@ -231,8 +231,24 @@
     var ago=mins<1?"just now":mins<60?mins+" min ago":mins<1440?Math.round(mins/60)+" h ago":Math.round(mins/1440)+" d ago";
     el.textContent="Last updated: "+d.toLocaleString()+" ("+ago+")"+(isFallback?" \u2014 saved copy, live data unavailable":"");
   }
+  // Keep the last successfully fetched Top 100 RAP values in this browser.
+  // Cached values are applied immediately; the live API refresh below replaces them.
+  var LIVE_RAP_CACHE_KEY="rodix-live-rap-cache-v1";
+  var liveRapCache=(function(){
+    try{
+      var saved=JSON.parse(localStorage.getItem(LIVE_RAP_CACHE_KEY)||"{}");
+      return saved&&typeof saved==="object"&&!Array.isArray(saved)?saved:{};
+    }catch(error){return {};}
+  })();
+  function saveLiveRapCache(){
+    try{localStorage.setItem(LIVE_RAP_CACHE_KEY,JSON.stringify(liveRapCache));}
+    catch(error){console.warn("Could not save cached Rodix RAP:",error);}
+  }
   function applyLeaderboardData(data,isFallback){
-    users=data.users.slice().sort(function(a,b){return Number(b.rap||0)-Number(a.rap||0)||Number(a.id||0)-Number(b.id||0);}).map(function(u,index){return Object.assign({},u,{rank:index+1});});
+    users=data.users.map(function(user){
+      var cached=liveRapCache[String(user.id)];
+      return cached&&Number.isFinite(Number(cached.rap))?Object.assign({},user,{rap:Number(cached.rap)}):Object.assign({},user);
+    }).sort(function(a,b){return Number(b.rap||0)-Number(a.rap||0)||Number(a.id||0)-Number(b.id||0);}).map(function(u,index){return Object.assign({},u,{rank:index+1});});
     updated=typeof data.updated==="string"?data.updated:"";
     showUpdated(isFallback);
     render();
@@ -254,6 +270,7 @@
           if(!Number.isInteger(id)||!Number.isFinite(rap))return;
           var previous=byId.get(id);
           var name=String(player.username||player.displayName||(previous&&previous.name)||("User "+id));
+          liveRapCache[String(id)]={rap:rap,updatedAt:Date.now()};
           if(previous){
             if(Number(previous.rap)!==rap||previous.name!==name)changed=true;
             byId.set(id,Object.assign({},previous,{name:name,rap:rap}));
@@ -262,6 +279,7 @@
             changed=true;
           }
         });
+        saveLiveRapCache();
         if(!changed)return;
         users=Array.from(byId.values()).sort(function(a,b){return Number(b.rap||0)-Number(a.rap||0)||Number(a.id||0)-Number(b.id||0);});
         users=users.map(function(user,index){return Object.assign({},user,{rank:index+1});});

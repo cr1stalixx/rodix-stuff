@@ -237,34 +237,38 @@
     showUpdated(isFallback);
     render();
   }
-  // Refresh Top 100 RAP directly from Rodix, independently of the scheduled inventory scan.
+  // Refresh Top 100 RAP directly from Rodix whenever the leaderboard is opened.
+  // Merge API players into the saved leaderboard so missing Top 100 entries appear too.
+  var liveRapInProgress=false;
   function refreshLiveRap(){
+    if(liveRapInProgress)return;
+    liveRapInProgress=true;
     fetch(BASE+"/api/items/players?live_rap="+Date.now(),{cache:"no-store"})
       .then(function(response){if(!response.ok)throw new Error("Live RAP request failed");return response.json();})
       .then(function(data){
         if(!data||!Array.isArray(data.players))throw new Error("Invalid live RAP response");
-        var rapById=new Map();
+        var byId=new Map(users.map(function(user){return [Number(user.id),user];}));
+        var changed=false;
         data.players.forEach(function(player){
           var id=Number(player.id),rap=Number(player.rap);
-          if(Number.isInteger(id)&&Number.isFinite(rap))rapById.set(id,rap);
+          if(!Number.isInteger(id)||!Number.isFinite(rap))return;
+          var previous=byId.get(id);
+          var name=String(player.username||player.displayName||(previous&&previous.name)||("User "+id));
+          if(previous){
+            if(Number(previous.rap)!==rap||previous.name!==name)changed=true;
+            byId.set(id,Object.assign({},previous,{name:name,rap:rap}));
+          }else{
+            byId.set(id,{id:id,name:name,limiteds:0,copies:0,rap:rap});
+            changed=true;
+          }
         });
-        if(!rapById.size)return;
-        var changed=false;
-        users=users.map(function(user){
-          if(!rapById.has(Number(user.id)))return user;
-          var rap=rapById.get(Number(user.id));
-          if(Number(user.rap)!==rap)changed=true;
-          return Object.assign({},user,{rap:rap});
-        });
-        if(changed){
-          updated=new Date().toISOString();
-          showUpdated(false);
-          users.sort(function(a,b){return Number(b.rap||0)-Number(a.rap||0)||Number(a.id||0)-Number(b.id||0);});
-          users=users.map(function(user,index){return Object.assign({},user,{rank:index+1});});
-          render();
-        }
+        if(!changed)return;
+        users=Array.from(byId.values()).sort(function(a,b){return Number(b.rap||0)-Number(a.rap||0)||Number(a.id||0)-Number(b.id||0);});
+        users=users.map(function(user,index){return Object.assign({},user,{rank:index+1});});
+        render();
       })
-      .catch(function(error){console.warn("Could not refresh live Rodix RAP:",error);});
+      .catch(function(error){console.warn("Could not refresh live Rodix RAP:",error);})
+      .then(function(){liveRapInProgress=false;},function(){liveRapInProgress=false;});
   }
   var hasLoadedLeaderboard=false;
   var refreshInProgress=false;
@@ -278,6 +282,7 @@
         applyLeaderboardData(data,false);
         hasLoadedLeaderboard=true;
         status.textContent="";
+        refreshLiveRap();
       })
       .catch(function(){
         if(!hasLoadedLeaderboard){
@@ -285,6 +290,8 @@
           var fallback=window.RODIX_LEADERBOARD_DATA;
           if(fallback&&Array.isArray(fallback.users)){
             applyLeaderboardData(fallback,true);
+            hasLoadedLeaderboard=true;
+            refreshLiveRap();
             status.textContent="Using cached leaderboard data";
           }else{
             source.textContent="";
@@ -305,10 +312,6 @@
   refreshLeaderboard();
   // Top 100 RAP is live and does not wait for GitHub Actions inventory scans.
   window.setInterval(refreshLiveRap,2*60*1000);
-  // Refresh immediately after the saved leaderboard has loaded.
-  var liveRapTimer=window.setInterval(function(){
-    if(hasLoadedLeaderboard){window.clearInterval(liveRapTimer);refreshLiveRap();}
-  },250);
   // Refresh saved inventory/limited counts every 20 minutes.
   window.setInterval(refreshLeaderboard,20*60*1000);
 })();

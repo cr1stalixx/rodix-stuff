@@ -8,6 +8,7 @@ const JSON_PATHS = [
   /^api\/catalog\/items\/\d+$/,
   /^api\/catalog\/items\/\d+\/resales$/,
   /^api\/catalog\/search$/,
+  /^api\/items\/players$/,
 ];
 const IMAGE_PATH =
   /^(avatars|avatar-images|catalog-assets|community-images|assets\/avatar-items)\/[A-Za-z0-9_\-/]+\.(png|jpe?g|webp)$/;

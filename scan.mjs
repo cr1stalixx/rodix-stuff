@@ -5,10 +5,10 @@ const FIRST_ID = 1, LAST_ID = 6000, WORKERS = 5, DELAY_MS = 100;
 const COOKIE = process.env.RODIX_COOKIE || '';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-let pauseUntil = 0, next = FIRST_ID, done = 0, scanned = 0, skippedTop100 = 0, failed = 0, rateHits = 0;
+let pauseUntil = 0, next = FIRST_ID, done = 0, scanned = 0, failed = 0, rateHits = 0;
 
-// Keep the previous snapshot's extra fields (limiteds, copies, avatars) for
-// API-supplied Top 100 users. Their RAP/name are refreshed from Rodix directly.
+// Keep the previous snapshot as a fallback when a player's inventory is private
+// or their profile/avatar request fails. The full scan still refreshes every ID.
 const previousUsers = await readFile('public/leaderboard.json', 'utf8')
   .then(s => JSON.parse(s).users ?? [])
   .catch(() => []);
@@ -25,25 +25,8 @@ if (validTopPlayers.length < 100) {
   console.warn(`Rodix Top 100 API unavailable/incomplete (${validTopPlayers.length} players); running the full scan without skips.`);
 }
 
-const skipIds = new Set(validTopPlayers.length >= 100
-  ? validTopPlayers.map(p => Number(p.id))
-  : []);
-
-const results = validTopPlayers.length >= 100
-  ? validTopPlayers.filter(p => Number(p.rap) > 0).map(p => {
-      const id = Number(p.id);
-      const previous = previousById.get(id) ?? {};
-      return {
-        id,
-        name: String(p.username ?? p.displayName ?? previous.name ?? `User ${id}`),
-        limiteds: Number(previous.limiteds) || 0,
-        copies: Number(previous.copies) || 0,
-        rap: Number(p.rap),
-        value: Number(previous.value) || 0,
-        avatarUrl: previous.avatarUrl,
-      };
-    })
-  : [];
+const topById = new Map(validTopPlayers.map(p => [Number(p.id), p]));
+const results = [];
 
 // GET a path with a timeout and rate-limit (429) handling; returns the Response or null
 async function fetchRes(path, { fresh = false } = {}) {
@@ -83,7 +66,7 @@ async function fetchJson(path, options) {
 
 async function scanUser(id) {
   const data = await fetchJson(`/api/users/${id}/inventory`);
-  if (!data) return null;
+  if (!data || data.canViewInventory === false) return null;
   const items = (data.items ?? []).filter(i => i.isLimited);
   const copies = i => i.serialNumbers?.length || 1;
   return {
@@ -116,29 +99,42 @@ async function worker() {
   while (next <= LAST_ID) {
     const id = next++;
 
-    // These players already have fresh RAP from the Rodix Top 100 API.
-    // Skip before making any per-user inventory request.
-    if (skipIds.has(id)) {
-      skippedTop100++;
-      done++;
-      if (done % 50 === 0) {
-        console.log(`${done}/${LAST_ID - FIRST_ID + 1} IDs checked, ${skippedTop100} Top 100 skipped, ${scanned} scanned, ${failed} failed, ${rateHits} rate limits`);
-      }
-      continue;
-    }
-
+    // Every player, including the API Top 100, gets a full inventory scan.
     const r = await scanUser(id);
     if (r) results.push(r); else failed++;
     scanned++;
     done++;
     if (done % 50 === 0) {
-      console.log(`${done}/${LAST_ID - FIRST_ID + 1} IDs checked, ${skippedTop100} Top 100 skipped, ${scanned} scanned, ${failed} failed, ${rateHits} rate limits`);
+      console.log(`${done}/${LAST_ID - FIRST_ID + 1} IDs checked, ${scanned} scanned, ${failed} failed, ${rateHits} rate limits`);
     }
     await sleep(DELAY_MS);
   }
 }
 
 await Promise.all(Array.from({ length: WORKERS }, worker));
+
+// Apply the Rodix API's authoritative RAP/name to Top 100 players while retaining
+// inventory counts/items from this full scan. If an inventory is private or failed,
+// retain the last known counts and inventory metadata for that player.
+const scannedById = new Map(results.map(user => [Number(user.id), user]));
+for (const [id, player] of topById) {
+  const scannedUser = scannedById.get(id);
+  const previous = previousById.get(id) ?? {};
+  const apiName = String(player.username ?? player.displayName ?? previous.name ?? `User ${id}`);
+  if (scannedUser) {
+    scannedUser.name = apiName;
+    scannedUser.rap = Number(player.rap);
+  } else if (Number(player.rap) > 0) {
+    results.push({
+      id,
+      name: apiName,
+      limiteds: Number(previous.limiteds) || 0,
+      copies: Number(previous.copies) || 0,
+      rap: Number(player.rap),
+      value: Number(previous.value) || 0,
+    });
+  }
+}
 
 const users = results.filter(r => r.rap > 0).sort((a, b) => b.rap - a.rap);
 if (users.length < 50) throw new Error(`Bad scan: only ${users.length} users, ${failed} failed`);
@@ -195,13 +191,8 @@ async function getAvatar(path) {
 
 const prev = new Map(previousUsers.map(u => [Number(u.id), u.avatarUrl]));
 
-// Top 100 avatars are kept from the previous snapshot; don't spend profile
-// requests refreshing users that were deliberately skipped above.
-for (const u of users) {
-  if (skipIds.has(u.id) && u.avatarUrl) used.add(u.avatarUrl.split('/').pop());
-}
-
-let queue = users.filter(u => !skipIds.has(u.id)), found = 0;
+// Refresh profile/avatar data for every leaderboard player, including the Top 100.
+let queue = users.slice(), found = 0;
 const avatarCandidates = queue.length;
 await Promise.all(Array.from({ length: WORKERS }, async () => {
   while (queue.length) {
@@ -215,8 +206,8 @@ await Promise.all(Array.from({ length: WORKERS }, async () => {
     }
     if (!file) {
       console.log(`No avatar for ${u.id} ${u.name}:`, p ? path ?? 'no avatarUrl field' : 'profile request failed');
-      // keep the old one if something failed
-      if (!p || path) file = prev.get(u.id)?.split('/').pop();
+      // Keep the previous avatar if the profile request failed or returned no usable image.
+      file = prev.get(u.id)?.split('/').pop();
     }
     if (file && await exists(`avatars/${file}`)) {
       u.avatarUrl = `/avatars/${file}`;
@@ -231,12 +222,14 @@ for (const f of await readdir('avatars')) if (!used.has(f)) await unlink(`avatar
 console.log(`Avatars saved for ${found}/${avatarCandidates} scanned users (${used.size} unique images)`);
 
 // one inventory file per scanned player for the profile page.
-// Keep existing inventory files for API-supplied Top 100 players untouched.
+// Write inventories for every player whose inventory was successfully scanned.
+// Private/failed inventories retain their existing files and last known counts.
 await mkdir('public/inventories', { recursive: true });
 for (const u of users) {
-  if (skipIds.has(u.id)) continue;
-  await writeFile(`public/inventories/${u.id}.json`, JSON.stringify(u.items));
-  delete u.items;
+  if (Array.isArray(u.items)) {
+    await writeFile(`public/inventories/${u.id}.json`, JSON.stringify(u.items));
+    delete u.items;
+  }
 }
 await writeFile('public/leaderboard.json', JSON.stringify({ updated: new Date().toISOString(), users }, null, 2));
 console.log(`Wrote ${users.length} users to public/leaderboard.json`);

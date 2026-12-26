@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26T00:56:15.177Z",
+  "updated": "2026-12-26T06:56:17.096Z",
   "users": [
     {
       "id": 1012,
@@ -49,9 +49,9 @@
     {
       "id": 2065,
       "name": "dox",
-      "limiteds": 133,
-      "copies": 135,
-      "rap": 488420,
+      "limiteds": 128,
+      "copies": 129,
+      "rap": 474823,
       "value": 0,
       "avatarUrl": "/avatars/9133c6966a170b9309a94eb47c989c50f958dc54e206879ebfa389818fe49d9e.png"
     },
@@ -525,7 +525,7 @@
     },
     {
       "id": 2202,
-      "name": "953",
+      "name": "dor",
       "limiteds": 2,
       "copies": 2,
       "rap": 37690,
@@ -566,7 +566,7 @@
       "copies": 6,
       "rap": 35887,
       "value": 0,
-      "avatarUrl": "/avatars/327bd27a52cc4ab4355d3a8ccfd9faa6820706f8cbad48ed74a677b6977ceb77.png"
+      "avatarUrl": "/avatars/961149bb05c445f2857ac7785ff7e3594697cf13a4f77ae2b30025870592965a.png"
     },
     {
       "id": 3263,
@@ -749,6 +749,15 @@
       "avatarUrl": "/avatars/5db4556d3a00994ffbb973fc35c046187d26fd7b7ec866cdf2e06734f8ab7139.png"
     },
     {
+      "id": 3518,
+      "name": "Fragile",
+      "limiteds": 11,
+      "copies": 12,
+      "rap": 24652,
+      "value": 0,
+      "avatarUrl": "/avatars/3b902d1292a1b9c1806ec6d404246f26073f55ce5c7d3ec655c2598b3ff9ab8d.png"
+    },
+    {
       "id": 2142,
       "name": "oxytocin",
       "limiteds": 10,
@@ -893,15 +902,6 @@
       "avatarUrl": "/avatars/da95bc3d1406001cebe31c1991108604e2ea409e18876688abdaca22650acc67.png"
     },
     {
-      "id": 3518,
-      "name": "Fragile",
-      "limiteds": 8,
-      "copies": 9,
-      "rap": 18390,
-      "value": 0,
-      "avatarUrl": "/avatars/3b902d1292a1b9c1806ec6d404246f26073f55ce5c7d3ec655c2598b3ff9ab8d.png"
-    },
-    {
       "id": 7434,
       "name": "cy3",
       "limiteds": 2,
@@ -945,6 +945,15 @@
       "rap": 16647,
       "value": 0,
       "avatarUrl": "/avatars/938ef685e7ed25b3451d393cb36b62b16a881ef11e6bba4feb53d891c537af0f.png"
+    },
+    {
+      "id": 4590,
+      "name": "misery",
+      "limiteds": 6,
+      "copies": 8,
+      "rap": 16300,
+      "value": 0,
+      "avatarUrl": "/avatars/71d45f2bd605a6468641e2718bad009ebbfb070eb9b4c320fe3be20f2d824799.png"
     },
     {
       "id": 4060,
@@ -1268,7 +1277,7 @@
       "copies": 2,
       "rap": 8000,
       "value": 0,
-      "avatarUrl": "/avatars/49c55f116aaaf7df431e983c567af05df72a5c65dc3f6927d3a1d3f5951b7e97.png"
+      "avatarUrl": "/avatars/593e32c9a4f7d583b8f94904b946189ea2ccd5a4eeda69e65fa70ec5df5218d2.png"
     },
     {
       "id": 7931,
@@ -1317,7 +1326,7 @@
     },
     {
       "id": 4668,
-      "name": "Puma",
+      "name": "Mod",
       "limiteds": 5,
       "copies": 5,
       "rap": 7838,
@@ -1386,15 +1395,6 @@
       "rap": 7407,
       "value": 0,
       "avatarUrl": "/avatars/a0ab053e280b845b5df229b8736f9fa181d28c112954ec4e96276fef773eba25.png"
-    },
-    {
-      "id": 4590,
-      "name": "misery",
-      "limiteds": 6,
-      "copies": 6,
-      "rap": 7256,
-      "value": 0,
-      "avatarUrl": "/avatars/71d45f2bd605a6468641e2718bad009ebbfb070eb9b4c320fe3be20f2d824799.png"
     },
     {
       "id": 26,
@@ -2042,7 +2042,7 @@
       "copies": 1,
       "rap": 3821,
       "value": 0,
-      "avatarUrl": "/avatars/903107d820123e04ed297764ad71877ab37e0df07abb817d270ea53bc9352101.png"
+      "avatarUrl": "/avatars/79678ab63c7cbfedcab05975c61859d3bac3d5cb2288128d8963ae7f100a064a.png"
     },
     {
       "id": 5474,
@@ -2897,7 +2897,7 @@
       "copies": 1,
       "rap": 407,
       "value": 0,
-      "avatarUrl": "/avatars/984bb343f21ba6187d852f43d541c245db544fd87098c66563cbf638ef6535fd.png"
+      "avatarUrl": "/avatars/ed40f244716b506122091cab0b532549b4b8ebff4e675644a03c844e91906314.png"
     },
     {
       "id": 5783,
@@ -2906,7 +2906,7 @@
       "copies": 1,
       "rap": 407,
       "value": 0,
-      "avatarUrl": "/avatars/5578d0041cb619d3170322ed5a55d53fba64fd237a157984daf923aa0f46e839.png"
+      "avatarUrl": "/avatars/7b31f899c377bec50162a451ca6ca7f48d3a9b1fd3feddfea5d6845a51b3ce3c.png"
     },
     {
       "id": 7420,

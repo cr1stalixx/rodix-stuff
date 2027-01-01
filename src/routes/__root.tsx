@@ -241,13 +241,18 @@ function RootComponent() {
       details.hidden = true;
 
       const paragraphs = [
-        "I've decided to shut Rodimons down because I've stepped away from the Rodix revival, and there's not much left for me to do with the project.",
-        "I don't personally find the site useful enough to keep maintaining. Visits have also fallen to around 20–40 a day, and I'm not sure how many people are still using it as intended. Continuing to update it without a clear reason no longer feels worthwhile to me.",
-        "Thank you to everyone who visited, used the site, or supported the project."
+        { heading: "Why?", text: "I've stepped away from the revival, and I've decided it's time to close the site too. There's no anger and no hard feelings toward anyone." },
+        { heading: "What should you do?", text: "Use the site while you can. After that, you can use the built-in Rodimons in the main Rodix site. I know it might be worse, but just use it — I can't do anything about it." },
+        { heading: "", text: "Thank you to everyone who used the site and helped along the way. It was fun being part of it. Goodbye, and take care." }
       ];
-      paragraphs.forEach((text) => {
+      paragraphs.forEach(({ heading, text }) => {
         const paragraph = doc.createElement("p");
-        paragraph.textContent = text;
+        if (heading) {
+          const strong = doc.createElement("strong");
+          strong.textContent = heading + " ";
+          paragraph.appendChild(strong);
+        }
+        paragraph.appendChild(doc.createTextNode(text));
         details.appendChild(paragraph);
       });
 

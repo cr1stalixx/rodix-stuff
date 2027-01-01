@@ -241,9 +241,10 @@ function RootComponent() {
       details.hidden = true;
 
       const paragraphs = [
-        { heading: "Why?", text: "I've stepped away from the revival, and I've decided it's time to close the site too. There's no anger and no hard feelings toward anyone." },
-        { heading: "What should you do?", text: "Use the site while you can. After that, you can use the built-in Rodimons in the main Rodix site. I know it might be worse, but just use it — I can't do anything about it." },
-        { heading: "", text: "Thank you to everyone who used the site and helped along the way. It was fun being part of it. Goodbye, and take care." }
+        { heading: "Why?", text: "I've decided to step away from the revival, and I think it's time to close the site too. It wasn't an easy decision, but sometimes things just come to an end. There's no anger or hard feelings towards anyone. I've simply decided it's time to move on." },
+        { heading: "What should you do?", text: "Enjoy the site while it's still here. After that, you can use the built-in Rodimons on the main Rodix website. I know it might not be quite the same, but unfortunately, that's the alternative." },
+        { heading: "", text: "I want to thank everyone who used the site, supported it, and helped along the way. I put a lot of time and effort into this project, and seeing people actually use and enjoy it made it all worth it." },
+        { heading: "", text: "I'm genuinely glad I got to be part of this. Thank you for the memories, and goodbye. Best regards, Simoon68." }
       ];
       paragraphs.forEach(({ heading, text }) => {
         const paragraph = doc.createElement("p");

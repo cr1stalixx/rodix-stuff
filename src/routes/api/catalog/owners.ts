@@ -2,7 +2,47 @@ import { createFileRoute } from "@tanstack/react-router";
 
 const UPSTREAM = "https://www.rodix.lol";
 
-type InventoryEntry = Record<string, any>;
+interface InventoryEntry {
+  [key: string]: any;
+  item?: any;
+  catalogItemId?: any;
+  assetId?: any;
+  itemId?: any;
+  id?: any;
+  serialNumbers?: any;
+  serials?: any;
+  collectibleItemInstances?: any;
+  instances?: any;
+  serialNumber?: any;
+  serial?: any;
+  serial_number?: any;
+  copies?: any;
+  quantity?: any;
+  isLimited?: boolean;
+}
+
+interface ScanState {
+  [key: string]: any;
+  status: string;
+  itemId: number;
+  stock: number | null;
+  copiesFound: number;
+  remaining: number | null;
+  scanned: number;
+  privateInventoriesSkipped: number;
+  startUserId: number;
+  nextUserId: number | null;
+  done: boolean;
+  owners: Array<{
+    userId: number;
+    username: string | null;
+    copies: number;
+    serials: number[];
+  }>;
+  currentUserId?: number;
+  error?: string;
+  retryable?: boolean;
+}
 
 function inventoryItems(payload: any): InventoryEntry[] {
   if (Array.isArray(payload)) return payload;
@@ -160,7 +200,7 @@ window.render=function(data){
 };
 </script>`);
 
-      const state: Record<string, any> = {
+      const state: ScanState = {
         status: "Searching...",
         itemId,
         stock: null,

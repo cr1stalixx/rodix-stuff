@@ -140,12 +140,156 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   useEffect(() => {
-    const removeLovableBadge = () => {
-      document.querySelectorAll("#lovable-badge").forEach((badge) => badge.remove());
+    const announcementId = "rodimons-shutdown-announcement";
+    const styleId = "rodimons-shutdown-announcement-styles";
+    const attachedFrames = new WeakSet<HTMLIFrameElement>();
+
+    const removeLovableBadge = (doc: Document) => {
+      doc.querySelectorAll("#lovable-badge").forEach((badge) => badge.remove());
     };
 
-    removeLovableBadge();
-    const observer = new MutationObserver(removeLovableBadge);
+    const installAnnouncement = (doc: Document, anchor: Element) => {
+      if (doc.getElementById(announcementId)) return;
+
+      if (!doc.getElementById(styleId)) {
+        const style = doc.createElement("style");
+        style.id = styleId;
+        style.textContent = `
+          #${announcementId} {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 16px 0 0;
+            padding: 12px 20px;
+            border: 1px solid #f89406;
+            border-radius: 0;
+            background: #f89406;
+            color: #fff;
+            font-family: inherit;
+            font-size: 15px;
+            line-height: 1.5;
+            text-align: center;
+          }
+          #${announcementId} .rodimons-shutdown-toggle {
+            display: flex;
+            width: 100%;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            text-align: center;
+            cursor: pointer;
+          }
+          #${announcementId} .rodimons-shutdown-chevron {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            flex: 0 0 8px;
+            border-right: 1.5px solid currentColor;
+            border-bottom: 1.5px solid currentColor;
+            transform: rotate(45deg) translateY(-2px);
+            transition: transform .15s ease;
+          }
+          #${announcementId}[data-expanded="true"] .rodimons-shutdown-chevron {
+            transform: rotate(225deg) translate(-1px, -1px);
+          }
+          #${announcementId} .rodimons-shutdown-details {
+            max-width: 1050px;
+            margin: 12px auto 2px;
+            padding-top: 11px;
+            border-top: 1px solid rgba(255,255,255,.35);
+            color: #fff;
+            text-align: left;
+          }
+          #${announcementId} .rodimons-shutdown-details p {
+            margin: 0 0 9px;
+          }
+          #${announcementId} .rodimons-shutdown-details p:last-child {
+            margin-bottom: 0;
+          }
+          @media (prefers-reduced-motion: reduce) {
+            #${announcementId} .rodimons-shutdown-chevron { transition: none; }
+          }
+        `;
+        doc.head.appendChild(style);
+      }
+
+      const banner = doc.createElement("section");
+      banner.id = announcementId;
+      banner.setAttribute("aria-label", "Rodimons shutdown announcement");
+
+      const toggle = doc.createElement("button");
+      toggle.type = "button";
+      toggle.className = "rodimons-shutdown-toggle";
+      toggle.setAttribute("aria-expanded", "false");
+
+      const headline = doc.createElement("span");
+      headline.textContent = "Rodimons will shut down on January 31, 2027.";
+      const hint = doc.createElement("span");
+      hint.textContent = "Click to read more";
+      const chevron = doc.createElement("span");
+      chevron.className = "rodimons-shutdown-chevron";
+      chevron.setAttribute("aria-hidden", "true");
+      toggle.append(headline, hint, chevron);
+
+      const details = doc.createElement("div");
+      details.className = "rodimons-shutdown-details";
+      details.hidden = true;
+
+      const paragraphs = [
+        "I've decided to shut Rodimons down because I've stepped away from the Rodix revival, and there's not much left for me to do with the project.",
+        "I don't personally find the site useful enough to keep maintaining. Visits have also fallen to around 20–40 a day, and I'm not sure how many people are still using it as intended. Continuing to update it without a clear reason no longer feels worthwhile to me.",
+        "Thank you to everyone who visited, used the site, or supported the project."
+      ];
+      paragraphs.forEach((text) => {
+        const paragraph = doc.createElement("p");
+        paragraph.textContent = text;
+        details.appendChild(paragraph);
+      });
+
+      toggle.addEventListener("click", () => {
+        const expanded = toggle.getAttribute("aria-expanded") !== "true";
+        toggle.setAttribute("aria-expanded", String(expanded));
+        banner.setAttribute("data-expanded", String(expanded));
+        details.hidden = !expanded;
+        hint.textContent = expanded ? "Click to collapse" : "Click to read more";
+      });
+
+      banner.append(toggle, details);
+      anchor.insertAdjacentElement("afterend", banner);
+    };
+
+    const mountAnnouncements = () => {
+      removeLovableBadge(document);
+
+      document.querySelectorAll("iframe").forEach((frame) => {
+        if (!attachedFrames.has(frame)) {
+          attachedFrames.add(frame);
+          frame.addEventListener("load", mountAnnouncements);
+        }
+
+        try {
+          const frameDocument = frame.contentDocument;
+          if (!frameDocument) return;
+          removeLovableBadge(frameDocument);
+          const navbar = frameDocument.querySelector("nav");
+          if (navbar) installAnnouncement(frameDocument, navbar);
+        } catch {
+          // Cross-origin frames are intentionally left untouched.
+        }
+      });
+
+      document.querySelectorAll("main > header").forEach((header) => {
+        installAnnouncement(document, header);
+      });
+    };
+
+    mountAnnouncements();
+    const observer = new MutationObserver(mountAnnouncements);
     observer.observe(document.documentElement, { childList: true, subtree: true });
     return () => observer.disconnect();
   }, []);
